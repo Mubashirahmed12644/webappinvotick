@@ -892,6 +892,46 @@ The screen-by-screen audit (`kaam/research/g1-screen-churn-audit-2026-10-22.md`,
 - **Not possible as a parameter:** a share chooser that was backed out of sends nothing (the OS tells us only of a pick); the next open says `last_result=unknown`. A row for the back-out itself is a new coded event, not added here.
 - **Guards:** `TheScreenMeasurementFixesAreParametersOnlyTest` (no event name added in any touched file, each new name spelled in one file only, the provider above the bar, the drawer and the exit screen, `method` always on the exit dialog's confirm and cancel), `tools/analytics/measurement-only-check.sh` (no string, ad, paywall, Remote Config or build file in the diff), `tools/analytics/shared-id-check.sh` (no shared tap id).
 
+### 1.43 A sync failure carries what the phone knew about the record when it failed; a record it points at is an id plus a closed word. *(decided 2026-11-19)*
+
+Decision [0241](docs/decisions/0241-the-thirteen-defects-of-build-119-are-fixed-or-traced-in-the-1-5-6-candidate.md), app branch
+`release-candidate/1.5.6` (build 1.5.6 or later). Six defects of build 119 could not be named from their rows: a refusal said which
+record and which field and left the rest to a guess. **No new event**: parameters on `sync_failed`, added to the stage that can see the
+fact (§2.8), in `SyncFailureEvidence.STAGE_PARAMS` (and its test, which spells each stage's row out separately). The new keys:
+
+| Key | Values | Stages |
+|:--|:--|:--|
+| `account_kind` | `guest` / `account` | every whole call, and every refusal row |
+| `token_age_days` | whole days since the pass was issued (the token's `iat`; the token is parsed, never kept or sent) | the whole-call rows |
+| `local_count`, `server_count` | the two sides of a drift, for one entity (several entities: neither, and `entity=_request`) | `reconcile_drift` |
+| `age_bucket` | `lt_1h` `lt_1d` `lt_7d` `lt_30d` `gte_30d`: the record's age; on the ask and the stuck backlog, the oldest | the refusal rows, `queue_asked_server`, `queue_stuck_backlog` |
+| `outbox` | `none` `pending` `failed` `terminal` `completed`, `mixed` for several records | `queue_asked_server` |
+| `ref_entity`, `ref_id` | the server group and the id of the record the refusal points at | the refusal rows, `pull_apply` |
+| `ref_state` | `missing_here` `deleted_here` `other_owner` `unsent` `synced` | the refusal rows, `pull_apply` |
+| `ref_outbox`, `ref_age_bucket` | the referenced record's newest queue state (the same words as `outbox`, never `mixed`) and its age | the refusal rows |
+| `age_gap_bucket` | `lt_1m` `lt_1h` `lt_1d` `lt_7d` `gte_7d` | `push_stale_divergence` |
+| `pulled_since` | `true` / `false` | the refusal rows |
+| `id_class` | `seeded` / `user` | `pull_apply` |
+
+The refusal rows are `push_non_retryable`, `queue_repeated_failure`, `queue_quarantine`, `queue_refused_repeatedly` and
+`push_stale_divergence`.
+
+- **A record the failure points at is named by an id and judged by a closed word.** `ref_id` is a join key to the phone's row and the
+  server's: **count it as distinct, never break down by it (§1.18)**. `ref_state` is read from this phone's own rows and never inferred:
+  `unsent` is a live row of the open account that owes the server a CREATE or an UPDATE, `synced` one marked on the server, `other_owner`
+  one whose owner here is another account or guest. A read that fails leaves the parameter absent, which is unknown, never
+  `missing_here` (§1.7).
+- **Read before the phone acts.** On the ask about a drift (0161) the age and queue state are read **before** a record is offered again:
+  offering writes a queue row of its own and would read `pending`.
+- **No value ever.** No name, amount, note, e-mail or token; the entity is the server's group name (`SyncEntityNames`), the age a bucket.
+- **A pass's age is a number of days, not a hash.** `token_age_days` answers "minted before the server moved?"; a hash would answer nothing.
+- **A network exception is still no failure (§1.19, 0029).** `ConnectionShutdownException` (OkHttp's HTTP/2 shutdown, no message) is in
+  `NotASyncFailure.kt`'s network classes; the server card's own list must carry the same class.
+- ⚠️ **The panel's Event detail reads a limited number of keys, commonest shape first (§1.22).** These keys are rare, so they are the first cut.
+  Read them through Copy/Download on Live Events until the backend ingest stores them.
+- Guards: `ASyncFailureNamesItsCauseShapeTest`, `ASyncFailureNamesItsCauseTest`, `ARunSaysWhosePassItSendsWithTest`,
+  `SyncFailureEvidenceTest.eachStageCarriesOnlyItsColumnsOfTheContract`.
+
 ### 1.10 Layers
 
 `intent.screen` · `intent.action` · `response.outcome` · `response.gate` · `response.interruption` ·
