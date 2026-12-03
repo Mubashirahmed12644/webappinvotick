@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatBalanceDue, formatMoney, type FigureLanguage } from "./format.ts";
 
-const LANGS: FigureLanguage[] = ["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh"];
+const LANGS: FigureLanguage[] = ["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", "ur"];
 const CURRENCIES = ["Rs", "PKR", "USD", "EUR", "INR", "JPY", "KWD", "SAR", "د.إ", "€", "$"];
 
 test("the owner's example: total Rs658.00, paid Rs2,158.00 → BALANCE DUE Rs(1,500.00)", () => {

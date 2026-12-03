@@ -131,7 +131,7 @@ function readCurated(code, src) {
 }
 // Chinese is also the picker's "zh-CN" row (apply-label-overrides.mjs, CURATED_ALIASES).
 const CURATED_ALIASES = { zh: ["zh-CN"] };
-for (const code of ["fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh"]) {
+for (const code of ["fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", "ur"]) {
   const curated = readCurated(code, readFileSync(`src/lib/invoice-labels-${code}.ts`, "utf8"));
   for (const key of [code, ...(CURATED_ALIASES[code] ?? [])]) {
     out[key] = curated.invoice;

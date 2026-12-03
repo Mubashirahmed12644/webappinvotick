@@ -25,7 +25,7 @@ test("a written language puts Rs where it puts every sign", () => {
 });
 
 test("no amount anywhere carries the old character", () => {
-  for (const lang of ["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh"] as const) {
+  for (const lang of ["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", "ur"] as const) {
     for (const cur of ["PKR", OLD_RUPEE]) assert.ok(!formatMoney(1234.5, cur, lang).includes(OLD_RUPEE), `${lang} ${cur}`);
   }
 });

@@ -931,6 +931,40 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "几秒钟即可创建专业发票",
     "footerScan": "扫码下载 Invotick",
     "footerContact": "联系我们"
+  },
+  "ur": {
+    "invoice": "انوائس",
+    "from": "منجانب",
+    "billTo": "بنام",
+    "invoiceDetails": "انوائس کی تفصیل",
+    "invoiceNo": "انوائس نمبر",
+    "issueDate": "تاریخ اجرا",
+    "dueDate": "آخری تاریخ ادائیگی",
+    "poNo": "پرچیز آرڈر نمبر",
+    "phone": "فون",
+    "email": "ای میل",
+    "colSn": "نمبر",
+    "colDescription": "تفصیل",
+    "colQty": "تعداد",
+    "colPrice": "ریٹ",
+    "colDisc": "ڈسکاؤنٹ",
+    "colTax": "ٹیکس",
+    "colAmount": "رقم",
+    "subTotal": "سب ٹوٹل",
+    "discount": "ڈسکاؤنٹ",
+    "tax": "ٹیکس",
+    "shipping": "ترسیل",
+    "total": "کل رقم",
+    "amountPaid": "ادا شدہ رقم",
+    "balanceDue": "بقایا رقم",
+    "notes": "نوٹ",
+    "terms": "شرائط و ضوابط",
+    "paymentInstructions": "ادائیگی کی تفصیل",
+    "authorizedSignature": "دستخط",
+    "footerGenerated": "یہ انوائس Invotick سے بنائی گئی",
+    "footerTagline": "سیکنڈوں میں عمدہ انوائس بنائیں",
+    "footerScan": "Invotick ڈاؤن لوڈ کرنے کے لیے اسکین کریں",
+    "footerContact": "رابطہ کریں"
   }
 };
 
@@ -1133,5 +1167,12 @@ export const ESTIMATE_LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>>
     "invoiceNo": "报价单编号",
     "dueDate": "有效期至",
     "footerGenerated": "本报价单由 Invotick 生成"
+  },
+  "ur": {
+    "invoice": "کوٹیشن",
+    "invoiceDetails": "کوٹیشن کی تفصیل",
+    "invoiceNo": "کوٹیشن نمبر",
+    "dueDate": "کارآمد تا",
+    "footerGenerated": "یہ کوٹیشن Invotick سے بنائی گئی"
   }
 };

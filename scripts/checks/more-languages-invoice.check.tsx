@@ -58,7 +58,7 @@ function valueOf(lang: DocumentLanguage, s: string): number {
   return (s.includes("-") ? -1 : 1) * Number(figures[figures.length - 1].replaceAll(",", ""));
 }
 
-const LANGS = ["pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh"] as const;
+const LANGS = ["pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", "ur"] as const;
 const DATE_RE: Record<(typeof LANGS)[number], RegExp> = {
   pt: /\d{1,2}\s(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\.\s\d{4}/,
   es: /\d{1,2}\s(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\.\s\d{4}/,
@@ -74,8 +74,9 @@ const DATE_RE: Record<(typeof LANGS)[number], RegExp> = {
   th: /\d{1,2}\s(ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)\.\s\d{4}/,
   tr: /\d{2}\.\d{2}\.\d{4}/,
   zh: /\d{4}年\d{1,2}月\d{1,2}日/,
+  ur: /\d{2}\/\d{2}\/\d{4}/,
 };
-const RTL_LANGS = new Set<string>(["ar", "fa"]);
+const RTL_LANGS = new Set<string>(["ar", "fa", "ur"]);
 
 for (const lang of LANGS) {
   for (const [name, base] of Object.entries(FIXTURES)) {
@@ -132,13 +133,14 @@ for (const lang of LANGS) {
 }
 
 // The language table itself.
-check("the written languages are en, fr, pt, es, ar, de, fa, hi, id, my, nl, pl, sv, th, tr, zh", JSON.stringify(DOCUMENT_LANGUAGES) === JSON.stringify(["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh"]));
-for (const [tag, lang] of [["pt-AO", "pt"], ["pt_BR", "pt"], ["es-419", "es"], ["ES", "es"], ["ar-EG", "ar"], ["de-AT", "de"], ["fa-IR", "fa"], ["hi-IN", "hi"], ["id-TL", "id"], ["in-ID", "id"], ["my-MM", "my"], ["nl-SR", "nl"], ["pl-PL", "pl"], ["sv_SE", "sv"], ["th-TH", "th"], ["tr-TR", "tr"], ["zh-CN", "zh"], ["zh-Hans-CN", "zh"], ["ja", "en"], [null, "en"], ["", "en"]] as const) {
+check("the written languages are en, fr, pt, es, ar, de, fa, hi, id, my, nl, pl, sv, th, tr, zh, ur", JSON.stringify(DOCUMENT_LANGUAGES) === JSON.stringify(["en", "fr", "pt", "es", "ar", "de", "fa", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", "ur"]));
+for (const [tag, lang] of [["pt-AO", "pt"], ["pt_BR", "pt"], ["es-419", "es"], ["ES", "es"], ["ar-EG", "ar"], ["de-AT", "de"], ["fa-IR", "fa"], ["hi-IN", "hi"], ["id-TL", "id"], ["in-ID", "id"], ["my-MM", "my"], ["nl-SR", "nl"], ["pl-PL", "pl"], ["sv_SE", "sv"], ["th-TH", "th"], ["tr-TR", "tr"], ["zh-CN", "zh"], ["zh-Hans-CN", "zh"], ["ur-PK", "ur"], ["ur_IN", "ur"], ["ja", "en"], [null, "en"], ["", "en"]] as const) {
   check(`documentLanguage(${JSON.stringify(tag)}) = ${lang}`, documentLanguage(tag) === lang);
 }
 check("an Arabic document reads right to left", documentDir("ar-DZ") === "rtl");
 check("a Persian document reads right to left", documentDir("fa-IR") === "rtl");
-check("no other document does", ["en", "fr", "pt", "es", "de", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", null, "ur"].every((l) => documentDir(l) === "ltr"));
+check("an Urdu document reads right to left", documentDir("ur-PK") === "rtl");
+check("no other document does", ["en", "fr", "pt", "es", "de", "hi", "id", "my", "nl", "pl", "sv", "th", "tr", "zh", null, "ps"].every((l) => documentDir(l) === "ltr"));
 check("page lines", pageLine("pt", 1, 3) === "Página 1 de 3" && pageLine("es", 2, 3) === "Página 2 de 3" && pageLine("ar", 1, 2) === "الصفحة 1 من 2" && pageLine("en", 1, 2) === "Page 1 of 2");
 check("page lines, second wave", pageLine("fa", 1, 2) === "صفحه 1 از 2" && pageLine("pl", 1, 2) === "Strona 1 z 2" && pageLine("tr", 1, 2) === "Sayfa 1 / 2" && pageLine("zh", 1, 2) === "第 1 页，共 2 页");
 check("Polish figures", formatMoney(1234.5, "PLN", "pl") === `1${NBSP}234,50${NBSP}zł` && formatMoney(-5, "EUR", "pl") === `-5,00${NBSP}€`);
@@ -169,6 +171,10 @@ const enToZh = await translateDocument(FIXTURES.discountAndTax, "zh-CN", async (
 check("reading an English document in the picker's Chinese: the hand-written set, Chinese dates", enToZh.labels.total === "合计" && enToZh.data.language === "zh" && enToZh.dir === "ltr");
 const enToFa = await translateDocument(FIXTURES.discountAndTax, "fa", async (texts) => texts);
 check("reading an English document in Persian: right to left, the hand-written set", enToFa.dir === "rtl" && enToFa.labels.balanceDue === "مانده قابل پرداخت" && text(renderToStaticMarkup(<InvoiceDocument data={enToFa.data} labels={enToFa.labels} dir={enToFa.dir} />)).includes(`${FSI}€3,965.74${PDI}`));
+// Urdu (decision 0245): the hand-written set, right to left, the English figure isolated, dates day first.
+check("Urdu page line, figure and date", pageLine("ur", 1, 2) === "صفحہ 1 از 2" && formatMoney(1234.5, "Rs", "ur") === formatMoney(1234.5, "Rs", "en") && formatDate("2026-09-05", "ur") === "05/09/2026");
+const enToUr = await translateDocument(FIXTURES.discountAndTax, "ur", async (texts) => texts);
+check("reading an English document in Urdu: right to left, the hand-written set, isolated figures", enToUr.dir === "rtl" && enToUr.data.language === "ur" && enToUr.labels.colQty === "تعداد" && enToUr.labels.balanceDue === "بقایا رقم" && text(renderToStaticMarkup(<InvoiceDocument data={enToUr.data} labels={enToUr.labels} dir={enToUr.dir} />)).includes(`${FSI}€3,965.74${PDI}`));
 check("a Turkish rate puts its sign first", formatPercent(20, "tr") === "%20,00" && formatPercent(20, "pl") === "20,00%");
 
 console.log(`\n${passed} passed, ${failed} failed`);

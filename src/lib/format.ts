@@ -40,7 +40,9 @@ export function roundShown(n: number): number {
  */
 export type FigureLanguage =
   | "en" | "fr" | "pt" | "es" | "ar"
-  | "de" | "fa" | "hi" | "id" | "my" | "nl" | "pl" | "sv" | "th" | "tr" | "zh";
+  | "de" | "fa" | "hi" | "id" | "my" | "nl" | "pl" | "sv" | "th" | "tr" | "zh"
+  // Urdu keeps the app's own `Rs1,234.50` too: Pakistani invoices print Western digits and the English grouping.
+  | "ur";
 
 export function formatMoney(amount: number | string, currency = "USD", lang: FigureLanguage = "en"): string {
   if (lang === "fr") return formatMoneyFr(amount, currency);
@@ -376,7 +378,8 @@ export function formatDate(date?: string | null, lang: FigureLanguage = "en"): s
   // Chinese: "2026年9月29日".
   if (lang === "zh") return `${y}年${m}月${d}日`;
   // Hindi and Burmese: numeric day-first too, as Indian and Myanmar bills write it. Thai: "29 ก.ย. 2026".
-  if (lang === "hi" || lang === "my") return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+  // Urdu: numeric day first, "29/09/2026", as Pakistani bills write it (isolated in the right-to-left page).
+  if (lang === "hi" || lang === "my" || lang === "ur") return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
   if (lang === "th") return `${d}${NBSP}${MONTHS_SHORT_TH[m - 1]}${NBSP}${y}`;
   const dd = String(d).padStart(2, "0");
   const mm = String(m).padStart(2, "0");

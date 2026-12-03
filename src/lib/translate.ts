@@ -11,7 +11,7 @@
 export type Lang = { code: string; name: string; native: string; rtl?: boolean };
 
 // Phase-1 languages: everything Google Analytics saw for Invotick + Chinese (mandatory). `en` is the
-// canonical source (no translation). Arabic + Persian are RTL → the invoice mirrors for them.
+// canonical source (no translation). Arabic, Persian and Urdu are RTL → the invoice mirrors for them.
 export const LANGUAGES: Lang[] = [
   { code: "en", name: "English", native: "English" },
   { code: "zh-CN", name: "Chinese (Simplified)", native: "简体中文" },
@@ -24,6 +24,8 @@ export const LANGUAGES: Lang[] = [
   { code: "km", name: "Khmer", native: "ខ្មែរ" },
   { code: "th", name: "Thai", native: "ไทย" },
   { code: "hi", name: "Hindi", native: "हिन्दी" },
+  // Urdu (decision 0245): a hand-written label set, right to left.
+  { code: "ur", name: "Urdu", native: "اردو", rtl: true },
   { code: "am", name: "Amharic", native: "አማርኛ" },
   { code: "my", name: "Burmese", native: "မြန်မာ" },
   { code: "sw", name: "Swahili", native: "Kiswahili" },

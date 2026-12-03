@@ -14,6 +14,7 @@ import { SV_ESTIMATE_LABELS, SV_LABELS } from "./invoice-labels-sv";
 import { TH_ESTIMATE_LABELS, TH_LABELS } from "./invoice-labels-th";
 import { TR_ESTIMATE_LABELS, TR_LABELS } from "./invoice-labels-tr";
 import { ZH_ESTIMATE_LABELS, ZH_LABELS } from "./invoice-labels-zh";
+import { UR_ESTIMATE_LABELS, UR_LABELS } from "./invoice-labels-ur";
 
 /**
  * The language a document is WRITTEN in (decisions 0185, 0187) — its labels, how its numbers and dates are
@@ -29,7 +30,8 @@ import { ZH_ESTIMATE_LABELS, ZH_LABELS } from "./invoice-labels-zh";
  */
 export type DocumentLanguage =
   | "en" | "fr" | "pt" | "es" | "ar"
-  | "de" | "fa" | "hi" | "id" | "my" | "nl" | "pl" | "sv" | "th" | "tr" | "zh";
+  | "de" | "fa" | "hi" | "id" | "my" | "nl" | "pl" | "sv" | "th" | "tr" | "zh"
+  | "ur";
 
 type Written = {
   invoice: InvoiceLabels;
@@ -57,6 +59,8 @@ export const WRITTEN: Record<Exclude<DocumentLanguage, "en">, Written> = {
   th: { invoice: TH_LABELS, estimate: TH_ESTIMATE_LABELS, sep: ": ", page: (p, n) => `หน้า ${p} จาก ${n}`, dir: "ltr" },
   tr: { invoice: TR_LABELS, estimate: TR_ESTIMATE_LABELS, sep: ": ", page: (p, n) => `Sayfa ${p} / ${n}`, dir: "ltr" },
   zh: { invoice: ZH_LABELS, estimate: ZH_ESTIMATE_LABELS, sep: "：", page: (p, n) => `第 ${p} 页，共 ${n} 页`, dir: "ltr" },
+  // Urdu (decision 0245): right to left like Arabic and Persian, Western digits, "صفحہ 1 از 2" as Urdu forms print it.
+  ur: { invoice: UR_LABELS, estimate: UR_ESTIMATE_LABELS, sep: ": ", page: (p, n) => `صفحہ ${p} از ${n}`, dir: "rtl" },
 };
 
 /** Every language a document can be written in, English first. */
@@ -91,7 +95,7 @@ export function pageLine(lang: DocumentLanguage, page: number, pages: number): s
   return lang === "en" ? `Page ${page} of ${pages}` : WRITTEN[lang].page(page, pages);
 }
 
-/** Which way a document written in [language] reads: Arabic and Persian right to left, everything else left to right. */
+/** Which way a document written in [language] reads: Arabic, Persian and Urdu right to left, everything else left to right. */
 export function documentDir(language?: string | null): "ltr" | "rtl" {
   const lang = documentLanguage(language);
   return lang === "en" ? "ltr" : WRITTEN[lang].dir;
