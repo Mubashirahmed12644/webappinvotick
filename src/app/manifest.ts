@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0D4DC0",
     icons: [
       { src: "/invotick-icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/invotick-icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/invotick-icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
