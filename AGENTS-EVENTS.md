@@ -965,6 +965,27 @@ for `premium_scr` (`plans`, `plans_ms`). Count `screen_view`'s keys before addin
 and the panel's Event detail reads a limited number (§1.22). Decision
 [0208](docs/decisions/0208-continue-waits-for-the-sheet-and-a-missing-price-is-asked-again.md).
 
+### 1.45 The fast Add Item keeps the item form's names; what differs is a parameter. *(decided 2026-12-07)*
+
+"+ Add Item" on the create and edit invoice form opens one panel on the keyboard instead of the item sheet, behind
+Remote Config `quick_add_item_enabled` (text; absent = on). The first-invoice flow (tour, inline field, tabs) and the
+preview-first road keep the sheet, so both roads send rows in the same build.
+
+| Row | From the panel |
+|---|---|
+| `create_inv_add_item_click` | unchanged: the button |
+| `screen_view` `item_form_scr` | once per panel open (a rotation is not a new open) |
+| `item_form_text_add` | once per panel open, first keystroke in Product Name, **`entry=quick_add`**. It now also fires for someone typing to find a saved item, so it is not "a new item was typed" |
+| `add_item_added` | the Add press, or the keyboard's Done that adds, **`method=search\|new`** |
+| `Item_added` | unchanged |
+| `create_product_screen_close` | **`method=close_button\|scrim_or_back`**, `had_input`, **`entry=quick_add`** |
+
+- Rows with no `entry` / `method` are the sheet's: absent is the sheet, or a build before this one (§1.7).
+- **Stops on the panel's road:** `product_list_screen_close`, `tap:item_form_scr:ProductListScreen.*` (picking, delete,
+  selection), `item_form_discount_row`, `item_form_tax_row`, `item_form_net_price_row`, `item_form_more_details_toggle`.
+  A fall in these after the release is the road moving, not people doing less.
+- New auto taps: `tap:item_form_scr:QuickAddItemPanel.saved_item`, `.add_new_name`, `.name_chip`, `.dim`.
+
 ### 1.10 Layers
 
 `intent.screen` · `intent.action` · `response.outcome` · `response.gate` · `response.interruption` ·
