@@ -468,8 +468,8 @@ export interface InvoiceRenderData {
   /** An invoice's Remarks: drawn near the top. */
   notes?: string | null;
   /**
-   * Where the Remarks go: "below_bill_to" or "full_width". The app writes it onto each invoice from the person's
-   * setting, and a shared link's snapshot carries it. Absent (the server keeps no copy) means full width.
+   * Where the Remarks go: "auto", "full_width" or "below_bill_to". The app writes it onto each invoice from the
+   * person's setting, and a shared link's snapshot carries it. Absent (the server keeps no copy) means auto.
    */
   remarksPosition?: string | null;
   /**

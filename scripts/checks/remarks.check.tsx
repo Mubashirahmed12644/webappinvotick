@@ -21,15 +21,24 @@ const doc: InvoiceRenderData = {
   subtotal: 10, discountAmount: 0, taxAmount: 0, shippingCost: 0, total: 10, notes: text,
   color: "#0D4DC0", toggles: { sender: true, receiver: true, items: true, total: true, notes: true },
   business: { name: "Blue Cedar" }, client: { id: "c", name: "Hillview", emailAddress: "a@b.example" },
-  backgroundOpacity: 1, items: [{ sn: 1, name: "Fan", quantity: 1, unitPrice: 10, discountValue: 0, taxRate: 0, amount: 10 }],
+  backgroundOpacity: 1, items: [{ sn: 1, name: "Fan", quantity: 1, unitPrice: 10, discountValue: 0, discountType: "PERCENTAGE", taxRate: 0, amount: 10 }],
 };
 const render = (d: InvoiceRenderData) => renderToStaticMarkup(<InvoiceDocument data={d} />);
 const at = (html: string) => ({ remarks: html.indexOf("data-remarks"), table: html.indexOf("<table"), email: html.indexOf("a@b.example"), details: html.indexOf("Invoice Details") });
 
-for (const position of [undefined, "full_width", "something-newer"]) {
-  const p = at(render({ ...doc, remarksPosition: position }));
-  check(`${position ?? "no position"}: after Invoice Details and before the items`, p.remarks > p.details && p.remarks < p.table);
+// Auto: in the header grid, after Bill To and before Invoice Details, spanning the two party columns on the second row.
+const classOf = (html: string) => html.match(/<p data-remarks="true" class="([^"]*)"/)?.[1] ?? "";
+for (const position of [undefined, null, "auto", "something-newer"]) {
+  const html = render({ ...doc, remarksPosition: position });
+  const p = at(html);
+  check(`${position === undefined ? "no position" : position}: auto, between Bill To and Invoice Details`, p.remarks > p.email && p.remarks < p.details);
+  check(`${position === undefined ? "no position" : position}: auto, as wide as From and Bill To, on the second row`, ["col-span-2", "col-start-1", "row-start-2"].every((c) => classOf(html).includes(c)));
 }
+const fullHtml = render({ ...doc, remarksPosition: "full_width" });
+const full = at(fullHtml);
+check("full_width: after Invoice Details and before the items", full.remarks > full.details && full.remarks < full.table);
+check("full_width: not placed in a grid cell", !classOf(fullHtml).includes("col-span-2"));
+check("no remarks: the header grid is the plain one", render({ ...doc, notes: null }).includes('class="grid grid-cols-3 gap-4 leading-snug"'));
 const below = at(render({ ...doc, remarksPosition: "below_bill_to" }));
 check("below_bill_to: inside Bill To, before Invoice Details", below.remarks > below.email && below.remarks < below.details);
 const noColumn = at(render({ ...doc, remarksPosition: "below_bill_to", toggles: { ...doc.toggles, receiver: false } }));

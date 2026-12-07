@@ -70,9 +70,15 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
   const remarks = !notesBelow && data.notes?.trim() ? data.notes : null;
   const bottomNotes = notesBelow && t.notes ? data.notes : null;
   // The one switch, per document (`data.remarksPosition`; the app's native PDF decides the same way in
-  // invoicePdf/modules/RemarksModule.kt): "below_bill_to" puts the line inside the Bill To column; anything else,
-  // absent included, makes it a full-width line above the items. With Bill To switched off there is no column.
+  // invoicePdf/modules/RemarksModule.kt):
+  //  - "auto", the default, and anything absent or unknown: the line places itself — under From and Bill To, as wide
+  //    as those two columns together, beside Invoice Details. A short From / Bill To leaves it the empty space next
+  //    to the details; a long one simply pushes it down.
+  //  - "full_width": a line of its own across the page, above the items.
+  //  - "below_bill_to": inside the Bill To column. With Bill To switched off there is no column, so it is "auto".
   const remarksInBillTo = data.remarksPosition === "below_bill_to" && t.receiver;
+  const remarksFullWidth = data.remarksPosition === "full_width";
+  const remarksAuto = remarks != null && !remarksInBillTo && !remarksFullWidth;
   // Never cut: long text wraps, the line breaks the person typed are kept, and a long unbroken word breaks.
   const remarksLine = (className: string) =>
     remarks && (
@@ -135,7 +141,9 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
         {/* From / Bill To / Invoice Details — faithful to native Sender/Receiver/FlexibleMeta modules:
             ExtraBold header (~16px), Medium body (~14px, uniform — no bolded label spans), tight
             line-height, and the "Phone:"/"Email:" prefixes + "P.O #:" the native modules emit. */}
-        <div className="grid grid-cols-3 gap-4 leading-snug">
+        {/* Auto remarks add a second row under the two parties. The details span both rows, and the second row is the
+            flexible one, so extra height in the details never pushes the remarks away from the parties. */}
+        <div className={remarksAuto ? "grid grid-cols-3 grid-rows-[auto_1fr] gap-x-4 leading-snug" : "grid grid-cols-3 gap-4 leading-snug"}>
           {t.sender && (
             <div>
               <p className={label}>{labels.from}</p>
@@ -161,9 +169,10 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
               {remarksInBillTo && remarksLine("mt-2 text-[13px] font-medium")}
             </div>
           )}
+          {remarksAuto && remarksLine("col-span-2 col-start-1 row-start-2 mt-3 min-w-0 self-start text-[14px] font-medium leading-snug")}
           {/* Native FlexibleInvoiceMetaModule alignRight=true: the block sits at the RIGHT of its
               cell, but the text inside stays LEFT-aligned. */}
-          <div className="flex justify-end">
+          <div className={remarksAuto ? "col-start-3 row-span-2 row-start-1 flex justify-end self-start" : "flex justify-end"}>
             <div className="text-start">
               <p className={label}>{labels.invoiceDetails}</p>
               <p className="mt-1 text-[14px] font-medium">{labels.invoiceNo}{sep}{iso(data.invoiceNumber)}</p>
@@ -175,7 +184,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
         </div>
 
         {/* Remarks, full width. Part of the top section, so it repeats on every page with From / Bill To. */}
-        {!remarksInBillTo && remarksLine("mt-3 text-[14px] font-medium leading-snug")}
+        {remarksFullWidth && !remarksInBillTo && remarksLine("mt-3 text-[14px] font-medium leading-snug")}
 
         {/* Items table — mirrors the native ItemTableModule: 7 columns at fixed ratios, ALWAYS 9
             rows (blank rows padded so the layout stays balanced), even rows tinted (primary @5%)

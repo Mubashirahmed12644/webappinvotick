@@ -129,7 +129,7 @@ function doc(name, n, namer, o = {}) {
       balanceDue: subtotal - 100,
       paymentStatus: "PARTIALLY_PAID",
       notes: o.notes ? (o.notes === "long" ? LONG_TEXT : "Thank you for your business.") : null,
-      remarksPosition: o.billTo ? "below_bill_to" : null,
+      remarksPosition: o.billTo ? "below_bill_to" : o.fullWidth ? "full_width" : null,
       paymentInstructions: o.payment ? (o.payment === "long" ? LONG_TEXT : "Bank transfer: IBAN FR76 3000 6000 0112 3456 7890 189") : null,
       terms: o.terms ? (o.terms === "long" ? LONG_TEXT : "Net 30.") : null,
       color: "#0D4DC0",
@@ -162,6 +162,9 @@ for (const n of [20, 24, 25, 45]) {
     DOCS.push(doc(`${shape}-${n}-premium`, n, namer, { premium: true, notes: true, payment: true, terms: true }));
     // Remarks under Bill To make the top of every page taller: the lines must still all land.
     DOCS.push(doc(`${shape}-${n}-billto`, n, namer, { billTo: true, notes: "long", payment: true, terms: true, po: true }));
+    // Full-width Remarks, and (the default, every other document with notes) Auto beside Invoice Details.
+    DOCS.push(doc(`${shape}-${n}-fullwidth`, n, namer, { fullWidth: true, notes: "long", payment: true, terms: true, po: true }));
+    DOCS.push(doc(`${shape}-${n}-auto`, n, namer, { notes: "long", payment: true, terms: true, po: true }));
     DOCS.push(doc(`${shape}-${n}-estimate`, n, namer, { estimate: true, notes: true }));
     for (const language of ["de", "ar", "fr", "zh"]) {
       DOCS.push(doc(`${shape}-${n}-${language}`, n, namer, { language, notes: true, payment: true, terms: true }));
