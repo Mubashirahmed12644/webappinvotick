@@ -50,6 +50,7 @@ export const NL_LABELS: Required<InvoiceLabels> = {
   footerTagline: "Maak professionele facturen in enkele seconden",
   footerScan: "Scan om Invotick te downloaden",
   footerContact: "Contact",
+  remarks: "Opmerkingen",
 };
 
 /** Only what an estimate says differently — merged over [NL_LABELS]. */

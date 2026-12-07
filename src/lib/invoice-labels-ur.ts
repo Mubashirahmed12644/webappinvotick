@@ -63,6 +63,7 @@ export const UR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "سیکنڈوں میں عمدہ انوائس بنائیں",
   footerScan: "Invotick ڈاؤن لوڈ کرنے کے لیے اسکین کریں",
   footerContact: "رابطہ کریں",
+  remarks: "ریمارکس",
 };
 
 /** Only what an estimate says differently — merged over [UR_LABELS]. */

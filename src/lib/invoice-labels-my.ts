@@ -49,6 +49,7 @@ export const MY_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "ပရော်ဖက်ရှင်နယ် ငွေတောင်းခံလွှာများကို စက္ကန့်ပိုင်းအတွင်း ဖန်တီးပါ",
   footerScan: "Invotick ဒေါင်းလုဒ်ဆွဲရန် စကင်ဖတ်ပါ",
   footerContact: "ဆက်သွယ်ရန်",
+  remarks: "မှတ်ချက်",
 };
 
 /** Only what an estimate says differently — merged over [MY_LABELS]. */

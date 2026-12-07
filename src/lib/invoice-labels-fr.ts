@@ -67,6 +67,7 @@ export const FR_LABELS: FrenchLabels = {
   footerTagline: "Créez des factures professionnelles en quelques secondes",
   footerScan: "Scannez pour télécharger Invotick",
   footerContact: "Contactez-nous",
+  remarks: "Remarques",
 };
 
 /** Only what an estimate says differently — merged over [FR_LABELS], exactly as ESTIMATE_LABELS over LABELS. */

@@ -42,7 +42,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "本发票由 Invotick 生成",
     "footerTagline": "几秒钟即可创建专业发票",
     "footerScan": "扫码下载 Invotick",
-    "footerContact": "联系我们"
+    "footerContact": "联系我们",
+    "remarks": "备注"
   },
   "fr": {
     "invoice": "Facture",
@@ -77,7 +78,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Facture créée avec Invotick",
     "footerTagline": "Créez des factures professionnelles en quelques secondes",
     "footerScan": "Scannez pour télécharger Invotick",
-    "footerContact": "Contactez-nous"
+    "footerContact": "Contactez-nous",
+    "remarks": "Remarques"
   },
   "ar": {
     "invoice": "فاتورة",
@@ -111,7 +113,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "أُنشئت الفاتورة باستخدام Invotick",
     "footerTagline": "أنشئ فواتير احترافية في ثوانٍ",
     "footerScan": "امسح الرمز لتنزيل Invotick",
-    "footerContact": "تواصل معنا"
+    "footerContact": "تواصل معنا",
+    "remarks": "ملاحظات"
   },
   "fa": {
     "invoice": "فاکتور",
@@ -145,7 +148,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "فاکتور با Invotick ساخته شده است",
     "footerTagline": "فاکتورهای حرفه‌ای را در چند ثانیه بسازید",
     "footerScan": "برای دانلود Invotick اسکن کنید",
-    "footerContact": "تماس با ما"
+    "footerContact": "تماس با ما",
+    "remarks": "توضیحات"
   },
   "es": {
     "invoice": "Factura",
@@ -179,7 +183,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Factura creada con Invotick",
     "footerTagline": "Cree facturas profesionales en segundos",
     "footerScan": "Escanee para descargar Invotick",
-    "footerContact": "Contáctenos"
+    "footerContact": "Contáctenos",
+    "remarks": "Observaciones"
   },
   "pt": {
     "invoice": "Fatura",
@@ -213,7 +218,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Fatura criada com a Invotick",
     "footerTagline": "Crie faturas profissionais em segundos",
     "footerScan": "Leia o código para descarregar a Invotick",
-    "footerContact": "Contacte-nos"
+    "footerContact": "Contacte-nos",
+    "remarks": "Observações"
   },
   "id": {
     "invoice": "Faktur",
@@ -247,7 +253,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Faktur dibuat dengan Invotick",
     "footerTagline": "Buat faktur profesional dalam hitungan detik",
     "footerScan": "Pindai untuk mengunduh Invotick",
-    "footerContact": "Hubungi kami"
+    "footerContact": "Hubungi kami",
+    "remarks": "Keterangan"
   },
   "km": {
     "invoice": "វិក្កយបត្រ",
@@ -281,7 +288,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "វិក្កយបត្រត្រូវបានបង្កើតដោយប្រើ Invotick",
     "footerTagline": "បង្កើតវិក្កយបត្រវិជ្ជាជីវៈក្នុងរយៈពេលប៉ុន្មានវិនាទី",
     "footerScan": "ស្កេនដើម្បីទាញយក Invotick",
-    "footerContact": "ទាក់ទងមកយើង"
+    "footerContact": "ទាក់ទងមកយើង",
+    "remarks": "សម្គាល់"
   },
   "th": {
     "invoice": "ใบแจ้งหนี้",
@@ -315,7 +323,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "ใบแจ้งหนี้นี้สร้างด้วย Invotick",
     "footerTagline": "สร้างใบแจ้งหนี้แบบมืออาชีพในไม่กี่วินาที",
     "footerScan": "สแกนเพื่อดาวน์โหลด Invotick",
-    "footerContact": "ติดต่อเรา"
+    "footerContact": "ติดต่อเรา",
+    "remarks": "หมายเหตุ"
   },
   "hi": {
     "invoice": "बिल",
@@ -349,7 +358,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick से बनाया गया बिल",
     "footerTagline": "सेकंडों में प्रोफ़ेशनल बिल बनाएं",
     "footerScan": "Invotick डाउनलोड करने के लिए स्कैन करें",
-    "footerContact": "संपर्क करें"
+    "footerContact": "संपर्क करें",
+    "remarks": "टिप्पणी"
   },
   "am": {
     "invoice": "የክፍያ መጠየቂያ",
@@ -383,7 +393,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "በInvotick የተዘጋጀ የክፍያ መጠየቂያ",
     "footerTagline": "በሰከንዶች ውስጥ ሙያዊ የክፍያ መጠየቂያዎችን ይፍጠሩ",
     "footerScan": "Invotick ለማውረድ ይቃኙ",
-    "footerContact": "ያግኙን"
+    "footerContact": "ያግኙን",
+    "remarks": "ማሳሰቢያ"
   },
   "my": {
     "invoice": "ငွေတောင်းခံလွှာ",
@@ -417,7 +428,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick ဖြင့် ပြုလုပ်ထားသော ငွေတောင်းခံလွှာ",
     "footerTagline": "ပရော်ဖက်ရှင်နယ် ငွေတောင်းခံလွှာများကို စက္ကန့်ပိုင်းအတွင်း ဖန်တီးပါ",
     "footerScan": "Invotick ဒေါင်းလုဒ်ဆွဲရန် စကင်ဖတ်ပါ",
-    "footerContact": "ဆက်သွယ်ရန်"
+    "footerContact": "ဆက်သွယ်ရန်",
+    "remarks": "မှတ်ချက်"
   },
   "sw": {
     "invoice": "Ankara",
@@ -451,7 +463,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Ankara imetengenezwa kwa kutumia Invotick",
     "footerTagline": "Unda ankara za kitaalamu kwa sekunde",
     "footerScan": "Skani ili kupakua Invotick",
-    "footerContact": "Wasiliana nasi"
+    "footerContact": "Wasiliana nasi",
+    "remarks": "Maelezo"
   },
   "de": {
     "invoice": "Rechnung",
@@ -486,7 +499,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Rechnung erstellt mit Invotick",
     "footerTagline": "Professionelle Rechnungen in Sekunden",
     "footerScan": "Scannen, um Invotick herunterzuladen",
-    "footerContact": "Kontakt"
+    "footerContact": "Kontakt",
+    "remarks": "Bemerkungen"
   },
   "ja": {
     "invoice": "請求書",
@@ -520,7 +534,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotickを使用して生成された請求書",
     "footerTagline": "プロフェッショナルな請求書を数秒で作成",
     "footerScan": "スキャンして Invotick をダウンロード",
-    "footerContact": "お問い合わせ"
+    "footerContact": "お問い合わせ",
+    "remarks": "備考"
   },
   "lo": {
     "invoice": "ໃບເກັບເງິນ",
@@ -554,7 +569,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "ໃບເກັບເງິນທີ່ສ້າງຂຶ້ນໂດຍໃຊ້ Invotick",
     "footerTagline": "ສ້າງໃບເກັບເງິນແບບມືອາຊີບໃນວິນາທີ",
     "footerScan": "ສະແກນເພື່ອດາວໂຫລດ Invotick",
-    "footerContact": "ຕິດຕໍ່ພວກເຮົາ"
+    "footerContact": "ຕິດຕໍ່ພວກເຮົາ",
+    "remarks": "ໝາຍເຫດ"
   },
   "ru": {
     "invoice": "Счет",
@@ -588,7 +604,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Счет выставлен с помощью Invotick",
     "footerTagline": "Создавайте профессиональные счета за считанные секунды",
     "footerScan": "Сканируйте, чтобы скачать Invotick",
-    "footerContact": "Связаться с нами"
+    "footerContact": "Связаться с нами",
+    "remarks": "Примечания"
   },
   "sv": {
     "invoice": "Faktura",
@@ -623,7 +640,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Faktura skapad med Invotick",
     "footerTagline": "Skapa professionella fakturor på några sekunder",
     "footerScan": "Skanna för att ladda ner Invotick",
-    "footerContact": "Kontakta oss"
+    "footerContact": "Kontakta oss",
+    "remarks": "Anmärkningar"
   },
   "et": {
     "invoice": "Arve",
@@ -657,7 +675,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick abil genereeritud arve",
     "footerTagline": "Looge professionaalseid arveid sekunditega",
     "footerScan": "Invotick allalaadimiseks skannige",
-    "footerContact": "Võtke meiega ühendust"
+    "footerContact": "Võtke meiega ühendust",
+    "remarks": "Märkused"
   },
   "bn": {
     "invoice": "চালান",
@@ -691,7 +710,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick ব্যবহার করে চালান তৈরি করা হয়েছে",
     "footerTagline": "সেকেন্ডের মধ্যে পেশাদার চালান তৈরি করুন",
     "footerScan": "Invotick ডাউনলোড করতে স্ক্যান করুন",
-    "footerContact": "যোগাযোগ করুন"
+    "footerContact": "যোগাযোগ করুন",
+    "remarks": "মন্তব্য"
   },
   "nl": {
     "invoice": "Factuur",
@@ -726,7 +746,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Factuur gemaakt met Invotick",
     "footerTagline": "Maak professionele facturen in enkele seconden",
     "footerScan": "Scan om Invotick te downloaden",
-    "footerContact": "Contact"
+    "footerContact": "Contact",
+    "remarks": "Opmerkingen"
   },
   "gu": {
     "invoice": "ઇન્વોઇસ",
@@ -760,7 +781,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick નો ઉપયોગ કરીને બનાવેલ ઇન્વોઇસ",
     "footerTagline": "સેકન્ડોમાં વ્યાવસાયિક ઇન્વૉઇસ બનાવો",
     "footerScan": "Invotick ડાઉનલોડ કરવા માટે સ્કેન કરો",
-    "footerContact": "અમારો સંપર્ક કરો"
+    "footerContact": "અમારો સંપર્ક કરો",
+    "remarks": "ટિપ્પણી"
   },
   "ms": {
     "invoice": "Invois",
@@ -794,7 +816,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invois dijana menggunakan Invotick",
     "footerTagline": "Buat invois profesional dalam beberapa saat",
     "footerScan": "Imbas untuk memuat turun Invotick",
-    "footerContact": "Hubungi kami"
+    "footerContact": "Hubungi kami",
+    "remarks": "Catatan"
   },
   "ne": {
     "invoice": "बीजक",
@@ -828,7 +851,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Invotick प्रयोग गरेर बनाइएको बीजक",
     "footerTagline": "सेकेन्डमै व्यावसायिक बीजक बनाउनुहोस्",
     "footerScan": "Invotick डाउनलोड गर्न स्क्यान गर्नुहोस्",
-    "footerContact": "हामीलाई सम्पर्क गर्नुहोस्"
+    "footerContact": "हामीलाई सम्पर्क गर्नुहोस्",
+    "remarks": "कैफियत"
   },
   "pl": {
     "invoice": "Faktura",
@@ -862,7 +886,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Faktura wystawiona w Invotick",
     "footerTagline": "Twórz profesjonalne faktury w kilka sekund",
     "footerScan": "Zeskanuj, aby pobrać Invotick",
-    "footerContact": "Kontakt"
+    "footerContact": "Kontakt",
+    "remarks": "Uwagi"
   },
   "tr": {
     "invoice": "Fatura",
@@ -896,7 +921,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "Fatura Invotick ile oluşturuldu",
     "footerTagline": "Profesyonel faturaları saniyeler içinde oluşturun",
     "footerScan": "Invotick'i indirmek için tarayın",
-    "footerContact": "Bize ulaşın"
+    "footerContact": "Bize ulaşın",
+    "remarks": "Açıklamalar"
   },
   "zh": {
     "invoice": "发票",
@@ -930,7 +956,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "本发票由 Invotick 生成",
     "footerTagline": "几秒钟即可创建专业发票",
     "footerScan": "扫码下载 Invotick",
-    "footerContact": "联系我们"
+    "footerContact": "联系我们",
+    "remarks": "备注"
   },
   "ur": {
     "invoice": "انوائس",
@@ -964,7 +991,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerGenerated": "یہ انوائس Invotick سے بنائی گئی",
     "footerTagline": "سیکنڈوں میں عمدہ انوائس بنائیں",
     "footerScan": "Invotick ڈاؤن لوڈ کرنے کے لیے اسکین کریں",
-    "footerContact": "رابطہ کریں"
+    "footerContact": "رابطہ کریں",
+    "remarks": "ریمارکس"
   }
 };
 

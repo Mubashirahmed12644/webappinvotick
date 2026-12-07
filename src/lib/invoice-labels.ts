@@ -44,6 +44,8 @@ export type InvoiceLabels = {
   footerScan: string;
   /** Decision 0151: the heading over the business's own contact line, where footerScan sits. */
   footerContact: string;
+  /** An invoice's Remarks (its `notes`), drawn near the top. Estimates and the free tool say [notes]. */
+  remarks: string;
 };
 
 export const LABELS: InvoiceLabels = {
@@ -79,6 +81,7 @@ export const LABELS: InvoiceLabels = {
   footerTagline: "Create professional invoices in seconds",
   footerScan: "Scan to download Invotick",
   footerContact: "Contact us",
+  remarks: "Remarks",
 };
 
 /**

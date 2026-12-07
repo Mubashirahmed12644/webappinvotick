@@ -390,8 +390,9 @@ export function InvoiceForm({
           </div>
           <TextField label="Shipping" inputMode="decimal" value={shipping} onChange={(e) => setShipping(e.target.value)} />
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Notes</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={cn(selectCls, "h-auto py-2")} />
+            <label className={labelCls}>Remarks</label>
+            {/* maxLength stops typing past the limit and never cuts a longer value already saved. */}
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={200} placeholder="Optional" rows={3} className={cn(selectCls, "h-auto py-2")} />
           </div>
         </Card>
 

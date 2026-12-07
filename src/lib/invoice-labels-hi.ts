@@ -49,6 +49,7 @@ export const HI_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "सेकंडों में प्रोफ़ेशनल बिल बनाएं",
   footerScan: "Invotick डाउनलोड करने के लिए स्कैन करें",
   footerContact: "संपर्क करें",
+  remarks: "टिप्पणी",
 };
 
 /** Only what an estimate says differently — merged over [HI_LABELS]. */

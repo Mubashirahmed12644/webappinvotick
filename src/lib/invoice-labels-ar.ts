@@ -46,6 +46,7 @@ export const AR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "أنشئ فواتير احترافية في ثوانٍ",
   footerScan: "امسح الرمز لتنزيل Invotick",
   footerContact: "تواصل معنا",
+  remarks: "ملاحظات",
 };
 
 /** Only what an estimate says differently — merged over [AR_LABELS]. */

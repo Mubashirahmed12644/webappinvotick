@@ -63,6 +63,24 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
   const c = data.client;
   const pct = (n: number) => formatPercent(n, lang);
   const label = "text-[15px] font-extrabold text-[#1c1b1f]";
+  // `notes` is an invoice's Remarks, drawn near the top whenever there is text. No template switch hides them: the
+  // app draws them whenever there are any, and nothing on either side lets a person turn them off. An estimate, and
+  // the free tool (whose `notes` carries its notes AND terms), keep the "Notes" block under the totals, as before.
+  const notesBelow = isEstimate || data.notesAtBottom === true;
+  const remarks = !notesBelow && data.notes?.trim() ? data.notes : null;
+  const bottomNotes = notesBelow && t.notes ? data.notes : null;
+  // The one switch, per document (`data.remarksPosition`; the app's native PDF decides the same way in
+  // invoicePdf/modules/RemarksModule.kt): "below_bill_to" puts the line inside the Bill To column; anything else,
+  // absent included, makes it a full-width line above the items. With Bill To switched off there is no column.
+  const remarksInBillTo = data.remarksPosition === "below_bill_to" && t.receiver;
+  // Never cut: long text wraps, the line breaks the person typed are kept, and a long unbroken word breaks.
+  const remarksLine = (className: string) =>
+    remarks && (
+      <p data-remarks className={`${className} whitespace-pre-line [overflow-wrap:anywhere]`}>
+        <span className="font-extrabold">{labels.remarks || LABELS.remarks}{sep}</span>
+        <bdi>{remarks}</bdi>
+      </p>
+    );
   // Item-table Description column alignment from the template config (native itemTable*Alignment).
   // Numeric columns always stay end-aligned. Logical start/end so RTL still mirrors.
   const alignClass = (a?: string | null) => {
@@ -140,6 +158,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
               )}
               {c?.phone && <p className="text-[13px] font-medium">{labels.phone}{sep}{iso(c.phone)}</p>}
               {c?.emailAddress && <p className="text-[13px] font-medium">{labels.email}{sep}{iso(c.emailAddress)}</p>}
+              {remarksInBillTo && remarksLine("mt-2 text-[13px] font-medium")}
             </div>
           )}
           {/* Native FlexibleInvoiceMetaModule alignRight=true: the block sits at the RIGHT of its
@@ -154,6 +173,9 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
             </div>
           </div>
         </div>
+
+        {/* Remarks, full width. Part of the top section, so it repeats on every page with From / Bill To. */}
+        {!remarksInBillTo && remarksLine("mt-3 text-[14px] font-medium leading-snug")}
 
         {/* Items table — mirrors the native ItemTableModule: 7 columns at fixed ratios, ALWAYS 9
             rows (blank rows padded so the layout stays balanced), even rows tinted (primary @5%)
@@ -268,11 +290,11 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
           </div>
         )}
 
-        {/* Notes */}
-        {t.notes && data.notes && !hideSummary && (
+        {/* Notes — estimates and the free tool only; an invoice's are the Remarks above. */}
+        {bottomNotes && !hideSummary && (
           <div className="mt-8 border-t border-gray-200 pt-4" data-block>
             <p className={label}>{labels.notes}</p>
-            <p className="mt-1 text-sm">{data.notes}</p>
+            <p className="mt-1 text-sm">{bottomNotes}</p>
           </div>
         )}
 

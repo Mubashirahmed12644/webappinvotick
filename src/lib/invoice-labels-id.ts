@@ -50,6 +50,7 @@ export const ID_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "Buat faktur profesional dalam hitungan detik",
   footerScan: "Pindai untuk mengunduh Invotick",
   footerContact: "Hubungi kami",
+  remarks: "Keterangan",
 };
 
 /** Only what an estimate says differently — merged over [ID_LABELS]. */

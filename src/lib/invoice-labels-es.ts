@@ -46,6 +46,7 @@ export const ES_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "Cree facturas profesionales en segundos",
   footerScan: "Escanee para descargar Invotick",
   footerContact: "Contáctenos",
+  remarks: "Observaciones",
 };
 
 /** Only what an estimate says differently — merged over [ES_LABELS]. */

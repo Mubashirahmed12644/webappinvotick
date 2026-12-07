@@ -53,6 +53,7 @@ export const DE_LABELS: Required<InvoiceLabels> = {
   footerTagline: "Professionelle Rechnungen in Sekunden",
   footerScan: "Scannen, um Invotick herunterzuladen",
   footerContact: "Kontakt",
+  remarks: "Bemerkungen",
 };
 
 /** Only what an estimate says differently — merged over [DE_LABELS]. */

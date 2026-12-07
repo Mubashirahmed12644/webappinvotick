@@ -50,6 +50,7 @@ export const PL_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "Twórz profesjonalne faktury w kilka sekund",
   footerScan: "Zeskanuj, aby pobrać Invotick",
   footerContact: "Kontakt",
+  remarks: "Uwagi",
 };
 
 /** Only what an estimate says differently — merged over [PL_LABELS]. */

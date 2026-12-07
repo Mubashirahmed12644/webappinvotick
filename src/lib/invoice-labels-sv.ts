@@ -51,6 +51,7 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   footerTagline: "Skapa professionella fakturor på några sekunder",
   footerScan: "Skanna för att ladda ner Invotick",
   footerContact: "Kontakta oss",
+  remarks: "Anmärkningar",
 };
 
 /** Only what an estimate says differently — merged over [SV_LABELS]. */

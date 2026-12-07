@@ -104,6 +104,8 @@ export function toRenderData(inv: FreeInvoice): InvoiceRenderData {
     shippingCost: totals.shippingCost,
     total: totals.total,
     notes: [inv.notes, inv.terms].filter(Boolean).join("\n\n") || null,
+    // Notes and terms together are not Remarks: they stay under the totals.
+    notesAtBottom: true,
     color: inv.color,
     titleColor: inv.titleColor,
     toggles: {

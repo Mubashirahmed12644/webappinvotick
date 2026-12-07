@@ -92,7 +92,7 @@ for (const lang of LANGS) {
       const t = text(html);
       const tag = `${lang}.${name}.${view}`;
       check(`${tag}: title is ${labels.invoice}`, t.includes(`\n${labels.invoice}\n`));
-      for (const k of ["billTo", "invoiceDetails", "colQty", "colPrice", "colTax", "colAmount", "subTotal", "discount", "tax", "shipping", "notes"] as const) {
+      for (const k of ["billTo", "invoiceDetails", "colQty", "colPrice", "colTax", "colAmount", "subTotal", "discount", "tax", "shipping", isEstimate ? "notes" : "remarks"] as const) {
         check(`${tag}: shows ${k} = "${labels[k]}"`, t.includes(labels[k]));
       }
       const num = rtl ? `${FSI}${d.invoiceNumber}${PDI}` : d.invoiceNumber;

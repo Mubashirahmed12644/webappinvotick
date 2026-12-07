@@ -46,6 +46,7 @@ export const TR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "Profesyonel faturaları saniyeler içinde oluşturun",
   footerScan: "Invotick'i indirmek için tarayın",
   footerContact: "Bize ulaşın",
+  remarks: "Açıklamalar",
 };
 
 /** Only what an estimate says differently — merged over [TR_LABELS]. */

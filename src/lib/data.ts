@@ -465,7 +465,18 @@ export interface InvoiceRenderData {
   amountPaid?: number | null;
   balanceDue?: number | null;
   paymentStatus?: string | null;
+  /** An invoice's Remarks: drawn near the top. */
   notes?: string | null;
+  /**
+   * Where the Remarks go: "below_bill_to" or "full_width". The app writes it onto each invoice from the person's
+   * setting, and a shared link's snapshot carries it. Absent (the server keeps no copy) means full width.
+   */
+  remarksPosition?: string | null;
+  /**
+   * True keeps `notes` in the "Notes" block under the totals instead of the Remarks line. Only the free tool says
+   * so, because its `notes` carries its notes and its terms together. The app never sends it.
+   */
+  notesAtBottom?: boolean | null;
   // Terms & Conditions + Payment Instructions text (native TermsModule / PaymentInstructionsModule);
   // rendered when present + toggled on. Column alignment mirrors the native item-table config.
   terms?: string | null;

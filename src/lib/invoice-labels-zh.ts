@@ -46,6 +46,7 @@ export const ZH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "几秒钟即可创建专业发票",
   footerScan: "扫码下载 Invotick",
   footerContact: "联系我们",
+  remarks: "备注",
 };
 
 /** Only what an estimate says differently — merged over [ZH_LABELS]. */

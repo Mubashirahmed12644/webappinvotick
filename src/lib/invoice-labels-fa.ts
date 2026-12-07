@@ -49,6 +49,7 @@ export const FA_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "فاکتورهای حرفه‌ای را در چند ثانیه بسازید",
   footerScan: "برای دانلود Invotick اسکن کنید",
   footerContact: "تماس با ما",
+  remarks: "توضیحات",
 };
 
 /** Only what an estimate says differently — merged over [FA_LABELS]. */

@@ -49,6 +49,7 @@ export const TH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   footerTagline: "สร้างใบแจ้งหนี้แบบมืออาชีพในไม่กี่วินาที",
   footerScan: "สแกนเพื่อดาวน์โหลด Invotick",
   footerContact: "ติดต่อเรา",
+  remarks: "หมายเหตุ",
 };
 
 /** Only what an estimate says differently — merged over [TH_LABELS]. */

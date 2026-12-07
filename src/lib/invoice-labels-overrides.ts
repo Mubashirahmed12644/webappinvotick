@@ -65,6 +65,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     terms: "取引条件",
     paymentInstructions: "お支払い方法",
     authorizedSignature: "承認者署名",
+    remarks: "備考",
   },
   "ar": {
     invoice: "فاتورة",
@@ -136,6 +137,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     balanceDue: "ОСТАТОК К ОПЛАТЕ",
     terms: "Условия и положения",
     authorizedSignature: "Подпись уполномоченного лица",
+    remarks: "Примечания",
   },
   "nl": {
     billTo: "Factuuradres",
@@ -173,6 +175,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     balanceDue: "বকেয়া পরিমাণ",
     paymentInstructions: "পরিশোধের নির্দেশাবলী",
     footerGenerated: "Invotick ব্যবহার করে চালান তৈরি করা হয়েছে",
+    remarks: "মন্তব্য",
   },
   "id": {
     billTo: "Ditagihkan Kepada",
@@ -204,6 +207,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     notes: "Catatan",
     authorizedSignature: "Tandatangan Berkuasa",
     footerGenerated: "Invois dijana menggunakan Invotick",
+    remarks: "Catatan",
   },
   "th": {
     from: "ผู้ขาย",
@@ -237,6 +241,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     balanceDue: "សមតុល្យត្រូវបង់",
     paymentInstructions: "វិធីទូទាត់ប្រាក់",
     authorizedSignature: "ហត្ថលេខាអ្នកមានសិទ្ធិ",
+    remarks: "សម្គាល់",
   },
   "my": {
     invoice: "ငွေတောင်းခံလွှာ",
@@ -270,6 +275,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     paymentInstructions: "ວິທີການຊຳລະເງິນ",
     authorizedSignature: "ລາຍເຊັນຜູ້ມີອຳນາດ",
     footerTagline: "ສ້າງໃບເກັບເງິນແບບມືອາຊີບໃນວິນາທີ",
+    remarks: "ໝາຍເຫດ",
   },
   "sw": {
     billTo: "Kwa Mteja",
@@ -281,6 +287,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     notes: "Maelezo ya Ziada",
     footerGenerated: "Ankara imetengenezwa kwa kutumia Invotick",
     footerScan: "Skani ili kupakua Invotick",
+    remarks: "Maelezo",
   },
   "am": {
     invoice: "የክፍያ መጠየቂያ",
@@ -292,6 +299,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     total: "ጠቅላላ ድምር",
     footerGenerated: "በInvotick የተዘጋጀ የክፍያ መጠየቂያ",
     footerTagline: "በሰከንዶች ውስጥ ሙያዊ የክፍያ መጠየቂያዎችን ይፍጠሩ",
+    remarks: "ማሳሰቢያ",
   },
   "sv": {
     billTo: "Fakturamottagare",
@@ -317,6 +325,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     balanceDue: "TASUMATA SUMMA",
     notes: "Märkused",
     authorizedSignature: "Volitatud isiku allkiri",
+    remarks: "Märkused",
   },
   "gu": {
     invoice: "ઇન્વોઇસ",
@@ -330,6 +339,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     amountPaid: "ચૂકવેલ રકમ",
     balanceDue: "બાકી રકમ",
     footerGenerated: "Invotick નો ઉપયોગ કરીને બનાવેલ ઇન્વોઇસ",
+    remarks: "ટિપ્પણી",
   },
   "ne": {
     billTo: "ग्राहक",
@@ -342,6 +352,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     notes: "टिप्पणी",
     footerGenerated: "Invotick प्रयोग गरेर बनाइएको बीजक",
     footerTagline: "सेकेन्डमै व्यावसायिक बीजक बनाउनुहोस्",
+    remarks: "कैफियत",
   },
 };
 
