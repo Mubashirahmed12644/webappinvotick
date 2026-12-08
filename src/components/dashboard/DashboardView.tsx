@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { formatMoney, formatDate } from "@/lib/format";
+import { currencySign } from "@/lib/currency";
 import { dashboardMetrics, invoiceBadge } from "@/lib/dashboard-figures";
 import { statusNow } from "@/lib/invoice-status";
 import { useViewerToday } from "@/lib/viewer-today";
@@ -146,7 +147,7 @@ function InvoiceStatus({ m }: { m: DashboardModel["metrics"] }) {
   );
 }
 
-function TopCustomers({ customers, currency }: { customers: DashboardModel["topCustomers"]; currency: string }) {
+function TopCustomers({ customers }: { customers: DashboardModel["topCustomers"] }) {
   const medal = (rank: number) => {
     switch (rank) {
       case 1: return { emoji: "🥇", color: "#FFD700", bg: "#FFF9E6" };
@@ -190,7 +191,7 @@ function TopCustomers({ customers, currency }: { customers: DashboardModel["topC
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[15px] font-bold" style={{ color: C.success }}>{money(cust.totalRevenue, currency)}</p>
+                  <p className="text-[15px] font-bold" style={{ color: C.success }}>{money(cust.totalRevenue, cust.currency)}</p>
                   <p className="text-[11px]" style={{ color: C.grey }}>Revenue</p>
                 </div>
               </div>
@@ -225,7 +226,7 @@ function statusChip(status: string) {
   return map[status] ?? { color: C.grey, light: C.greyLight };
 }
 
-function RecentActivity({ activities, currency }: { activities: DashboardModel["activities"]; currency: string }) {
+function RecentActivity({ activities }: { activities: DashboardModel["activities"] }) {
   return (
     <div className="overflow-hidden rounded-[16px]" style={{ background: C.card, boxShadow: "0 2px 10px rgba(15,23,42,0.05)" }}>
       <div
@@ -295,7 +296,7 @@ function RecentActivity({ activities, currency }: { activities: DashboardModel["
                       </div>
                     </div>
                     <div className="shrink-0 rounded-[8px] px-2 py-1.5 text-right" style={{ background: st.light }}>
-                      <p className="text-[13px] font-bold" style={{ color: st.color }}>{money(a.amount, currency)}</p>
+                      <p className="text-[13px] font-bold" style={{ color: st.color }}>{money(a.amount, a.currency)}</p>
                       <p className="text-[10px]" style={{ color: `${st.color}B3` }}>{st.kind}</p>
                     </div>
                   </div>
@@ -310,7 +311,7 @@ function RecentActivity({ activities, currency }: { activities: DashboardModel["
 }
 
 function compact(v: number, currency: string): string {
-  const sym = formatMoney(0, currency).replace(/[\d.,\s]/g, "") || "";
+  const sym = currencySign(currency);
   const abs = Math.abs(v);
   if (abs >= 1e9) return `${sym}${(v / 1e9).toFixed(1)}B`;
   if (abs >= 1e6) return `${sym}${(v / 1e6).toFixed(1)}M`;
@@ -420,9 +421,9 @@ export function DashboardView({ model }: { model: DashboardModel }) {
         <div className="grid gap-2.5 md:grid-cols-2 md:items-start">
           <div className="space-y-2.5">
             <InvoiceStatus m={metrics} />
-            <TopCustomers customers={model.topCustomers} currency={model.currency} />
+            <TopCustomers customers={model.topCustomers} />
           </div>
-          <RecentActivity activities={activities} currency={model.currency} />
+          <RecentActivity activities={activities} />
         </div>
       </div>
     </div>

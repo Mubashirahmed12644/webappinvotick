@@ -6,6 +6,7 @@
  *   GOLDEN_WRITE=1 node scripts/checks/run-english-golden-check.mjs
  *
  * The golden files in golden/ were written from `gitlab/main` @ cb70278, before any French code existed.
+ * One change since: the CHF fixture's sign reads "Fr" there, the app's own (currency.ts), not the browser's "CHF ".
  * Every English document — `language` absent, null, "en", or a language the document does not speak — must
  * still render exactly those bytes, through each of the three ways a document is drawn: the bare document,
  * the paged A4 frame (the app's offline bundle and /embed/render) and the share page's viewer.

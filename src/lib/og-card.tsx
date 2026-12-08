@@ -1,28 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 import { getSharedInvoiceResult, type SharedInvoiceLinkState } from "@/lib/shared-invoice";
+import { ogAmount } from "@/lib/og-amount";
 
 export const OG_SIZE = { width: 1200, height: 630 };
-
-// The OG image font only has Latin glyphs, so non-Latin currency symbols (₨, ₹…)
-// render as a tofu box (☒). Normalise ANY currency the app sends — a symbol OR a
-// code — to an ASCII-safe label so the card can never show a tofu.
-function ogCurrency(raw?: string | null): { text: string; pad: boolean } {
-  const c = (raw || "").trim();
-  if (!c) return { text: "", pad: false };
-  const MAP: Record<string, string> = {
-    "₨": "Rs", PKR: "Rs", RS: "Rs",
-    "₹": "INR", INR: "INR",
-    "$": "$", USD: "$", AUD: "$", CAD: "$", NZD: "$", SGD: "$",
-    "£": "£", GBP: "£",
-    "€": "€", EUR: "€",
-    AED: "AED", SAR: "SAR",
-  };
-  let out = MAP[c] ?? MAP[c.toUpperCase()];
-  if (!out) out = c.replace(/[^\x20-\x7E]/g, "").trim(); // strip anything that could tofu
-  const pad = !(out.length === 1 && "$£€".includes(out));
-  return { text: out, pad };
-}
 
 /**
  * Render the per-invoice OG card (real invoice summary, not generic). Served by the on-demand route
@@ -46,17 +27,7 @@ export async function renderOgCard(token: string): Promise<{ image: ImageRespons
   // and unlike the page, this image is what gets forwarded on.
   const isEstimate = shared?.documentType === "ESTIMATE";
   const kind = isEstimate ? "Estimate" : "Invoice";
-  const cur = ogCurrency(shared?.currency);
-  const amount =
-    shared?.totalAmount != null
-      ? (() => {
-          const n = shared.totalAmount.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          });
-          return cur.text ? (cur.pad ? `${cur.text} ${n}` : `${cur.text}${n}`) : n;
-        })()
-      : null;
+  const amount = shared?.totalAmount != null ? ogAmount(shared.totalAmount, shared.currency) : null;
 
   // Responsive sizing: shrink long business names / big amounts so they always fit
   // on the card and stay aligned, while short ones get the biggest, boldest size.

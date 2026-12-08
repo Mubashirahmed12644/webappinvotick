@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
+import { currencyCode, documentCurrency } from "@/lib/currency";
 import { computeLineItem, discountTypeOf, typeWord, type DiscountType } from "@/lib/invoice-calc";
 import { nextBusinessInvoiceNumber } from "@/lib/invoice-number";
 import {
@@ -98,9 +99,12 @@ export function InvoiceForm({
   const [invoiceDate, setInvoiceDate] = useState(invoice?.invoiceDate ?? today());
   const [dueDate, setDueDate] = useState(invoice?.dueDate ?? today());
   const [status, setStatus] = useState<InvoiceStatus>(invoice?.status ?? "DRAFT");
-  const [currency, setCurrency] = useState(
-    () => invoice?.currency ?? (businesses.find((b) => b.id === businessId)?.currencyCode?.toUpperCase() || "USD"),
+  // The invoice's own, else its client's, else empty — never the business's, never a guess (currency.ts).
+  const [currency, setCurrency] = useState(() =>
+    documentCurrency(invoice?.currency, clients.find((c) => c.id === invoice?.clientId)?.currencyCode),
   );
+  // A currency the user typed is theirs; only one this form took from a client follows a change of client.
+  const [currencyTyped, setCurrencyTyped] = useState(false);
   const [notes, setNotes] = useState(invoice?.notes ?? "");
   const [discountValue, setDiscountValue] = useState(invoice?.discountValue && Number(invoice.discountValue) ? invoice.discountValue : "");
   const [discountType, setDiscountType] = useState<DiscountType>(discountTypeOf(invoice?.discountType));
@@ -132,14 +136,15 @@ export function InvoiceForm({
     const keepsClient = Boolean(clientId) && (!clientBusiness || clientBusiness === id);
     if (clientId && !keepsClient) setClientId("");
     if (!isEdit && !numberTyped) setInvoiceNumber(numberFor(id));
-    const cc = businesses.find((b) => b.id === id)?.currencyCode;
-    if (cc && !keepsClient) setCurrency(cc.toUpperCase());
+    if (clientId && !keepsClient && !isEdit && !currencyTyped) setCurrency("");
   }
 
   function chooseClient(id: string) {
     setClientId(id);
     const c = clients.find((x) => x.id === id);
-    if (c?.currencyCode) setCurrency(c.currencyCode.toUpperCase());
+    const own = currencyCode(c?.currencyCode);
+    if (own) setCurrency(own);
+    else if (!isEdit && !currencyTyped) setCurrency("");
     const cb = knownBusiness(c?.businessId);
     if (cb && cb !== businessId) {
       setBusinessId(cb);
@@ -273,7 +278,7 @@ export function InvoiceForm({
               {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
-          <TextField label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} />
+          <TextField label="Currency" value={currency} onChange={(e) => { setCurrency(e.target.value.toUpperCase()); setCurrencyTyped(true); }} maxLength={3} />
         </div>
       </Card>
 

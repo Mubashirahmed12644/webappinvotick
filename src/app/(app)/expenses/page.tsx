@@ -3,9 +3,10 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { getWorkspace } from "@/lib/data";
 import { formatMoney, formatDate } from "@/lib/format";
+import { summaryCurrency } from "@/lib/currency";
 
 export default async function ExpensesPage() {
-  const { expenses, merchants } = await getWorkspace();
+  const { expenses, merchants, businesses } = await getWorkspace();
   const merchantName = new Map(merchants.map((m) => [m.id, m.name]));
   const total = expenses.reduce((s, e) => s + Number(e.total || 0), 0);
 
@@ -20,7 +21,7 @@ export default async function ExpensesPage() {
 
       <Card className="p-5">
         <p className="text-sm font-semibold text-[var(--color-on-surface-variant)]">Total expenses</p>
-        <p className="mt-1 text-2xl font-extrabold text-[var(--color-on-surface)]">{formatMoney(total)}</p>
+        <p className="mt-1 text-2xl font-extrabold text-[var(--color-on-surface)]">{formatMoney(total, summaryCurrency(expenses.map((e) => e.currency), businesses[0]?.currencyCode))}</p>
       </Card>
 
       {expenses.length === 0 ? (
@@ -35,7 +36,7 @@ export default async function ExpensesPage() {
                   {[e.merchantId ? merchantName.get(e.merchantId) : null, formatDate(e.date)].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <span className="font-bold text-[var(--color-on-surface)]">{formatMoney(e.total)}</span>
+              <span className="font-bold text-[var(--color-on-surface)]">{formatMoney(e.total, e.currency)}</span>
             </div>
           ))}
         </Card>

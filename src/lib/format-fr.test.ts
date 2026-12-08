@@ -14,7 +14,8 @@ const NBSP = " ";
 /** The number an English money string says: "$1,234.50" / "CHF 1,234.50" / "Rs-5.00" / "$-5.00". */
 function englishValue(s: string): number {
   const neg = s.includes("-");
-  const digits = s.replace(/[^0-9.]/g, "");
+  // The figure alone: a sign may carry its own full stops ("د.م.").
+  const digits = (/\d[\d,]*(\.\d+)?/.exec(s)?.[0] ?? "").replaceAll(",", "");
   return (neg ? -1 : 1) * Number(digits);
 }
 
@@ -31,7 +32,7 @@ const VALUES = [
   1000, 1234.5, 1234.567, 12345.678, 99999.999, 100000, 1234567.89, 987654321.126, 1e9 + 0.5,
   -0.01, -1, -2.175, -1234.5, -999999.995, 58123.45, 3965.74, 14.5 * 0.15, 0.1 + 0.2,
 ];
-// SYMBOLS ones, ISO codes through Intl (CHF, CAD, JPY 0 decimals, KWD/BHD 3 decimals), raw app symbols.
+// Codes the app's table gives a sign to, and signs the app passes itself.
 const CURRENCIES = ["EUR", "USD", "GBP", "PKR", "INR", "CHF", "CAD", "XOF", "MAD", "JPY", "KWD", "BHD", "€", "Rs", "$", "FCFA"];
 
 test("every French amount reads back as exactly the English amount", () => {
@@ -46,7 +47,7 @@ test("every French amount reads back as exactly the English amount", () => {
 
 test("French amounts: narrow no-break space thousands, decimal comma, symbol after a no-break space", () => {
   assert.equal(formatMoney(1234.5, "EUR", "fr"), `1${NNBSP}234,50${NBSP}€`);
-  assert.equal(formatMoney(1234.5, "CHF", "fr"), `1${NNBSP}234,50${NBSP}CHF`);
+  assert.equal(formatMoney(1234.5, "CHF", "fr"), `1${NNBSP}234,50${NBSP}Fr`);
   assert.equal(formatMoney(1234567.891, "USD", "fr"), `1${NNBSP}234${NNBSP}567,89${NBSP}$`);
   assert.equal(formatMoney(0, "EUR", "fr"), `0,00${NBSP}€`);
   assert.equal(formatMoney(-5, "EUR", "fr"), `-5,00${NBSP}€`);
@@ -55,17 +56,17 @@ test("French amounts: narrow no-break space thousands, decimal comma, symbol aft
   // The half-away-from-zero rounding of the app, on the calculated decimal (2.175 → 2.18), both languages.
   assert.equal(formatMoney(2.175, "EUR", "fr"), `2,18${NBSP}€`);
   assert.equal(formatMoney(2.175, "EUR"), "€2.18");
-  // Intl's own decimals for the code, exactly as the English line: none for JPY, three for KWD.
-  assert.equal(formatMoney(1234.5, "JPY"), "¥1,235");
-  assert.equal(formatMoney(1234.5, "JPY", "fr"), `1${NNBSP}235${NBSP}¥`);
-  assert.equal(formatMoney(1234.5, "KWD", "fr"), `1${NNBSP}234,500${NBSP}KWD`);
+  // Two decimals for every currency, as the app writes them.
+  assert.equal(formatMoney(1234.5, "JPY"), "¥1,234.50");
+  assert.equal(formatMoney(1234.5, "JPY", "fr"), `1${NNBSP}234,50${NBSP}¥`);
+  assert.equal(formatMoney(1234.5, "KWD", "fr"), `1${NNBSP}234,50${NBSP}د.ك`);
 });
 
 test("English money output is unchanged by the French path (the default stays English)", () => {
   assert.equal(formatMoney(1234.5, "EUR"), "€1,234.50");
   assert.equal(formatMoney(1234.5, "EUR", "en"), "€1,234.50");
   assert.equal(formatMoney(584, "Rs"), "Rs584.00");
-  assert.equal(formatMoney(1234.5, "CHF"), `CHF${NBSP}1,234.50`);
+  assert.equal(formatMoney(1234.5, "CHF"), "Fr1,234.50");
 });
 
 test("roundShown is the figure both languages start from", () => {

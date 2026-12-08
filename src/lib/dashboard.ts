@@ -2,6 +2,7 @@ import "server-only";
 import type { WorkspaceData } from "./data";
 import type { InvoiceSummary } from "./types";
 import { countsAsMoney, statusNow, type MoneyRow } from "./invoice-status";
+import { clientCurrencyOf, summaryCurrency } from "./currency";
 import { dashboardMetrics, invoiceActivityLabel, invoiceBadge, type DashboardMetrics } from "./dashboard-figures";
 
 export type { DashboardMetrics };
@@ -18,6 +19,8 @@ export interface DashboardActivity {
   title: string;
   subtitle: string;
   amount: number;
+  /** This row's own currency, not the dashboard's. "" when not known. */
+  currency: string;
   date: string;
   status: string | null;
   /** A draft or a cancelled invoice keeps its line but reads "Draft" or "Cancelled", never "Income". */
@@ -31,6 +34,8 @@ export interface DashboardTopCustomer {
   name: string;
   totalRevenue: number;
   invoiceCount: number;
+  /** The sign of that customer's total (clientCurrencyOf). */
+  currency: string;
 }
 
 export interface MonthlyPoint {
@@ -95,7 +100,10 @@ export function buildDashboard(ws: WorkspaceData, today: string): DashboardModel
     byClient.set(inv.clientId, cur);
   }
   const topCustomers = [...byClient.entries()]
-    .map(([id, v]) => ({ id, name: v.name, totalRevenue: v.total, invoiceCount: v.count }))
+    .map(([id, v]) => ({
+      id, name: v.name, totalRevenue: v.total, invoiceCount: v.count,
+      currency: clientCurrencyOf(real.filter((i) => i.clientId === id).map((i) => i.currency), ws.clients.find((c) => c.id === id)?.currencyCode),
+    }))
     .sort((a, b) => b.totalRevenue - a.totalRevenue)
     .slice(0, 5);
 
@@ -109,6 +117,7 @@ export function buildDashboard(ws: WorkspaceData, today: string): DashboardModel
       title: `Invoice ${inv.invoiceNumber}`,
       subtitle: inv.clientName || "—",
       amount: n(inv.totalAmount),
+      currency: inv.currency,
       date: inv.invoiceDate,
       status: invoiceBadge(statusNow(inv, today)),
       label: invoiceActivityLabel(inv),
@@ -122,6 +131,7 @@ export function buildDashboard(ws: WorkspaceData, today: string): DashboardModel
       title: "Payment Received",
       subtitle: p.paymentNumber || "Payment",
       amount: n(p.amount),
+      currency: p.currency,
       date: p.paymentDate,
       status: null,
       label: "Income",
@@ -134,6 +144,7 @@ export function buildDashboard(ws: WorkspaceData, today: string): DashboardModel
       title: e.category || "Expense",
       subtitle: (e.merchantId ? merchantById.get(e.merchantId) : null) || e.description || "Expense",
       amount: n(e.total),
+      currency: e.currency,
       date: e.date,
       status: null,
       label: "Expense",
@@ -173,7 +184,7 @@ export function buildDashboard(ws: WorkspaceData, today: string): DashboardModel
   }
 
   return {
-    currency: invoices[0]?.currency || ws.businesses[0]?.currencyCode || "USD",
+    currency: summaryCurrency(real.map((i) => i.currency), ws.businesses[0]?.currencyCode),
     businessName: ws.businesses[0]?.name ?? null,
     today,
     monthly,

@@ -35,7 +35,7 @@ const VALUES = [
   -0.01, -1, -2.175, -1234.5, -999999.995, 58123.45, 3965.74, 14.5 * 0.15, 0.1 + 0.2,
 ];
 // The currencies these installs invoice in (AOA, MZN, CVE, BRL, EUR; USD, MXN, VES, BOB, DOP; EGP, AED, DZD, MAD,
-// SAR, LYD, KWD with three decimals), the app's own symbols, and raw symbols the app passes.
+// SAR, LYD, KWD), the app's own symbols, and raw symbols the app passes.
 const CURRENCIES = ["AOA", "MZN", "CVE", "BRL", "EUR", "USD", "MXN", "VES", "BOB", "DOP", "EGP", "AED", "DZD", "MAD", "SAR", "LYD", "KWD", "JPY", "PKR", "€", "Kz", "R$", "د.إ"];
 
 test("every Portuguese amount reads back as exactly the English amount", () => {
@@ -55,7 +55,7 @@ test("Portuguese amounts: no-break space thousands, decimal comma, symbol after 
   assert.equal(formatMoney(-5, "EUR", "pt"), `-5,00${NBSP}€`);
   assert.equal(formatMoney(1500, "Kz", "pt"), `1${NBSP}500,00${NBSP}Kz`);
   assert.equal(formatMoney(2.175, "EUR", "pt"), `2,18${NBSP}€`);
-  assert.equal(formatMoney(1234.5, "KWD", "pt"), `1${NBSP}234,500${NBSP}KWD`);
+  assert.equal(formatMoney(1234.5, "KWD", "pt"), `1${NBSP}234,50${NBSP}د.ك`);
   assert.ok(!formatMoney(1234.5, "EUR", "pt").includes(NNBSP), "Portugal groups with U+00A0, not French U+202F");
 });
 

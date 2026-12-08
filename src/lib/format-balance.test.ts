@@ -52,6 +52,6 @@ test("the symbol stays outside the brackets, on its own side", () => {
   const NNBSP = " ";
   assert.equal(formatBalanceDue(-1500, "EUR", "fr"), `(1${NNBSP}500,00)${NBSP}€`);
   assert.equal(formatBalanceDue(-1500, "EUR", "nl"), `€${NBSP}(1.500,00)`);
-  assert.equal(formatBalanceDue(-1500, "JPY"), "¥(1,500)");
+  assert.equal(formatBalanceDue(-1500, "JPY"), "¥(1,500.00)");
   assert.equal(formatBalanceDue(-1500, "Rs", "ar"), "Rs(1,500.00)");
 });

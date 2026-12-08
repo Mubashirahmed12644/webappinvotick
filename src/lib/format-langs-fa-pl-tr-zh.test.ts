@@ -65,7 +65,7 @@ test("Polish and Turkish amounts: their own grouping, decimal comma, symbol afte
   assert.equal(formatMoney(1234.5, "TRY", "tr"), `1.234,50${NBSP}₺`);
   assert.equal(formatMoney(1234567.891, "EUR", "tr"), `1.234.567,89${NBSP}€`);
   assert.equal(formatMoney(0, "EUR", "tr"), `0,00${NBSP}€`);
-  assert.equal(formatMoney(1234.5, "KWD", "tr"), `1.234,500${NBSP}KWD`);
+  assert.equal(formatMoney(1234.5, "KWD", "tr"), `1.234,50${NBSP}د.ك`);
 });
 
 test("Persian and Chinese figures are the English figures, character for character", () => {

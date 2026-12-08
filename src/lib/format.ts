@@ -1,8 +1,4 @@
-// A few currencies whose narrow symbol we want to match the mobile app exactly.
-// The rupee is "Rs", two letters, never the one character U+20A8 (owner's decision, 2026-09-29): iOS's font drew that
-// character as a squeezed "Rs", so one amount looked different on each device. A snapshot from an app before 1.5.0
-// still sends the old character as its currency; it is read as "Rs" too, so an old share link matches a new one.
-const SYMBOLS: Record<string, string> = { PKR: "Rs", "\u20A8": "Rs", INR: "₹", USD: "$", GBP: "£", EUR: "€" };
+import { currencySign } from "./currency.ts";
 
 /**
  * [n] to two decimals, half away from zero, on the decimal it is — the app's toUIString2Decimals.
@@ -44,7 +40,11 @@ export type FigureLanguage =
   // Urdu keeps the app's own `Rs1,234.50` too: Pakistani invoices print Western digits and the English grouping.
   | "ur";
 
-export function formatMoney(amount: number | string, currency = "USD", lang: FigureLanguage = "en"): string {
+/**
+ * An amount with its sign, as the app writes it: the sign of the app's own table in front with no space, two decimals.
+ * `currency` is a code or the app's sign; when it is not known the amount stands alone — never a guessed "$".
+ */
+export function formatMoney(amount: number | string, currency: string | null | undefined, lang: FigureLanguage = "en"): string {
   if (lang === "fr") return formatMoneyFr(amount, currency);
   if (lang === "pt" || lang === "pl") return formatMoneyFr(amount, currency, NBSP);
   if (lang === "tr") return formatMoneyFr(amount, currency, ".");
@@ -55,18 +55,11 @@ export function formatMoney(amount: number | string, currency = "USD", lang: Fig
   if (lang === "nl") return symbolFirst(formatMoney(amount, currency), NBSP);
   if (lang === "id") return symbolFirst(formatMoney(amount, currency), "");
   const value = roundShown((typeof amount === "string" ? parseFloat(amount) : amount) || 0);
-  const code = (currency || "USD").toUpperCase();
-  const sym = SYMBOLS[code];
-  if (sym) {
-    return sym + value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-  try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" }).format(value);
-  } catch {
-    // `currency` here is a raw symbol (e.g. "Rs") the app passes, not an ISO code — prepend it with
-    // NO space to match the native render ("Rs584.00", not "Rs 584.00").
-    return `${currency}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }
+  return currencySign(currency) + twoDecimals(value);
+}
+
+function twoDecimals(value: number): string {
+  return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /**
@@ -78,7 +71,7 @@ export function formatMoney(amount: number | string, currency = "USD", lang: Fig
  * brackets are added around the figure, never a minus sign and never a different number. The app's snapshot used
  * to send 0 here; a balance that is zero or positive is formatMoney's output, byte for byte.
  */
-export function formatBalanceDue(amount: number | string, currency = "USD", lang: FigureLanguage = "en"): string {
+export function formatBalanceDue(amount: number | string, currency: string | null | undefined, lang: FigureLanguage = "en"): string {
   const shownValue = roundShown((typeof amount === "string" ? parseFloat(amount) : amount) || 0);
   if (!(shownValue < 0)) return formatMoney(amount, currency, lang);
   const shown = formatMoney(-shownValue, currency, lang);
@@ -100,9 +93,8 @@ export function formatBalanceDue(amount: number | string, currency = "USD", lang
 // A document written in French shows its figures the French way: `1 234,50 €` — a narrow no-break space
 // (U+202F) between thousands, a decimal comma, and the symbol AFTER the amount behind a no-break space
 // (U+00A0). The figure itself is never computed here: every French string is the English one's digits,
-// re-punctuated. The same rounding (roundShown), the same number of decimals (Intl's own for an ISO
-// code — 0 for JPY, 3 for KWD — exactly as the English line), the same symbol. Only the punctuation and
-// the symbol's side change, so an amount cannot read differently in the two languages.
+// re-punctuated. The same rounding (roundShown), the same two decimals, the same sign. Only the punctuation
+// and the symbol's side change, so an amount cannot read differently in the two languages.
 
 const NNBSP = "\u202F";
 const NBSP = "\u00A0";
@@ -154,25 +146,11 @@ export function turkishDigits(english: string): string {
   return frenchDigits(english, ".");
 }
 
-function formatMoneyFr(amount: number | string, currency: string, group: string = NNBSP): string {
-  const digits = (english: string) => frenchDigits(english, group);
+function formatMoneyFr(amount: number | string, currency: string | null | undefined, group: string = NNBSP): string {
   const value = roundShown((typeof amount === "string" ? parseFloat(amount) : amount) || 0);
-  const code = (currency || "USD").toUpperCase();
-  const two = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sym = SYMBOLS[code];
-  if (sym) return `${digits(two(value))}${NBSP}${sym}`;
-  try {
-    // The English line's own parts: its symbol, its sign, its digits and its decimals.
-    const parts = new Intl.NumberFormat("en-US", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" }).formatToParts(value);
-    const symbol = parts.filter((p) => p.type === "currency").map((p) => p.value).join("");
-    const sign = parts.some((p) => p.type === "minusSign") ? "-" : "";
-    const int = parts.filter((p) => p.type === "integer").map((p) => p.value).join("");
-    const fraction = parts.filter((p) => p.type === "fraction").map((p) => p.value).join("");
-    return `${digits(`${sign}${int}${fraction ? `.${fraction}` : ""}`)}${NBSP}${symbol}`;
-  } catch {
-    // A raw symbol the app passes ("Rs", "€"), not an ISO code: after the amount, as a French reader expects.
-    return `${digits(two(value))}${NBSP}${currency}`;
-  }
+  const figure = frenchDigits(twoDecimals(value), group);
+  const sign = currencySign(currency);
+  return sign ? `${figure}${NBSP}${sign}` : figure;
 }
 
 /** A plain figure to two decimals — the item table's quantity. English keeps its `toFixed(2)`. */

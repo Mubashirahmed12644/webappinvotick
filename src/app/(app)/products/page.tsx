@@ -23,7 +23,8 @@ export default async function ProductsPage() {
           {products.map((p) => (
             <Link key={p.id} href={`/products/${p.id}/edit`} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--color-surface-variant)]">
               <span className="font-semibold text-[var(--color-on-surface)]">{p.name}</span>
-              <span className="font-bold text-[var(--color-on-surface)]">{formatMoney(p.unitPrice)}</span>
+              {/* A product records no currency: it takes the one of the invoice it is put on. So no sign here. */}
+              <span className="font-bold text-[var(--color-on-surface)]">{formatMoney(p.unitPrice, null)}</span>
             </Link>
           ))}
         </Card>

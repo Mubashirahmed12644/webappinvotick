@@ -11,9 +11,11 @@ import type { ClientDetail } from "@/lib/data";
 interface Props {
   primaryBusinessId: string | null;
   client?: ClientDetail;
+  /** The business's currency, where a NEW client starts. A saved client shows its own, or nothing. */
+  defaultCurrency?: string | null;
 }
 
-export function ClientForm({ primaryBusinessId, client }: Props) {
+export function ClientForm({ primaryBusinessId, client, defaultCurrency }: Props) {
   const router = useRouter();
   const isEdit = Boolean(client);
   const [saving, setSaving] = useState(false);
@@ -71,7 +73,7 @@ export function ClientForm({ primaryBusinessId, client }: Props) {
         <TextField name="companyName" label="Company" defaultValue={client?.companyName ?? ""} />
         <TextField name="emailAddress" type="email" label="Email" defaultValue={client?.emailAddress ?? ""} />
         <TextField name="phone" label="Phone" defaultValue={client?.phone ?? ""} />
-        <TextField name="currencyCode" label="Currency" defaultValue={client?.currencyCode ?? "USD"} maxLength={3} />
+        <TextField name="currencyCode" label="Currency" defaultValue={(client ? client.currencyCode : defaultCurrency) ?? ""} maxLength={3} />
         <TextField name="openingBalance" label="Opening balance" inputMode="decimal" defaultValue={client?.openingBalance ?? ""} />
         <TextField name="addressLine1" label="Address" defaultValue={client?.addressLine1 ?? ""} className="sm:col-span-2" />
         <TextField name="city" label="City" defaultValue={client?.city ?? ""} />

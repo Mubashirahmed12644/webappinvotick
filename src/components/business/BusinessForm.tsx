@@ -54,7 +54,7 @@ export function BusinessForm({ business }: { business?: BusinessDetail }) {
         <TextField name="emailAddress" type="email" label="Email" defaultValue={business?.emailAddress ?? ""} />
         <TextField name="phone" label="Phone" defaultValue={business?.phone ?? ""} />
         <TextField name="website" label="Website" defaultValue={business?.website ?? ""} />
-        <TextField name="currencyCode" label="Currency" defaultValue={business?.currencyCode ?? "USD"} maxLength={3} />
+        <TextField name="currencyCode" label="Currency" defaultValue={business?.currencyCode ?? ""} maxLength={3} />
         <TextField name="addressLine1" label="Address" defaultValue={business?.addressLine1 ?? ""} className="sm:col-span-2" />
         <TextField name="city" label="City" defaultValue={business?.city ?? ""} />
         <TextField name="state" label="State" defaultValue={business?.state ?? ""} />

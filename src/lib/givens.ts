@@ -27,10 +27,10 @@ export const GIVENS = {
   },
 
   // R5 — invoice currency. Intended source: invoice.currency (often empty).
-  // Fallback chain: client.currencyCode -> business.currencyCode -> USD.
+  // Fallback chain: client.currencyCode, then none: no sign (currency.ts). Never the business's, never USD.
   currency: {
     intendedField: "invoice.currency",
-    fallbackChain: ["client.currencyCode", "business.currencyCode", "USD"],
+    fallbackChain: ["client.currencyCode"],
   },
 
   // R7 — footer Invotick brand logo. Intended source: a server-hosted brand

@@ -3,8 +3,9 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { formatMoney, formatDate } from "@/lib/format";
+import { currencySign, summaryCurrency } from "@/lib/currency";
 import { ALL_BUSINESSES, businessViewName, resolveBusinessView, saveBusinessView, useStoredBusinessView } from "@/lib/business-view";
-import { statusNow, summarizeInvoices, type StatusNow } from "@/lib/invoice-status";
+import { countsAsMoney, statusNow, summarizeInvoices, type StatusNow } from "@/lib/invoice-status";
 import { useViewerToday } from "@/lib/viewer-today";
 import type { InvoiceSummary } from "@/lib/types";
 
@@ -40,10 +41,6 @@ function initials(name: string | null): string {
   if (!name) return "?";
   const words = name.trim().split(/\s+/).slice(0, 2);
   return words.map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
-}
-
-function symbolOf(currency: string): string {
-  return formatMoney(0, currency).replace(/[\d.,\s]/g, "") || currency;
 }
 
 function statusStyle(status: string): { label: string; color: string; light: string } {
@@ -275,13 +272,11 @@ function WelcomeHome({ userName }: { userName: string | null }) {
 export function InvoiceHome({
   invoices,
   businesses,
-  currency,
   userName,
   today: serverToday,
 }: {
   invoices: InvoiceSummary[];
   businesses: { id: string; name: string; currencyCode?: string | null }[];
-  currency: string;
   userName?: string | null;
   /** The server's date (YYYY-MM-DD), standing in for the viewer's until the page has hydrated. */
   today: string;
@@ -299,10 +294,8 @@ export function InvoiceHome({
   // Given the business already found, not its id: passing the id into a call would stop the React
   // Compiler keeping the memo below, which depends on it.
   const activeName = businessViewName(activeBusiness, businesses);
-  const activeCurrency = activeBusiness?.currencyCode || currency;
   // The business chosen here carries into a new invoice; with "All Businesses" the form asks.
   const newInvoiceHref = businessId ? `/invoices/new?business=${encodeURIComponent(businessId)}` : "/invoices/new";
-  const sym = symbolOf(activeCurrency);
 
   // Invoices scoped to the selected business (or all).
   const businessInvoices = useMemo(
@@ -320,6 +313,13 @@ export function InvoiceHome({
     [businessInvoices, today],
   );
   const statusOf = (inv: InvoiceSummary): StatusNow => statusById.get(inv.id) ?? statusNow(inv, today);
+
+  // The sign of the summary card's figures: the one currency of the invoices counted, else the business's.
+  const activeCurrency = summaryCurrency(
+    businessInvoices.filter(countsAsMoney).map((i) => i.currency),
+    (activeBusiness ?? businesses[0])?.currencyCode,
+  );
+  const sym = currencySign(activeCurrency);
 
   const totals = useMemo(() => {
     const s = summarizeInvoices(businessInvoices, today);
@@ -370,7 +370,9 @@ export function InvoiceHome({
                   ) : (
                     <p className="truncate text-[16px] font-bold leading-tight">{activeName}</p>
                   )}
-                  <span className="mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: "rgba(255,255,255,0.18)" }}>{activeCurrency} ({sym})</span>
+                  {activeCurrency && (
+                    <span className="mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: "rgba(255,255,255,0.18)" }}>{sym === activeCurrency ? activeCurrency : `${activeCurrency} (${sym})`}</span>
+                  )}
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-4 text-[12.5px]" style={{ color: "rgba(255,255,255,0.9)" }}>

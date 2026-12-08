@@ -10,6 +10,7 @@ import { localDate, summarizeInvoices } from "./invoice-status";
 import { sortByOrder } from "./givens";
 import { savedItemsOf, type SavedInvoiceItem } from "./invoice-preview";
 import { computeLineItem, discountTypeOf } from "./invoice-calc";
+import { clientCurrencyOf, documentCurrency } from "./currency";
 import type { Client, InvoiceStatus, InvoiceSummary } from "./types";
 
 interface RawInvoice {
@@ -140,6 +141,7 @@ interface RawMerchant {
 
 interface RawExpense {
   id: string;
+  businessId?: string | null;
   merchantId?: string | null;
   date: string;
   category?: string | null;
@@ -246,6 +248,8 @@ export interface Expense {
   category?: string | null;
   total: string;
   description?: string | null;
+  /** An expense records none of its own: its business's, as the app writes it. "" when not known. */
+  currency: string;
 }
 export interface Payment {
   id: string;
@@ -254,6 +258,8 @@ export interface Payment {
   amount: string;
   paymentDate: string;
   status?: string | null;
+  /** A payment records none of its own (clientCurrencyOf). "" when not known. */
+  currency: string;
 }
 export interface Estimate {
   id: string;
@@ -590,7 +596,7 @@ export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderDat
     dueDate: inv.dueDate,
     poNumber: inv.poNumber,
     status: inv.status,
-    currency: inv.currency || client?.currencyCode || business?.currencyCode || "USD",
+    currency: documentCurrency(inv.currency, client?.currencyCode),
     subtotal: num(inv.subtotal),
     discountAmount: num(inv.discountAmount),
     taxAmount: num(inv.taxAmount),
@@ -672,17 +678,24 @@ export const getWorkspace = cache(async (): Promise<WorkspaceData> => {
   const merchants: Merchant[] = (data.merchants ?? [])
     .filter((m) => !m.isDeleted)
     .map((m) => ({ id: m.id, name: m.name }));
+  // What each client's and business's own currency is, for the documents and rows that record none.
+  const clientCurrency = new Map(rawClients.map((c) => [c.id, c.currencyCode]));
+  const businessCurrency = new Map(businesses.map((b) => [b.id, b.currencyCode]));
+  const currencyOfClient = (id?: string | null) => (id ? clientCurrency.get(id) : null);
+  const invoiceCurrencies = (clientId?: string | null) =>
+    rawInvoices.filter((i) => clientId && i.clientId === clientId).map((i) => documentCurrency(i.currency, currencyOfClient(i.clientId)));
+
   const expenses: Expense[] = (data.expenses ?? [])
     .filter((e) => !e.isDeleted)
-    .map((e) => ({ id: e.id, merchantId: e.merchantId, date: e.date, category: e.category, total: e.total, description: e.description }))
+    .map((e) => ({ id: e.id, merchantId: e.merchantId, date: e.date, category: e.category, total: e.total, description: e.description, currency: documentCurrency(e.businessId ? businessCurrency.get(e.businessId) : null, null) }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const payments: Payment[] = (data.payments ?? [])
     .filter((p) => !p.isDeleted)
-    .map((p) => ({ id: p.id, clientId: p.clientId, paymentNumber: p.paymentNumber, amount: p.amount, paymentDate: p.paymentDate, status: p.status }))
+    .map((p) => ({ id: p.id, clientId: p.clientId, paymentNumber: p.paymentNumber, amount: p.amount, paymentDate: p.paymentDate, status: p.status, currency: clientCurrencyOf(invoiceCurrencies(p.clientId), currencyOfClient(p.clientId)) }))
     .sort((a, b) => (a.paymentDate < b.paymentDate ? 1 : -1));
   const estimates: Estimate[] = (data.estimates ?? [])
     .filter((e) => !e.isDeleted)
-    .map((e) => ({ id: e.id, customerId: e.customerId, estimateNumber: e.estimateNumber, estimateDate: e.estimateDate, totalAmount: e.totalAmount, currency: e.currency ?? "USD", status: e.estimateStatus ?? "DRAFT" }))
+    .map((e) => ({ id: e.id, customerId: e.customerId, estimateNumber: e.estimateNumber, estimateDate: e.estimateDate, totalAmount: e.totalAmount, currency: documentCurrency(e.currency, currencyOfClient(e.customerId)), status: e.estimateStatus ?? "DRAFT" }))
     .sort((a, b) => ((a.estimateDate ?? "") < (b.estimateDate ?? "") ? 1 : -1));
 
   const clientNameById = new Map(rawClients.map((c) => [c.id, c.name]));
@@ -717,7 +730,7 @@ export const getWorkspace = cache(async (): Promise<WorkspaceData> => {
       invoiceDate: i.invoiceDate,
       dueDate: i.dueDate,
       totalAmount: i.totalAmount,
-      currency: i.currency ?? "USD",
+      currency: documentCurrency(i.currency, currencyOfClient(i.clientId)),
       status: i.status,
       paidAmount: paidByInvoice.get(i.id) ?? 0,
     }))
