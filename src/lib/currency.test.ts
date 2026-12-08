@@ -26,13 +26,16 @@ test("an unknown currency is no sign, in every language — never a dollar", () 
   assert.equal(formatMoney(1234.5, ""), "1,234.50");
 });
 
-test("a code takes the app's sign, with no space and two decimals", () => {
+test("a code takes the app's sign with no space, and the code's own decimals", () => {
   assert.equal(formatMoney(1234.5, "USD"), "$1,234.50");
   assert.equal(formatMoney(1234.5, "CAD"), "C$1,234.50");
   assert.equal(formatMoney(1234.5, "AUD"), "A$1,234.50");
   assert.equal(formatMoney(1234.5, "CHF"), "Fr1,234.50");
-  assert.equal(formatMoney(1234.5, "JPY"), "¥1,234.50");
-  assert.equal(formatMoney(1234.5, "KWD"), "د.ك1,234.50");
+  assert.equal(formatMoney(1234.5, "JPY"), "¥1,235");
+  assert.equal(formatMoney(1234.5, "KWD"), "د.ك1,234.500");
+  // The app passes its sign, not the code, and writes two decimals.
+  assert.equal(formatMoney(1234.5, "د.ك"), "د.ك1,234.50");
+  assert.equal(formatMoney(1234.5, "¥"), "¥1,234.50");
   assert.equal(formatMoney(1234.5, "CHF", "fr"), `1${String.fromCharCode(0x202f)}234,50${NBSP}Fr`);
 });
 

@@ -41,7 +41,7 @@ export type FigureLanguage =
   | "ur";
 
 /**
- * An amount with its sign, as the app writes it: the sign of the app's own table in front with no space, two decimals.
+ * An amount with its sign: the sign of the app's own table in front with no space, the currency's decimals (decimalsOf).
  * `currency` is a code or the app's sign; when it is not known the amount stands alone — never a guessed "$".
  */
 export function formatMoney(amount: number | string, currency: string | null | undefined, lang: FigureLanguage = "en"): string {
@@ -55,11 +55,28 @@ export function formatMoney(amount: number | string, currency: string | null | u
   if (lang === "nl") return symbolFirst(formatMoney(amount, currency), NBSP);
   if (lang === "id") return symbolFirst(formatMoney(amount, currency), "");
   const value = roundShown((typeof amount === "string" ? parseFloat(amount) : amount) || 0);
-  return currencySign(currency) + twoDecimals(value);
+  return currencySign(currency) + fixed(value, decimalsOf(currency));
 }
 
-function twoDecimals(value: number): string {
-  return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Written with two whatever the browser's list says, as they always have been.
+const TWO_DECIMALS = ["PKR", "INR", "USD", "GBP", "EUR"];
+
+/**
+ * The decimals of a currency CODE, as the web has always shown them: the browser's own count (3 for KWD, 0 for JPY).
+ * Only the count is read from it, never a sign. A sign the app passes and an unknown currency get two.
+ */
+function decimalsOf(currency: string | null | undefined): number {
+  const code = (currency ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(code) || TWO_DECIMALS.indexOf(code) >= 0) return 2;
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+function fixed(value: number, decimals: number): string {
+  return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 /**
@@ -93,8 +110,8 @@ export function formatBalanceDue(amount: number | string, currency: string | nul
 // A document written in French shows its figures the French way: `1 234,50 €` — a narrow no-break space
 // (U+202F) between thousands, a decimal comma, and the symbol AFTER the amount behind a no-break space
 // (U+00A0). The figure itself is never computed here: every French string is the English one's digits,
-// re-punctuated. The same rounding (roundShown), the same two decimals, the same sign. Only the punctuation
-// and the symbol's side change, so an amount cannot read differently in the two languages.
+// re-punctuated. The same rounding (roundShown), the same number of decimals (decimalsOf), the same sign. Only
+// the punctuation and the symbol's side change, so an amount cannot read differently in the two languages.
 
 const NNBSP = "\u202F";
 const NBSP = "\u00A0";
@@ -148,7 +165,7 @@ export function turkishDigits(english: string): string {
 
 function formatMoneyFr(amount: number | string, currency: string | null | undefined, group: string = NNBSP): string {
   const value = roundShown((typeof amount === "string" ? parseFloat(amount) : amount) || 0);
-  const figure = frenchDigits(twoDecimals(value), group);
+  const figure = frenchDigits(fixed(value, decimalsOf(currency)), group);
   const sign = currencySign(currency);
   return sign ? `${figure}${NBSP}${sign}` : figure;
 }

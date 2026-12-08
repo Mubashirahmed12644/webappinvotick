@@ -1,4 +1,4 @@
-// The share card writes what the page writes, except where its font has no glyph.
+// The share card writes the page's sign, except where its font has no glyph, and always two decimals.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

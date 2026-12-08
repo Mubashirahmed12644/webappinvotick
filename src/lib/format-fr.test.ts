@@ -56,10 +56,10 @@ test("French amounts: narrow no-break space thousands, decimal comma, symbol aft
   // The half-away-from-zero rounding of the app, on the calculated decimal (2.175 → 2.18), both languages.
   assert.equal(formatMoney(2.175, "EUR", "fr"), `2,18${NBSP}€`);
   assert.equal(formatMoney(2.175, "EUR"), "€2.18");
-  // Two decimals for every currency, as the app writes them.
-  assert.equal(formatMoney(1234.5, "JPY"), "¥1,234.50");
-  assert.equal(formatMoney(1234.5, "JPY", "fr"), `1${NNBSP}234,50${NBSP}¥`);
-  assert.equal(formatMoney(1234.5, "KWD", "fr"), `1${NNBSP}234,50${NBSP}د.ك`);
+  // The code's own decimals, exactly as the English line: none for JPY, three for KWD.
+  assert.equal(formatMoney(1234.5, "JPY"), "¥1,235");
+  assert.equal(formatMoney(1234.5, "JPY", "fr"), `1${NNBSP}235${NBSP}¥`);
+  assert.equal(formatMoney(1234.5, "KWD", "fr"), `1${NNBSP}234,500${NBSP}د.ك`);
 });
 
 test("English money output is unchanged by the French path (the default stays English)", () => {
