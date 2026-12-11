@@ -946,6 +946,17 @@ Decision [0256](docs/decisions/0256-the-first-invoice-journey-names-why-a-user-d
 - **Background work that holds the user is reported where the user waits.** `startup_steps` (coded, Android, once per cold open, one numeric key per `Application.onCreate` step from a fixed table, `pre_ms`, `create_ms`, `kind`) is its own event because `app_cold_start` already carries 45 keys (1.22). `sdk_ms` and `consent_ms` ride on the splash's `app_open_decision`; **absent = it had not happened yet** (1.7).
 - **A new mark must not edit the module it measures.** The two marks are written in `MyApplication` and stamped by the gateway, so the ad gate stays untouched (`measurement-only-check.sh`).
 
+### 1.45 A switch's press says where it was left; a setting's own press says what was asked. *(decided 2026-12-11, not yet released)*
+
+Decisions [0267](docs/decisions/0267-the-receipt-can-leave-off-balance-due-and-terms.md) and
+[0268](docs/decisions/0268-a-premium-account-can-share-the-pdf-instead-of-the-link.md).
+
+- `receipt_balance_due_switch`, `receipt_terms_switch`: the switch's own tap with `on` (boolean). Read the LATEST press
+  per phone; a phone with no press has the part on.
+- `share_as_link`, `share_as_pdf`: the choice's own tap with `locked` (boolean). `locked=true` is a free account that got
+  the paywall: it is interest, never a choice.
+- Hand-written ids (no dot), so no screen is put in front of them and the panel query names them exactly.
+
 ### 1.10 Layers
 
 `intent.screen` · `intent.action` · `response.outcome` · `response.gate` · `response.interruption` ·
