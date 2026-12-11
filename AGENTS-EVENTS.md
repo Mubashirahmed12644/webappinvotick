@@ -955,6 +955,8 @@ Decisions [0267](docs/decisions/0267-the-receipt-can-leave-off-balance-due-and-t
   per phone; a phone with no press has the part on.
 - `share_as_link`, `share_as_pdf`: the choice's own tap with `locked` (boolean). `locked=true` is a free account that got
   the paywall: it is interest, never a choice.
+- `tools_share_as_click`: the Share as row in Tools was opened (the side menu's row is
+  `DrawerTiles.drawer_item_share_as`). Both open the same dialog.
 - Hand-written ids (no dot), so no screen is put in front of them and the panel query names them exactly.
 
 ### 1.10 Layers

@@ -11,7 +11,8 @@ user sees PDF with the premium crown and gets the paywall. The Remote Config sha
 
 ## The rules as built
 
-- Menu -> Settings -> **Share as** (next to Remarks position). Dialog: Link, PDF.
+- Menu -> Settings -> **Share as** (next to Remarks position) **and Tools -> Share as** (owner, 2026-12-11: it should be
+  in Tools too). One dialog (Link, PDF) and one stored value behind both doors.
 - One rule, one place (`ShareDelivery`): PDF is sent when the person chose PDF **and** is premium now **and** the switch is
   on. Otherwise Remote Config's `invoice_share_mode` / `estimate_share_mode`, exactly as before.
 - Lapsed premium: shares as everyone does; the choice is kept and returns with premium. The dialog shows Link meanwhile.
@@ -37,6 +38,7 @@ user sees PDF with the premium crown and gets the paywall. The Remote Config sha
 
 - `invoice_shared_success` and `estimate_shared` carry `mode=pdf` (confirmed picks only).
 - The setting's own taps `share_as_link` / `share_as_pdf`, with `locked` (true = a free account, got the paywall).
+- Opening from Tools is `tools_share_as_click`; from the side menu `DrawerTiles.drawer_item_share_as`.
 - Panel: Release Impact, receipts section, card **share_as_pdf**.
 - The ONE number: phones on PDF now (latest kept press), out of phones that pressed a choice. Free presses are shown beside.
 - Expectation: at least 50 % of phones on PDF then share a PDF. Guard: fewer than 50 % of those who chose PDF are back on
