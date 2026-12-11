@@ -20,11 +20,13 @@
           body *:has(.a4-stack), .a4-stack { display: block !important; position: static !important; width: auto !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; transform: none !important; background: none !important; visibility: visible !important; }
           /* Nothing beside the pages prints: language picker, buttons, page counter, measuring copies. */
           body > *:not(.a4-stack):not(:has(.a4-stack)), body *:has(.a4-stack) > *:not(.a4-stack):not(:has(.a4-stack)) { display: none !important; }
-          /* One box per sheet of paper, and the invoice page drawn whole in the middle of it: the largest scale at
-             which 794x1123 fits that paper (A4 or Letter, whatever the margins). */
+          /* One box per sheet of paper, and the invoice page drawn whole in the middle of it, at 92.44% of the largest
+             scale at which 794x1123 fits that paper (A4 or Letter, whatever the margins). The white edge this leaves
+             on A4 is 8 mm at the sides and 11 mm top and bottom, so a printer that cannot reach the edge of the paper
+             cuts nothing off a full-width header picture. */
           .a4-page-outer { position: relative !important; container-type: size; width: 100% !important; height: 99.6% !important; margin: 0 !important; overflow: hidden !important; box-shadow: none !important; break-inside: avoid; page-break-after: always; break-after: page; }
           .a4-page-outer:last-child { page-break-after: auto; break-after: auto; }
-          .a4-sheet { --a4-fit: min(tan(atan2(100cqw, 794px)), tan(atan2(100cqh, 1123px))); position: absolute !important; left: calc(50% - 397px) !important; top: calc(50% - 561.5px) !important; transform-origin: center !important; transform: scale(var(--a4-fit)) !important; box-shadow: none !important; border: none !important; }
+          .a4-sheet { --a4-fit: calc(0.9244 * min(tan(atan2(100cqw, 794px)), tan(atan2(100cqh, 1123px)))); position: absolute !important; left: calc(50% - 397px) !important; top: calc(50% - 561.5px) !important; transform-origin: center !important; transform: scale(var(--a4-fit)) !important; box-shadow: none !important; border: none !important; }
           /* Header colours and tints survive "Background graphics" being off. */
           .a4-sheet, .a4-sheet * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           /* A blurred shadow (the title over a header picture) comes out of a PDF as a dark box: print it unblurred. */

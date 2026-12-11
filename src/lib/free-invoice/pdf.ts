@@ -1,3 +1,5 @@
+import { PRINT_SCALE } from "@/lib/print-inset";
+
 // Client-side PDF export of the live A4 preview. No server round-trip, and it
 // works without an account. Libraries are dynamically imported so they never
 // weigh down the landing page's initial load.
@@ -22,6 +24,8 @@ async function buildInvoicePdf(sourceId: string): Promise<import("jspdf").jsPDF>
   clone.style.left = "-10000px";
   clone.style.top = "0";
   clone.style.boxShadow = "none";
+  // The preview's rounded corners would show as notches once the page sits inside a white edge.
+  clone.style.borderRadius = "0";
   document.body.appendChild(clone);
 
   try {
@@ -35,20 +39,23 @@ async function buildInvoicePdf(sourceId: string): Promise<import("jspdf").jsPDF>
     const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
-    const imgW = pageW;
-    const imgH = (canvas.height * imgW) / canvas.width;
-    // JPEG keeps the file small (invoices are mostly white) while staying crisp.
-    const img = canvas.toDataURL("image/jpeg", 0.95);
-
-    let heightLeft = imgH;
-    let position = 0;
-    pdf.addImage(img, "JPEG", 0, position, imgW, imgH);
-    heightLeft -= pageH;
-    while (heightLeft > 0) {
-      position -= pageH;
-      pdf.addPage();
-      pdf.addImage(img, "JPEG", 0, position, imgW, imgH);
-      heightLeft -= pageH;
+    // Each A4 of the capture goes on its own page, drawn smaller and centred so a white edge is left all round
+    // (PRINT_SCALE). Cut into pieces rather than shifted up the page, so nothing of one page shows in another's edge.
+    const imgW = pageW * PRINT_SCALE;
+    const x = (pageW - imgW) / 2;
+    const y = (pageH - pageH * PRINT_SCALE) / 2;
+    const sliceH = (canvas.width * pageH) / pageW;
+    // A few pixels of tolerance: a one-page capture is a fraction taller than A4 and must not add a blank page.
+    const pages = Math.max(1, Math.ceil((canvas.height - 4) / sliceH));
+    for (let i = 0; i < pages; i++) {
+      const top = Math.round(i * sliceH);
+      const part = document.createElement("canvas");
+      part.width = canvas.width;
+      part.height = Math.round(Math.min(sliceH, canvas.height - top));
+      part.getContext("2d")?.drawImage(canvas, 0, top, canvas.width, part.height, 0, 0, canvas.width, part.height);
+      if (i > 0) pdf.addPage();
+      // JPEG keeps the file small (invoices are mostly white) while staying crisp.
+      pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", x, y, imgW, (part.height * imgW) / canvas.width);
     }
 
     return pdf;
