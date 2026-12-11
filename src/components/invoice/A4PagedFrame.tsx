@@ -587,6 +587,8 @@ export function A4PagedFrame({
     if (!sheet) return;
     const sr = sheet.getBoundingClientRect();
     if (sr.height <= 0) return;
+    // Print media hides the measuring copies; a default read from one then would move the stamp to the edge.
+    if (withTotalsRef.current && withTotalsRef.current.getBoundingClientRect().width <= 0) return;
     // Screen pixels → sheet units. The sheet is drawn at `scale`, so everything measured off the
     // screen has to be divided back out before it can become a fraction of the 794×1123 sheet.
     const k = SHEET_H / sr.height;
@@ -695,8 +697,8 @@ export function A4PagedFrame({
   return (
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}>
     <div ref={containerRef} className="a4-frame" onScroll={!zoomable ? handleScroll : undefined} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", overflow: zoomable ? "hidden" : "auto", background: "#e9e9ec", touchAction: zoomable ? "none" : undefined, scrollbarGutter: "stable both-edges" }}>
-      {/* Each A4 sheet prints as one physical A4 page (single OR multi-invoice); the screen-only
-          scaling/scrolling is reset for print. */}
+      {/* Each A4 sheet prints as one whole physical page (single OR multi-page), fitted to the paper; the
+          screen-only scaling/scrolling and the host page's own boxes are reset for print. */}
       <style>{`
         /* Visible side scroll bar for the multi-page stack (WebView hides the overlay one).
            scrollbar-gutter: stable both-edges on the frame reserves the same strip on BOTH sides,
@@ -710,13 +712,24 @@ export function A4PagedFrame({
         .a4-frame { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.28) transparent; }
         @media print {
           @page { size: A4; margin: 0; }
-          html, body { background: #fff !important; }
-          .a4-frame { position: static !important; overflow: visible !important; background: #fff !important; }
-          .a4-measure { display: none !important; }
-          .a4-stack { display: block !important; gap: 0 !important; padding: 0 !important; }
-          .a4-page-outer { width: 794px !important; height: 1123px !important; }
-          .a4-sheet { transform: none !important; box-shadow: none !important; border: none !important; page-break-after: always; break-after: page; }
-          .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+          /* Sizes come from the paper, never the screen: a root of height 100% is one printed page tall, in Chrome and
+             in Safari. (vw/vh are the screen window in Safari's print, so they cannot be used here.) */
+          html, body { background: #fff !important; display: block !important; width: auto !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+          /* Every box around the pages (the host page's column, its one-screen height, the zoom wrapper, this
+             frame) stops sizing, clipping and moving them. Without this a 794px sheet printed inside the share
+             page's narrower, one-screen column: the right side and every page after the first were cut off. */
+          body *:has(.a4-stack), .a4-stack { display: block !important; position: static !important; width: auto !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; transform: none !important; background: none !important; visibility: visible !important; }
+          /* Nothing beside the pages prints: language picker, buttons, page counter, measuring copies. */
+          body > *:not(.a4-stack):not(:has(.a4-stack)), body *:has(.a4-stack) > *:not(.a4-stack):not(:has(.a4-stack)) { display: none !important; }
+          /* One box per sheet of paper, and the invoice page drawn whole in the middle of it: the largest scale at
+             which 794x1123 fits that paper (A4 or Letter, whatever the margins). */
+          .a4-page-outer { position: relative !important; container-type: size; width: 100% !important; height: 99.6% !important; margin: 0 !important; overflow: hidden !important; box-shadow: none !important; break-inside: avoid; page-break-after: always; break-after: page; }
+          .a4-page-outer:last-child { page-break-after: auto; break-after: auto; }
+          .a4-sheet { --a4-fit: min(tan(atan2(100cqw, 794px)), tan(atan2(100cqh, 1123px))); position: absolute !important; left: calc(50% - 397px) !important; top: calc(50% - 561.5px) !important; transform-origin: center !important; transform: scale(var(--a4-fit)) !important; box-shadow: none !important; border: none !important; }
+          /* Header colours and tints survive "Background graphics" being off. */
+          .a4-sheet, .a4-sheet * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          /* A blurred shadow (the title over a header picture) comes out of a PDF as a dark box: print it unblurred. */
+          .a4-sheet [style*="text-shadow"]:not([style*="text-shadow: none"]):not([style*="text-shadow:none"]) { text-shadow: 0 1px 0 rgba(0,0,0,0.45) !important; }
         }
       `}</style>
       {/* Off-screen measuring copies (natural height) — never shown. */}
