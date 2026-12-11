@@ -18,6 +18,7 @@ import {
 import { sortByOrder } from "./givens";
 import { templateLook } from "./render-look";
 import { isGeneratedLogo } from "./generated-logo";
+import type { DocumentTexts } from "./document-texts";
 
 /** The fields of an invoice that the form does not show. */
 export type KeptInvoiceFields = Pick<
@@ -468,6 +469,8 @@ export interface InvoicePreviewInput {
   stamps: InvoiceAsset[];
   headers: InvoiceAsset[];
   backgrounds: InvoiceAsset[];
+  /** The Terms and Payment Instructions an edit keeps. The form picks neither, so a new invoice has none. */
+  texts?: DocumentTexts | null;
 }
 
 export function invoicePreviewData(p: InvoicePreviewInput): InvoiceRenderData {
@@ -512,8 +515,8 @@ export function invoicePreviewData(p: InvoicePreviewInput): InvoiceRenderData {
     shippingCost: p.totals.shippingCost,
     total: p.totals.total,
     notes: p.notes || null,
-    terms: null,
-    paymentInstructions: null,
+    terms: p.texts?.terms ?? null,
+    paymentInstructions: p.texts?.paymentInstructions ?? null,
     ...look,
     business: p.business
       ? { name: p.business.name, logo: p.business.logo, logoGenerated: isGeneratedLogo(p.business.logo) }

@@ -24,6 +24,7 @@ import {
 } from "@/lib/invoice-preview";
 import { InvoicePreviewDialog } from "./InvoicePreviewDialog";
 import type { Business, Product, Tax, InvoiceDetail, Template, InvoiceAsset } from "@/lib/data";
+import type { DocumentTexts } from "@/lib/document-texts";
 import type { Client, InvoiceStatus } from "@/lib/types";
 
 interface Props {
@@ -40,6 +41,8 @@ interface Props {
   invoice?: InvoiceDetail;
   /** The edited invoice's items as its page shows them (getInvoiceItemsForEdit). */
   savedItems?: SavedInvoiceItem[];
+  /** An edit's Terms and Payment Instructions, which the Preview shows as the saved invoice does. */
+  savedTexts?: DocumentTexts | null;
   /** The business to start with: the one chosen on the invoices page, or the invoice's own. */
   initialBusinessId?: string | null;
   /** Invoice numbers already taken, so a new invoice continues its business's series. */
@@ -61,6 +64,7 @@ export function InvoiceForm({
   backgrounds = [],
   invoice,
   savedItems = [],
+  savedTexts = null,
   initialBusinessId = null,
   takenNumbers = [],
 }: Props) {
@@ -427,6 +431,7 @@ export function InvoiceForm({
             client: clients.find((c) => c.id === clientId) ?? null,
             template: selectedTemplate ?? null,
             signatureId, stampId, signatures, stamps, headers, backgrounds,
+            texts: savedTexts,
           })}
           businessMissing={!businessId}
           problems={prepared.problems}

@@ -1,9 +1,11 @@
 "use client";
 
 import { footerMode } from "@/lib/invotick-footer";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
-import { FooterControlButton, InvoiceDocument, InvoiceFooter, ITEM_ROW_MIN_H, ownFooterProps } from "./InvoiceDocument";
+import { FLOW, FooterControlButton, InvoiceDocument, InvoiceFooter, ITEM_ROW_MIN_H, ownFooterProps } from "./InvoiceDocument";
+import type { MovedText } from "./SummaryLeftFitted";
+import { paginateText, type FlowLine, type FlowPiece } from "@/lib/paginate-text";
 import { paginateRows, type PageSlice } from "@/lib/paginate-rows";
 import { type InvoiceLabels } from "@/lib/invoice-labels";
 import { documentDir, documentLabelsFor, documentLanguage, pageLine } from "@/lib/document-language";
@@ -18,6 +20,9 @@ import type { InvoiceRenderData } from "@/lib/data";
  * From / Bill To / Invoice Details section, the table column header and the Invotick footer repeat
  * on EVERY page; the totals summary appears ONLY on the LAST page. A "Page X of Y" line sits under
  * each footer.
+ *
+ * Payment Instructions / Terms too long to be shown whole beside the totals are left out of the summary
+ * and drawn on pages of their own after it, split between lines — never cut.
  *
  * Line items FILL each page (page 1 gets the maximum that fits, not an even split); the last page —
  * which carries the summary box — holds fewer. Non-last pages are filled greedily, always leaving at
@@ -102,6 +107,51 @@ const SIGNATURE_DEFAULT_FRAC = { x: 0.572, y: 0.739 };
 // render every page's whole document again with it (two hidden measuring copies and each page). The documents
 // do not depend on which overlay is selected or where one is, so they are memoised: the same props, no render.
 const DocBody = memo(InvoiceDocument);
+
+const NOTHING_MOVED: MovedText = { payment: false, terms: false };
+const noSubscription = () => () => {};
+
+/**
+ * Every line of a block of text as the browser laid it out: where it starts in the string and where it sits.
+ * Read from the characters' own boxes, so it holds for any script, right-to-left text, blank lines and one
+ * unbroken word as much as for English prose. `k` turns screen px back into sheet px.
+ */
+function laidOutLines(el: HTMLElement, k: number): FlowLine[] {
+  const node = el.firstChild as Text | null;
+  if (!node) return [];
+  const range = document.createRange();
+  const origin = el.getBoundingClientRect().top;
+  // The middle of the first character drawn at or after `i`; null when nothing after it is drawn.
+  const middle = (i: number) => {
+    for (let j = i; j < node.length; j++) {
+      range.setStart(node, j);
+      range.setEnd(node, j + 1);
+      const r = range.getClientRects()[0];
+      if (r && r.height > 0) return (r.top + r.height / 2 - origin) / k;
+    }
+    return null;
+  };
+  const lines: FlowLine[] = [];
+  let start = 0;
+  let y = middle(0);
+  while (y != null) {
+    lines.push({ start, top: y });
+    // The next line starts at the first character that sits more than half a line below this one.
+    let lo = start + 1, hi = node.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      const at = middle(mid);
+      if (at == null || at > y + FLOW.lineHeight / 2) hi = mid;
+      else lo = mid + 1;
+    }
+    if (lo >= node.length) break;
+    // Never between the two halves of one emoji.
+    const code = node.data.charCodeAt(lo);
+    start = code >= 0xdc00 && code <= 0xdfff && lo - 1 > start ? lo - 1 : lo;
+    y = middle(lo);
+  }
+  return lines;
+}
 
 const GRAB_SLOP = 4; // screen px: below this a touch is a tap — it selects, and does not write a position
 
@@ -401,6 +451,7 @@ export function A4PagedFrame({
   const withTotalsRef = useRef<HTMLDivElement>(null);
   const noTotalsRef = useRef<HTMLDivElement>(null);
   const footerMeasureRef = useRef<HTMLDivElement>(null);
+  const flowMeasureRef = useRef<HTMLDivElement>(null);
   const summarySheetRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
   // Each page's lines and how many rows its table draws (its lines plus the blank rows that still fit,
@@ -411,6 +462,28 @@ export function A4PagedFrame({
   // Measured footer height — the per-page content area is (SHEET_H − footerH) so the trailing
   // summary can anchor (mt-auto) to just above the footer instead of floating under the table.
   const [footerH, setFooterH] = useState(110);
+  // Payment Instructions / Terms that do not fit beside the totals, as the probe copy reports them, and the
+  // pages they were cut into. The probe is mounted on the client only, so a server render is unchanged.
+  const [movedText, setMovedText] = useState<MovedText>(NOTHING_MOVED);
+  const [textPages, setTextPages] = useState<FlowPiece<keyof MovedText>[][]>([]);
+  const probing = useSyncExternalStore(noSubscription, () => true, () => false);
+  const onMovedText = useCallback((m: MovedText) => {
+    setMovedText((prev) => (prev.payment === m.payment && prev.terms === m.terms ? prev : m));
+  }, []);
+  const hasSideText = !!((data.toggles.payment && data.paymentInstructions) || (data.toggles.terms && data.terms));
+  const flow = useMemo(() => {
+    const out: FlowPiece<keyof MovedText>[] = [];
+    if (movedText.payment && data.toggles.payment && data.paymentInstructions) out.push({ key: "payment", text: data.paymentInstructions });
+    if (movedText.terms && data.toggles.terms && data.terms) out.push({ key: "terms", text: data.terms });
+    return out;
+  }, [movedText, data]);
+  // A web font arriving re-wraps the long text, sometimes without changing its height.
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void document.fonts?.ready.then(() => { if (live) setFontsReady(true); });
+    return () => { live = false; };
+  }, []);
   // Which page (1-based) is currently in view — drives the "N / total" scroll indicator on multi-page.
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -515,6 +588,21 @@ export function A4PagedFrame({
           roomWithoutSummary: usableH - chromeNo,
           roomWithSummary: usableH - chromeWith,
         }));
+
+        // ── The pages for text that does not fit beside the totals ──
+        const moved = flowMeasureRef.current;
+        const block = moved?.querySelector("[data-flow]");
+        if (!moved || !block) {
+          setTextPages((prev) => (prev.length ? [] : prev));
+        } else {
+          const sections = flow.map((f) => {
+            const el = moved.querySelector(`[data-flow-text="${f.key}"]`) as HTMLElement | null;
+            return { ...f, lines: el ? laidOutLines(el, k) : [] };
+          });
+          // What stands above the block (header, parties) repeats on each of these pages.
+          const above = (block.getBoundingClientRect().top - moved.getBoundingClientRect().top) / k;
+          setTextPages(paginateText({ sections, room: Math.max(usableH - above - 6, 100), ...FLOW }));
+        }
       }
 
       // ── How big a page is drawn ──
@@ -540,8 +628,9 @@ export function A4PagedFrame({
     if (containerRef.current) ro.observe(containerRef.current);
     if (withTotalsRef.current) ro.observe(withTotalsRef.current);
     if (noTotalsRef.current) ro.observe(noTotalsRef.current);
+    if (flowMeasureRef.current) ro.observe(flowMeasureRef.current);
     return () => ro.disconnect();
-  }, [data, qrDataUrl, totalItems, branded]);
+  }, [data, qrDataUrl, totalItems, branded, flow, fontsReady]);
 
   // Align the payment stamp's TOP edge to the totals box's top line (native parity — the auto stamp
   // sits over the totals). Measured from the rendered summary page so it tracks the totals wherever
@@ -670,10 +759,11 @@ export function A4PagedFrame({
   useEffect(() => {
     atTopRef.current = true;
     onAtTopChange?.(true);
-  }, [pages.length, onAtTopChange]);
+  }, [pages.length, textPages.length, onAtTopChange]);
 
   const s = scale ?? 0;
-  const multi = pages.length > 1;
+  const sheetCount = pages.length + textPages.length;
+  const multi = sheetCount > 1;
   // One data object per page, kept while the pages and the document stay the same, so the memoised page bodies see
   // equal props when only an overlay's state has changed.
   const pageDatas = useMemo(
@@ -691,9 +781,46 @@ export function A4PagedFrame({
     const stride = (SHEET_H + 22) * s;
     if (stride <= 0) return;
     const centerY = el.scrollTop + el.clientHeight / 2 - PAGE_MARGIN;
-    const idx = Math.min(pages.length, Math.max(1, Math.floor(centerY / stride) + 1));
+    const idx = Math.min(sheetCount, Math.max(1, Math.floor(centerY / stride) + 1));
     setCurrentPage((p) => (p === idx ? p : idx));
   };
+
+  // The foot of every page, the invoice's own and the moved text's alike.
+  const pageFoot = (i: number) => (
+    <>
+      {/* Footer band pinned FOOTER_BOTTOM_MARGIN above the sheet's bottom edge (equal to
+          its 32px side inset). No pageLabel here — it sits in the margin below. */}
+      {branded && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: "#fff", paddingLeft: 32, paddingRight: 32 }}>
+          <InvoiceFooter
+            qrDataUrl={qrDataUrl}
+            labels={docLabels}
+            {...ownProps}
+            control={footerControl && onFooterControl && s > 0 ? { ...footerControl, scale: s, onPress: onFooterControl } : null}
+          />
+        </div>
+      )}
+      {/* No band (a premium owner removed their footer, decision 0151): the Edit button still
+          needs a place, or the footer could never be brought back. It sits where the band's
+          top-right corner would be, and only in the app's own preview. */}
+      {!branded && footerControl && onFooterControl && s > 0 && (
+        // The footer's own box, empty: the 1 px rule, the 11 px gap, the 95 px band and its 4 px
+        // margin. The button places itself against this box exactly as against a real footer.
+        <div style={{ position: "absolute", left: 32, right: 32, bottom: FOOTER_BOTTOM_MARGIN, height: 1 + 11 + 95 + 4 }}>
+          <FooterControlButton control={{ ...footerControl, scale: s, onPress: onFooterControl }} />
+        </div>
+      )}
+      {/* "Page X of Y" printed INSIDE the bottom margin (centred in the FOOTER_BOTTOM_MARGIN
+          gap between the band and the sheet edge) — so multi-page invoices reserve no
+          extra space for it. */}
+      {multi && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: (FOOTER_BOTTOM_MARGIN - 13) / 2, textAlign: "center", fontSize: 11, fontWeight: 500, color: "#9ca3af" }}>
+          {/* English keeps its original markup, text node for text node. */}
+          {docLang !== "en" ? pageLine(docLang, i + 1, sheetCount) : <>Page {i + 1} of {sheetCount}</>}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}>
@@ -737,8 +864,20 @@ export function A4PagedFrame({
       `}</style>
       {/* Off-screen measuring copies (natural height) — never shown. */}
       <div ref={withTotalsRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
-        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} />
+        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} movedText={movedText} />
       </div>
+      {/* Asks which text is too long to sit beside the totals (SummaryLeftFitted). */}
+      {probing && hasSideText && (
+        <div className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
+          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} onMovedText={onMovedText} />
+        </div>
+      )}
+      {/* The moved text whole, laid out as its own pages draw it: its lines are read from here. */}
+      {flow.length > 0 && (
+        <div ref={flowMeasureRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
+          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={flow} />
+        </div>
+      )}
       <div ref={noTotalsRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
         <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary labels={labels} dir={dir} />
       </div>
@@ -791,39 +930,9 @@ export function A4PagedFrame({
                     <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
                       {/* Every page uses the native min-9 table (Math.max(9, items)): a page with ≥9
                           items shows exactly that many (no blanks); a page with fewer pads up to 9. */}
-                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} />
+                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} movedText={movedText} />
                     </div>
-                    {/* Footer band pinned FOOTER_BOTTOM_MARGIN above the sheet's bottom edge (equal to
-                        its 32px side inset). No pageLabel here — it sits in the margin below. */}
-                    {branded && (
-                      <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: "#fff", paddingLeft: 32, paddingRight: 32 }}>
-                        <InvoiceFooter
-                          qrDataUrl={qrDataUrl}
-                          labels={docLabels}
-                          {...ownProps}
-                          control={footerControl && onFooterControl && s > 0 ? { ...footerControl, scale: s, onPress: onFooterControl } : null}
-                        />
-                      </div>
-                    )}
-                    {/* No band (a premium owner removed their footer, decision 0151): the Edit button still
-                        needs a place, or the footer could never be brought back. It sits where the band's
-                        top-right corner would be, and only in the app's own preview. */}
-                    {!branded && footerControl && onFooterControl && s > 0 && (
-                      // The footer's own box, empty: the 1 px rule, the 11 px gap, the 95 px band and its 4 px
-                      // margin. The button places itself against this box exactly as against a real footer.
-                      <div style={{ position: "absolute", left: 32, right: 32, bottom: FOOTER_BOTTOM_MARGIN, height: 1 + 11 + 95 + 4 }}>
-                        <FooterControlButton control={{ ...footerControl, scale: s, onPress: onFooterControl }} />
-                      </div>
-                    )}
-                    {/* "Page X of Y" printed INSIDE the bottom margin (centred in the FOOTER_BOTTOM_MARGIN
-                        gap between the band and the sheet edge) — so multi-page invoices reserve no
-                        extra space for it. */}
-                    {multi && (
-                      <div style={{ position: "absolute", left: 0, right: 0, bottom: (FOOTER_BOTTOM_MARGIN - 13) / 2, textAlign: "center", fontSize: 11, fontWeight: 500, color: "#9ca3af" }}>
-                        {/* English keeps its original markup, text node for text node. */}
-                        {docLang !== "en" ? pageLine(docLang, i + 1, pages.length) : <>Page {i + 1} of {pages.length}</>}
-                      </div>
-                    )}
+                    {pageFoot(i)}
                     {/* Draggable signature + stamp overlays — only on the summary (last) page. Each
                         lives inside the scaled sheet, so drag deltas are divided by the scale. Both
                         use select-then-drag (native parity) so unselected they never block zoom/pan. */}
@@ -890,6 +999,21 @@ export function A4PagedFrame({
                 </div>
               );
             })}
+            {/* Text too long to sit beside the totals, on the pages after the summary. */}
+            {textPages.map((pieces, j) => (
+              <div key={`text-${j}`} className="a4-page-outer" style={{ width: SHEET_W * s, height: SHEET_H * s, flex: "none", boxShadow: "0 3px 16px rgba(0,0,0,0.18)" }}>
+                <div
+                  className="a4-sheet"
+                  onPointerDown={draggableStamp ? () => setSelectedOverlay(null) : undefined}
+                  style={{ width: SHEET_W, height: SHEET_H, background: "#fff", overflow: "hidden", position: "relative", transform: `scale(${s})`, transformOrigin: "top left" }}
+                >
+                  <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
+                    <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={pieces} />
+                  </div>
+                  {pageFoot(pages.length + j)}
+                </div>
+              </div>
+            ))}
           </div>
         );
         if (!zoomable) return stack;
@@ -924,7 +1048,7 @@ export function A4PagedFrame({
           padding: "4px 12px", borderRadius: 999, fontFamily: "var(--font-nunito), sans-serif",
         }}
       >
-        {currentPage} / {pages.length}
+        {currentPage} / {sheetCount}
       </div>
     )}
     </div>

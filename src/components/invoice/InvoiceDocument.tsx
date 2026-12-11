@@ -7,7 +7,8 @@ import { documentDir, documentLabelsFor, documentLanguage, labelSeparator, type 
 import { imageProxyUrl } from "@/lib/image";
 import { BRAND_LOGO } from "@/lib/givens";
 import { LABELS, type InvoiceLabels } from "@/lib/invoice-labels";
-import { SummaryLeftFitted } from "./SummaryLeftFitted";
+import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
+import type { FlowPiece } from "@/lib/paginate-text";
 import { QrSvg } from "./QrSvg";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
@@ -19,6 +20,9 @@ import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
  */
 export const ITEM_ROW_MIN_H = 28;
 
+/** The measures of the moved-text block, in sheet px: A4PagedFrame cuts its pages by the same numbers. */
+export const FLOW = { lineHeight: 20, headingHeight: 24, sectionGap: 16 } as const;
+
 // Faithful invoice document — mirrors the mobile app's rendered PDF:
 // full-bleed header image + logo + title, decorative themed background,
 // From / Bill To / Details, an S#/Desc/Qty/Price/Disc/Tax/Amount table,
@@ -26,7 +30,7 @@ export const ITEM_ROW_MIN_H = 28;
 //
 // `labels` (default English) + `dir` let the shared invoice render in the receiver's language: the
 // structural labels are translated by the caller, and `dir="rtl"` mirrors the layout for Arabic/Farsi.
-export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp }: { data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl" }) {
+export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp, movedText, onMovedText, continuation }: { movedText?: MovedText; onMovedText?: (m: MovedText) => void; continuation?: FlowPiece<keyof MovedText>[]; data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl" }) {
   // The document's own vocabulary, unless the caller passed a translated set — the shared-link view
   // does, having already run the labels through the receiver's language.
   const isEstimate = data.documentType === "ESTIMATE";
@@ -189,7 +193,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
         {/* Items table — mirrors the native ItemTableModule: 7 columns at fixed ratios, ALWAYS 9
             rows (blank rows padded so the layout stays balanced), even rows tinted (primary @5%)
             and odd rows white, blank rows carry no S# / values. */}
-        {t.items && (
+        {t.items && !continuation && (
           // Outer border = theme.tableBorder = primary (FULL opacity), like native (not a 0.35 tint).
           <div className="mt-5" style={{ border: `1px solid ${color}` }}>
             <table className="w-full border-collapse text-[13px]" style={{ tableLayout: "fixed" }}>
@@ -250,9 +254,9 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
             mt-auto → on long text it overflowed → header image height "shrank"). */}
         {((t.total) || (t.payment && data.paymentInstructions) || (t.terms && data.terms)) && !hideSummary && (
           <div className="-mt-px flex items-start justify-between gap-6" data-block>
-            {/* LEFT — Payment Instructions + Terms, bound to the totals box's height and auto-fitted so
-                long text never grows the summary onto an extra page (see SummaryLeftFitted). */}
-            <SummaryLeftFitted data={data} labels={labels} />
+            {/* LEFT — Payment Instructions + Terms, bound to the totals box's height and auto-fitted. Text too
+                long for that is never cut: the paging frame draws it on pages of its own (see SummaryLeftFitted). */}
+            <SummaryLeftFitted data={data} labels={labels} moved={movedText} onMoved={onMovedText} />
             {/* RIGHT — totals box. Border = theme primary (FULL), like native. `data-totals` lets
                 A4PagedFrame align the payment stamp's top edge to this box's top line. */}
             {t.total ? (
@@ -296,6 +300,21 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
                 )}
               </div>
             ) : null}
+          </div>
+        )}
+
+        {/* A page of its own for Payment Instructions / Terms too long to sit beside the totals: full width, at
+            normal size, on a fixed line height so the paging frame can cut between two lines and nowhere else. */}
+        {continuation && (
+          <div data-flow className="mt-5">
+            {continuation.map((p, i) => (
+              <div key={p.key} data-block style={{ marginTop: i ? FLOW.sectionGap : 0 }}>
+                <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: 16, lineHeight: `${FLOW.lineHeight}px`, marginBottom: FLOW.headingHeight - FLOW.lineHeight }}>
+                  {p.key === "payment" ? labels.paymentInstructions : labels.terms}
+                </p>
+                <p data-flow-text={p.key} className="whitespace-pre-line break-words" style={{ fontSize: 14, lineHeight: `${FLOW.lineHeight}px` }}>{p.text}</p>
+              </div>
+            ))}
           </div>
         )}
 

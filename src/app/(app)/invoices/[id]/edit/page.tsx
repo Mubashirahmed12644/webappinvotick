@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { InvoiceForm } from "@/components/invoice/InvoiceForm";
-import { getInvoiceDetail, getInvoiceItemsForEdit, getWorkspace } from "@/lib/data";
+import { getInvoiceDetail, getInvoiceItemsForEdit, getInvoiceTexts, getWorkspace } from "@/lib/data";
 
 export default async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [invoice, ws, savedItems] = await Promise.all([getInvoiceDetail(id), getWorkspace(), getInvoiceItemsForEdit(id)]);
+  const [invoice, ws, savedItems, savedTexts] = await Promise.all([getInvoiceDetail(id), getWorkspace(), getInvoiceItemsForEdit(id), getInvoiceTexts(id)]);
   if (!invoice) notFound();
   // The items come from the sync pull, as the invoice's page shows them. The REST detail has none of
   // their tax or links and lists the items deleted in the app as well, so the form does not fall
@@ -30,6 +30,7 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
       backgrounds={ws.backgrounds}
       invoice={invoice}
       savedItems={savedItems}
+      savedTexts={savedTexts}
       // The REST detail omits the business; the sync pull carries it (or its client's).
       initialBusinessId={ws.invoices.find((i) => i.id === id)?.businessId ?? null}
     />

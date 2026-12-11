@@ -179,6 +179,23 @@ for (const n of [1, 2, 9, 30]) {
   DOCS.push(doc(`longest-all-${n}`, n, LONGEST, { notes: true, payment: true, terms: true }));
 }
 
+// Terms / Payment Instructions far too long to sit beside the totals: they were cut off there until
+// 2026-12-11 (90 clauses ended at the 19th). Every character must be on some page.
+const clauses = (n, word) => Array.from({ length: n }, (_, k) => `${k + 1}. ${word} ${k + 1}: goods stay with the seller until paid in full.`).join("\n");
+const ONE_PARAGRAPH = "Goods remain the property of the seller until paid in full and late payments carry interest. ".repeat(60) + "END.";
+for (const n of [3, 24, 45]) {
+  for (const [kind, over] of [
+    ["terms", { terms: clauses(150, "Clause") }],
+    ["payment", { paymentInstructions: clauses(80, "Account"), terms: "Net 30." }],
+    ["both", { paymentInstructions: clauses(40, "Account"), terms: clauses(60, "Clause") }],
+    ["paragraph", { terms: ONE_PARAGRAPH }],
+  ]) {
+    const d = doc(`longtext-${kind}-${n}`, n, SHORT, { notes: true, sign: true });
+    Object.assign(d.data, { paymentInstructions: "Bank transfer.", terms: "Net 30." }, over);
+    DOCS.push(d);
+  }
+}
+
 // `--docs FILE`: check these documents instead of the matrix — a JSON array of { name, data } with
 // `data` an InvoiceRenderData (a shared link's snapshot is one). Used to measure real documents.
 const docsArg = args.includes("--docs") ? args[args.indexOf("--docs") + 1] : null;
@@ -260,7 +277,7 @@ const READ = `async (json) => {
   }
   const inter = (a, b) => ({ top: Math.max(a.top, b.top), bottom: Math.min(a.bottom, b.bottom), left: Math.max(a.left, b.left), right: Math.min(a.right, b.right) });
   const sheets = [...document.querySelectorAll(".a4-stack .a4-sheet")];
-  const out = { pages: sheets.length, shown: [], clipped: [], blocksCut: [] };
+  const out = { pages: sheets.length, shown: [], clipped: [], blocksCut: [], textCut: [], flow: {}, text: "" };
   sheets.forEach((sheet, p) => {
     const sr = sheet.getBoundingClientRect();
     // What sits over the bottom of the page: the footer band and the "Page X of Y" line — every
@@ -284,6 +301,12 @@ const READ = `async (json) => {
       (visible(tr) ? out.shown : out.clipped).push([Number(sn), p + 1]);
     }
     for (const b of sheet.querySelectorAll("[data-block], [data-remarks]")) if (!visible(b)) out.blocksCut.push(p + 1);
+    // Text held in a box shorter than itself is text nobody can read, however visible the box is.
+    for (const el of sheet.querySelectorAll("[data-block] *")) {
+      if (getComputedStyle(el).overflowY === "hidden" && el.scrollHeight > el.clientHeight + 1) out.textCut.push(p + 1);
+    }
+    for (const el of sheet.querySelectorAll("[data-flow-text]")) out.flow[el.dataset.flowText] = (out.flow[el.dataset.flowText] ?? "") + el.textContent;
+    out.text += sheet.textContent;
   });
   return out;
 }`;
@@ -312,14 +335,22 @@ for (const d of docs) for (const media of MEDIA) {
   const order = r.shown.map(([sn]) => sn);
   const inOrder = order.every((sn, k) => k === 0 || sn > order[k - 1]);
   const perPage = Array.from({ length: r.pages }, (_, p) => r.shown.filter(([, pg]) => pg === p + 1).length);
-  const ok = missing.length === 0 && twice.length === 0 && inOrder && r.blocksCut.length === 0;
+  // The payment instructions and terms are whole: on their own pages when moved there, else beside the totals.
+  const bare = (x) => x.replace(/\s+/g, "");
+  const lost = [["payment", d.data.paymentInstructions, "payment"], ["terms", d.data.terms, "terms"]]
+    .filter(([key, text, toggle]) => text && d.data.toggles?.[toggle]
+      && !(r.flow[key] != null ? bare(r.flow[key]) === bare(text) : bare(r.text).includes(bare(text))))
+    .map(([key]) => key);
+  const ok = missing.length === 0 && twice.length === 0 && inOrder && r.blocksCut.length === 0 && r.textCut.length === 0 && lost.length === 0;
   const range = (xs) => xs.length > 6 ? `${xs.slice(0, 6).join(",")}…(${xs.length})` : xs.join(",");
   const line = `${ok ? "ok  " : "FAIL"} ${media.padEnd(6)} ${d.name.padEnd(24)} ${String(n).padStart(3)} lines → ${r.pages} page(s) [${perPage.join("+")}]`
     + (missing.length ? `  ON NO PAGE: ${range(missing)}` : "")
     + (r.clipped.length ? `  cut off: ${range(r.clipped.map(([sn, p]) => `${sn}@p${p}`))}` : "")
     + (twice.length ? `  TWICE: ${range(twice)}` : "")
     + (!inOrder ? "  OUT OF ORDER" : "")
-    + (r.blocksCut.length ? `  summary cut on page ${r.blocksCut.join(",")}` : "");
+    + (r.blocksCut.length ? `  summary cut on page ${r.blocksCut.join(",")}` : "")
+    + (r.textCut.length ? `  text cut inside its box on page ${r.textCut.join(",")}` : "")
+    + (lost.length ? `  NOT WHOLE: ${lost.join(",")}` : "");
   lines.push(line);
   if (!ok) failed++;
 }
@@ -338,4 +369,4 @@ if (failed) {
   console.error(`FAIL: ${failed} of ${docs.length * MEDIA.length} readings drop, repeat or cut a line or the summary`);
   process.exit(1);
 }
-console.log("OK: every line on exactly one page, in order, and every summary shown in full");
+console.log("OK: every line on exactly one page, in order, and every summary, term and payment instruction shown in full");

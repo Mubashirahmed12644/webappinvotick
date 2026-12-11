@@ -5,6 +5,7 @@ import { config } from "./config";
 import { backendFetch } from "./backend";
 import { mockClients, mockInvoices, mockStats } from "./mock";
 import { templateLook } from "./render-look";
+import { documentTexts, type DocumentTexts, type PulledPaymentInstruction, type PulledTerms } from "./document-texts";
 import { isGeneratedLogo } from "./generated-logo";
 import { localDate, summarizeInvoices } from "./invoice-status";
 import { sortByOrder } from "./givens";
@@ -32,6 +33,9 @@ interface RawInvoice {
   templateId?: string | null;
   signatureId?: string | null;
   stampId?: string | null;
+  // The rows the invoice's Terms and Payment Instructions are read from (documentTexts).
+  termsId?: string | null;
+  paymentMethodId?: string | null;
   isDeleted?: boolean;
 }
 
@@ -197,6 +201,8 @@ interface SyncPullData {
   stamps?: RawAsset[] | null;
   headers?: RawAsset[] | null;
   backgrounds?: RawAsset[] | null;
+  terms?: PulledTerms[] | null;
+  paymentInstructions?: PulledPaymentInstruction[] | null;
 }
 
 export interface Business {
@@ -372,6 +378,16 @@ export async function getInvoiceItemsForEdit(id: string): Promise<SavedInvoiceIt
   const data = await getRawSync();
   if (!(data.invoices ?? []).some((i) => i.id === id && !i.isDeleted)) return null;
   return savedItemsOf(id, data.invoiceItems ?? []);
+}
+
+/**
+ * The Terms and Payment Instructions a saved invoice prints, for the edit form's Preview: an edit keeps
+ * both (keptInvoiceFields), so the Preview shows them as the invoice's page does.
+ */
+export async function getInvoiceTexts(id: string): Promise<DocumentTexts> {
+  const data = await getRawSync();
+  const inv = (data.invoices ?? []).find((i) => i.id === id && !i.isDeleted);
+  return documentTexts({ termsId: inv?.termsId, paymentInstructionId: inv?.paymentMethodId }, data.terms, data.paymentInstructions);
 }
 
 export interface ClientDetail {
@@ -603,8 +619,7 @@ export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderDat
     shippingCost: num(inv.shippingCost),
     total: num(inv.totalAmount),
     notes: inv.notes,
-    terms: null,
-    paymentInstructions: null,
+    ...documentTexts({ termsId: inv.termsId, paymentInstructionId: inv.paymentMethodId }, data.terms, data.paymentInstructions),
     ...look,
     business: business ? { name: business.name, logo: business.logo, logoGenerated: isGeneratedLogo(business.logo) } : null,
     client: (client as ClientDetail) ?? null,
