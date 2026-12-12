@@ -122,7 +122,7 @@ the standing rule is that anything that fails silently goes in the Health Centre
 - **App** (`feat/premium-price-reason`): `:domain` **858**, `:core:premium` **57**, `:feature:premium` **52**
   `testDebugUnitTest`, 0 failures; composeApp analytics + paywall tests **45**, 0 failures;
   `:composeApp:compileDebugKotlinAndroid` and `:core:premium:compileKotlinIosSimulatorArm64` compile.
-  New: `WhyAPlanHasNoPriceTest` (13: every reason, the code and its word, price_ms, setup failures),
+  New: `WhyAPlanHasNoPriceTest` (14: every reason, the code and its word, price_ms, setup failures),
   `AppStorePriceReasonTest` (7), `PaywallSaysWhyAPlanHasNoPriceTest` (7). The two existing lookup tests changed only in how
   they build an answer.
 - **Backend** (`feat/premium-price-reason`): full suite **2,397 tests, 0 failures, 1 skipped**, JDK 21, real MySQL.
