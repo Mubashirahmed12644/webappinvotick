@@ -117,17 +117,39 @@ the standing rule is that anything that fails silently goes in the Health Centre
   `FeatureParam("screen_view", "price_reason", <first build>, "<version>", "why a plan had no price (0270)", minRows = 500)`
   and the build to `AHEAD_CODES`.
 
-## Verification
+## Verification (counted fresh on 2026-12-12: cleaned test tasks, `--no-build-cache`)
 
-Counted fresh (cleaned test tasks, `--no-build-cache`), never read from the cache. The numbers are in the work log of
-the session that built this; the commands: app `:domain`, `:core:premium`, `:feature:premium` `testDebugUnitTest`,
-`:composeApp:compileDebugKotlinAndroid`, `:core:premium:compileKotlinIosSimulatorArm64`; backend
-`PaywallPriceReportTest`, `PaywallPriceReasonOnARealDatabaseTest` (real MySQL, invented numbers, deliberate SQL breaks),
-`WebpanelReadsAreBoundedTest`, `RouteAuditTest`; panel `npm run check:price-reasons`, `tsc`, `eslint`.
-**Invented-numbers set** (backend test and panel check agree): 146 paywall views, 144 report their plans, 34 with a plan
-unpriced (23.6 %), of which 5 from a build that does not say why; Pakistan 25 of 85 (29.4 %), Sudan 4 of 4 (under 10 views:
-counts only).
+- **App** (`feat/premium-price-reason`): `:domain` **858**, `:core:premium` **57**, `:feature:premium` **52**
+  `testDebugUnitTest`, 0 failures; composeApp analytics + paywall tests **45**, 0 failures;
+  `:composeApp:compileDebugKotlinAndroid` and `:core:premium:compileKotlinIosSimulatorArm64` compile.
+  New: `WhyAPlanHasNoPriceTest` (13: every reason, the code and its word, price_ms, setup failures),
+  `AppStorePriceReasonTest` (7), `PaywallSaysWhyAPlanHasNoPriceTest` (7). The two existing lookup tests changed only in how
+  they build an answer.
+- **Backend** (`feat/premium-price-reason`): full suite **2,397 tests, 0 failures, 1 skipped**, JDK 21, real MySQL.
+  The first full run had 18 failures in four unrelated classes (`purchase_charge` "doesn't exist"): another session was
+  using the same shared test schema at that moment; those classes passed alone and the full suite passed on the rerun.
+  `PaywallPriceReportTest` 9, `PaywallPriceReasonOnARealDatabaseTest` 4 (app-shaped batches through
+  `AnalyticsTrackingServiceV2`, the SQL broken on purpose: platform, build type, event time, screen), `WebpanelReadsAreBoundedTest`
+  and `RouteAuditTest` green.
+- **Data-travel, over HTTP** (harness round 14 on a throwaway MySQL database and a throwaway backend, 78 batches through
+  `POST /v2/analytics/track`): **19 of 19** after one correction: the first run failed 1 of 19 because my expected value for
+  the United States was wrong (8 views are under the 10-view line, so no percentage); the code was right and the script
+  was fixed, nothing else.
+- **Panel** (`feat/premium-price-reason`): `npm run check:price-reasons` 15 of 15, `tsc` clean, `eslint` no new problem
+  (the 7 errors and 20 warnings are the branch's own), `next build --webpack` passes, and the page opened in a real browser
+  against the throwaway backend shows the invented numbers below.
+- **Invented-numbers set** (backend test, harness and panel check agree): 67 paywall views report their plans, 25 with a plan
+  unpriced (37.3 %), 22 with a reason, 3 `not_recorded`; Pakistan 17 of 39 (43.6 %), Sudan 5 of 5 (under 10 views: counts
+  only); 65 phones, 23 with a no-price view.
 
-**Not verified:** a phone (no device was touched); the iPhone runtime (compiled, shared tests run on the JVM; the
-`iosSimulatorArm64Test` run was not made); what Play's `queryProductDetails` returns for a country with no price (the code
-assumes OK with the product absent, which is Google's documented behaviour but has not been seen on a real phone).
+**Not verified:** a phone (no device was touched, nothing was installed); the iPhone runtime (compiled, shared tests run on
+the JVM; `iosSimulatorArm64Test` was not run); what Play's `queryProductDetails` returns for a country with no price (the
+code reads "OK with the product absent" as `product_not_returned`, Google's documented behaviour, never seen on a real
+phone); the Health Centre silence line (owed at release, see Rejected).
+
+## Needs the owner's word to ship
+
+1. **A release** of the app branch (the parameters exist only in a build that contains it; the build number is not cut).
+2. **A backend deploy** (push to `stage`) and **a panel deploy** (push to `main`): the card is empty until a build that
+   sends `price_reason` has been used. Backend first, as with every measurement change. Neither touches schema or ingest.
+3. The `ReleaseCatalog.PARAMS` line for the silence check, written when the build number is known.
