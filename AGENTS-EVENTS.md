@@ -959,6 +959,21 @@ Decisions [0267](docs/decisions/0267-the-receipt-can-leave-off-balance-due-and-t
   `DrawerTiles.drawer_item_share_as`). Both open the same dialog.
 - Hand-written ids (no dot), so no screen is put in front of them and the panel query names them exactly.
 
+### 1.46 A missing price says why, in a closed word; the store's integer travels with its word. *(decided 2026-12-12, not yet released)*
+
+Decision [0270](docs/decisions/0270-a-paywall-with-no-price-says-why.md).
+
+- `premium_scr`'s `screen_view` carries `price_reason` (`ok`, `billing_not_connected`, `store_error`,
+  `product_not_returned`, `offer_missing`, `network`, `no_answer_yet`), beside 0208's `plans` and `plans_ms`. Read once, as
+  the paywall opens. Absent is a build that does not say, never `ok`.
+- `response_code` (Play's integer) and `response` (its word) are always together, and only where the store gave a code;
+  never on iPhone. `price_ms` is absent until every plan is priced. `unpriced` is product ids, never prices.
+- A no-price view with no `price_reason` is **`not_recorded`** in every count, never folded into another reason.
+- `product_not_returned` is "the store answered and left the plan out". It is read by country and never labelled as "no price
+  in this country" (§1.14).
+- `premium_purchase_result` also carries `price_micros` and `price_currency` (a number and an ISO code, never the formatted
+  price), absent where the store gave none.
+
 ### 1.10 Layers
 
 `intent.screen` · `intent.action` · `response.outcome` · `response.gate` · `response.interruption` ·
