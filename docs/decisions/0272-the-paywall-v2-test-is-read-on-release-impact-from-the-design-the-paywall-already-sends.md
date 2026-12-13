@@ -1,7 +1,6 @@
 # 0272 — The paywall v2 test is read on Release Impact, from the `design` the paywall already sends
 
-**Status:** built 2026-12-12 on local branches only (backend `feat/paywall-v2-ab-read`, panel `feat/paywall-v2-ab-read`, this
-file on `docs/0270-paywall-v2-ab-read`). **Not pushed, not deployed.** Backend deploys first (a push to `stage`), then the panel.
+**Status:** **LIVE since 2026-12-13** (owner: "kro deploy usko bhi"). Built 2026-12-12 as decision 0270 on branch `feat/paywall-v2-ab-read`; renumbered 0272 on 2026-12-13 because the no-price reasons already held 0270 (registry row 179 stays theirs, this one is row 180). Backend `stage` `f83e3e76` (pipeline 3191509117 green; `GET /v1/webpanel/release-impact/paywall-design` answers 200 on production), panel `main` `6d67842` (Vercel READY).
 
 ## What the owner asked (2026-12-12)
 

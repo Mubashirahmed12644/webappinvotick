@@ -1,7 +1,7 @@
 # 0270 — A paywall with no price says why
 
 **Date:** 2026-12-12
-**Status:** **Built, local branches only.** Nothing pushed, released or deployed. Owner said "shuru karo" for item E of
+**Status:** **Backend and panel LIVE since 2026-12-13** (owner: "kro deploy usko bhi"; backend `stage` `f83e3e76`, pipeline 3191509117 green; panel `main` `6d67842`, Vercel READY; Billing Health shows "Why the paywall showed no price"). The **app side is not released** (no build carries `price_reason` yet): the page reads `not_recorded` for every view until one does.  Earlier status: built, local branches only. Owner said "shuru karo" for item E of
 `kaam/research/premium-funnel-2026-12-11/report.md` ("Close the blind spots"). Branches: app `feat/premium-price-reason`
 (off `release/1.6.3`), backend `feat/premium-price-reason` (off `origin/stage`), panel `feat/premium-price-reason`
 (off `origin/main`), this file's branch `feat/premium-price-reason`.
