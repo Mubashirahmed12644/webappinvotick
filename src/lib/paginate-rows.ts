@@ -44,13 +44,25 @@ export type PageRoom = {
   roomWithSummary: number;
   /** The table's native minimum, reached with blank rows where they fit. */
   minRows?: number;
+  /**
+   * Pages after the first, when they are a different shape (a catalogue template draws a compact header on
+   * page 2 onward instead of the full masthead, so those pages hold more lines). Absent = every page is the
+   * first page's shape, exactly as before.
+   */
+  laterRoomWithoutSummary?: number;
+  laterRoomWithSummary?: number;
 };
 
 // Heights come from layout as fractions of a pixel; a sum that lands a hair over the room because of
 // how the fractions add up is still a row that fits.
 const EPS = 0.01;
 
-export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary, roomWithSummary, minRows = 9 }: PageRoom): PageSlice[] {
+export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary: firstNo, roomWithSummary: firstWith, minRows = 9, laterRoomWithoutSummary, laterRoomWithSummary }: PageRoom): PageSlice[] {
+  // The room of the page about to be filled: the first page's, or a later page's when those differ.
+  const laterNo = laterRoomWithoutSummary ?? firstNo;
+  const laterWith = laterRoomWithSummary ?? firstWith;
+  let roomWithoutSummary = firstNo;
+  let roomWithSummary = firstWith;
   const n = rowHeights.length;
   const pad = (start: number, count: number, room: number): number => {
     let used = 0;
@@ -71,7 +83,7 @@ export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary, r
 
   // Whether the last line can keep the summary company. Nearly always; when it cannot, the summary
   // gets a page of its own, because a summary cut at the page's bottom is a total nobody can read.
-  const lastFitsBesideSummary = rowHeights[n - 1] <= roomWithSummary + EPS;
+  const lastFitsBesideSummary = rowHeights[n - 1] <= Math.min(firstWith, laterWith) + EPS;
   const pages: PageSlice[] = [];
   let i = 0;
   while (i < n) {
@@ -96,6 +108,8 @@ export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary, r
     if (take === 0) take = 1;
     pages.push({ start: i, count: take, summary: false, padRows: pad(i, take, roomWithoutSummary) });
     i += take;
+    roomWithoutSummary = laterNo;
+    roomWithSummary = laterWith;
   }
   // Every line is placed and the last could not go with the summary: the summary's own page.
   pages.push({ start: n, count: 0, summary: true, padRows: pad(n, 0, roomWithSummary) });

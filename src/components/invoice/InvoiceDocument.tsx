@@ -11,6 +11,8 @@ import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { QrSvg } from "./QrSvg";
 import { GeneratedLogo } from "./GeneratedLogo";
+import { TemplateDocument } from "./TemplateDocument";
+import { resolveTemplate } from "@/lib/invoice-templates/resolve";
 import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
 
 /**
@@ -30,7 +32,22 @@ export const FLOW = { lineHeight: 20, headingHeight: 24, sectionGap: 16 } as con
 //
 // `labels` (default English) + `dir` let the shared invoice render in the receiver's language: the
 // structural labels are translated by the caller, and `dir="rtl"` mirrors the layout for Arabic/Farsi.
-export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp, movedText, onMovedText, continuation }: { movedText?: MovedText; onMovedText?: (m: MovedText) => void; continuation?: FlowPiece<keyof MovedText>[]; data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl" }) {
+export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp, movedText, onMovedText, continuation, continued, allItems }: { movedText?: MovedText; onMovedText?: (m: MovedText) => void; continuation?: FlowPiece<keyof MovedText>[]; data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl"; continued?: boolean; allItems?: RenderItem[] }) {
+  // A catalogue template (src/lib/invoice-templates) is drawn by its layout engine. A document that names none —
+  // every snapshot from before the catalogue, and the ten seeded templates — never enters it and is drawn below,
+  // exactly as it always was.
+  const tpl = resolveTemplate(data);
+  if (tpl) {
+    const tplLabels = labelsProp ?? documentLabelsFor(data);
+    return (
+      <TemplateDocument
+        data={data} tpl={tpl} qrDataUrl={qrDataUrl} hideFooter={hideFooter} hideSummary={hideSummary} hideStamp={hideStamp}
+        hideSignature={hideSignature} padRows={padRows} labels={labelsProp} dir={dirProp} movedText={movedText} onMovedText={onMovedText}
+        continuation={continuation} continued={continued} allItems={allItems}
+        footer={<InvoiceFooter qrDataUrl={qrDataUrl} labels={tplLabels} {...ownFooterProps(data)} />}
+      />
+    );
+  }
   // The document's own vocabulary, unless the caller passed a translated set — the shared-link view
   // does, having already run the labels through the receiver's language.
   const isEstimate = data.documentType === "ESTIMATE";

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Geist + Geist Mono (SIL OFL 1.1), for the catalogue templates that name them — the same files the offline
+   bundle inlines (renderer/fonts), served from public/fonts here. Hard invariant 1. */
+@font-face { font-family: "Geist"; font-weight: 100 900; font-style: normal; font-display: block; src: url("/fonts/geist.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-style: normal; font-display: block; src: url("/fonts/geist-mono.woff2") format("woff2"); }
+
 /*
   Invotick brand theme — mirrored 1:1 from the Android/KMP app
   (core/ui/theme/Theme.kt, Shapes.kt, Typography.kt).

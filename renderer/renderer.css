@@ -9,6 +9,7 @@
 @source "../src/components/invoice/InvoiceDocument.tsx";
 @source "../src/components/invoice/QrSvg.tsx";
 @source "../src/components/invoice/SummaryLeftFitted.tsx";
+@source "../src/components/invoice/TemplateDocument.tsx";
 
 /* Match the Android WebView's own background (#F7F7F7) on html/body/#root so there is NO white flash
    between page-load and the invoice being injected — the pre-render state is a seamless grey instead
@@ -58,6 +59,21 @@ html, body, #root { margin: 0; background: var(--invotick-mat, #f7f7f7); }
   font-weight: 900;
   font-style: normal;
   src: url("./fonts/nunito_black.ttf") format("truetype");
+}
+
+/* Geist and Geist Mono (SIL Open Font License 1.1, Vercel), used only by catalogue templates that name them
+   (TemplateDocument.tsx). Latin only: every other script falls back to the system's Noto fonts, as Nunito does. */
+@font-face {
+  font-family: "Geist";
+  font-weight: 100 900;
+  font-style: normal;
+  src: url("./fonts/geist.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-style: normal;
+  src: url("./fonts/geist-mono.woff2") format("woff2");
 }
 
 /* Theme vars InvoiceDocument reads. Mirrors src/app/globals.css — hard invariant 1. */

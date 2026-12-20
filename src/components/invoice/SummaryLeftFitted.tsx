@@ -29,7 +29,11 @@ export type MovedText = { payment: boolean; terms: boolean };
  * (invoices/[id], i/[token]); the measure-and-fit runs on the client (offline WebView + web) and is a
  * no-op on the server (renders at natural size, then fits on hydration).
  */
-export function SummaryLeftFitted({ data, labels, moved, onMoved }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void }) {
+export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number }) {
+  // The catalogue templates (TemplateDocument) colour the headings and text with their own tokens. Today's
+  // renderer passes none of these, so its markup is exactly what it was.
+  const headStyle = headingColor || headingFont ? { color: headingColor, fontFamily: headingFont } : null;
+  const bodyStyle = textColor ? { color: textColor } : null;
   const t = data.toggles;
   const showPayment = !!(t.payment && data.paymentInstructions) && !moved?.payment;
   const showTerms = !!(t.terms && data.terms) && !moved?.terms;
@@ -60,7 +64,18 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved }: { data: Invo
 
     const fit = () => {
       const totals = root.parentElement?.querySelector("[data-totals]") as HTMLElement | null;
-      const h = totals ? totals.offsetHeight : 0;
+      const totalsH = totals ? totals.offsetHeight : 0;
+      // `room` (catalogue templates only): the block may be taller than the totals, up to this, when its text
+      // needs it — so a few clauses of terms stay on the page beside the totals instead of moving or shrinking.
+      let h = totalsH;
+      if (room != null && totals && totalsH > 0) {
+        content.style.setProperty("--fit", "1");
+        const prevH = root.style.height;
+        root.style.height = "auto";
+        h = Math.max(totalsH, Math.min(room, content.scrollHeight));
+        root.style.height = prevH;
+      }
+      const lowest = minFit ?? MIN_FIT;
       // A totals box that is there but not laid out (print hides the measuring copies) says nothing.
       if (totals && h <= 0) return;
       // Measure the natural (unscaled) content height, then compute the largest scale that fits the
@@ -68,7 +83,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved }: { data: Invo
       const measure = (room: number) => {
         content.style.setProperty("--fit", "1");
         const natural = content.scrollHeight;
-        const s = natural > room ? Math.max(MIN_FIT, room / natural) : 1;
+        const s = natural > room ? Math.max(lowest, room / natural) : 1;
         content.style.setProperty("--fit", String(s));
         return { s, fits: content.scrollHeight <= room + 1 };
       };
@@ -110,7 +125,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved }: { data: Invo
     const ro = new ResizeObserver(() => fit());
     if (totals) ro.observe(totals);
     return () => ro.disconnect();
-  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady]);
+  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit]);
 
   if (!showPayment && !showTerms) return <div className="w-1/2" aria-hidden />;
 
@@ -134,20 +149,20 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved }: { data: Invo
       >
         {showPayment && (
           <div ref={paymentRef}>
-            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2 }}>
+            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
               {labels.paymentInstructions}
             </p>
-            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))" }}>
+            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
               {data.paymentInstructions}
             </p>
           </div>
         )}
         {showTerms && (
           <div ref={termsRef}>
-            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2 }}>
+            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
               {labels.terms}
             </p>
-            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))" }}>
+            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
               {data.terms}
             </p>
           </div>

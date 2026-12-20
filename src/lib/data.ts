@@ -1,5 +1,6 @@
 import "server-only";
 import type { OwnFooter } from "@/lib/invotick-footer";
+import type { TemplateEntry, TemplateTokens } from "@/lib/invoice-templates/types";
 import { cache } from "react";
 import { config } from "./config";
 import { backendFetch } from "./backend";
@@ -524,6 +525,8 @@ export interface InvoiceRenderData {
     addressLine2?: string | null;
     city?: string | null;
     country?: string | null;
+    /** Tax registration (GST/VAT/NTN/TIN), shown by the tax-forward templates. Absent = not shown. Kotlin: `business.taxId: String? = null`. */
+    taxId?: string | null;
   } | null;
   client: ClientDetail | null;
   headerImage?: string | null;
@@ -570,6 +573,27 @@ export interface InvoiceRenderData {
    * The app's InvoiceSnapshot carries the same field, from the invoice's own `language` column.
    */
   language?: string | null;
+  /**
+   * The catalogue template this document is drawn with (src/lib/invoice-templates/catalogue.ts), e.g.
+   * "amount-first". Absent — every snapshot before the template catalogue, and every legacy template — means
+   * today's renderer, byte for byte. Kotlin InvoiceSnapshot: `templateKey: String? = null`.
+   */
+  templateKey?: string | null;
+  /** "compact" | "normal" | "large": the template's text size and spacing. Absent = "normal". Kotlin: `templateDensity: String? = null`. */
+  templateDensity?: string | null;
+  /** Token overrides laid over the template's own (a user's colour, a server tweak). Kotlin: `templateTokens: Map<String, Any?>? = null` (JSON object). */
+  templateTokens?: Partial<TemplateTokens> | null;
+  /**
+   * A whole template entry carried by the document — a template from a server catalogue that the bundle does not
+   * know yet (templates as data: a new design ships without an app release). Kotlin: `templateSpec: JsonObject? = null`.
+   */
+  templateSpec?: Partial<TemplateEntry> | null;
+  /**
+   * The tax by rate as the app computed it (`DocumentTotals`), for the tax-forward templates' summary block. The
+   * renderer never computes money: absent, the block lists the rates only and the document's own tax total.
+   * Kotlin: `taxBreakdown: List<TaxLine>? = null`, `TaxLine(rate: Double, taxable: Double, tax: Double, name: String?)`.
+   */
+  taxBreakdown?: { rate: number; taxable: number; tax: number; name?: string | null }[] | null;
 }
 
 export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderData | null> {

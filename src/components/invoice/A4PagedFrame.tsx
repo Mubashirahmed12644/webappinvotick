@@ -14,6 +14,7 @@ import { PAYMENT_STAMP_SIZE, PAYMENT_STAMP_START, startInDirection } from "@/lib
 import { clampFrac, dragFrac, screenPerSheet } from "@/lib/overlay-drag";
 import { PRINT_SCALE } from "@/lib/print-inset";
 import type { InvoiceRenderData } from "@/lib/data";
+import { resolveTemplate } from "@/lib/invoice-templates/resolve";
 
 /**
  * Renders an invoice across ONE OR MORE A4 pages (794×1123). The banner header, the
@@ -450,6 +451,12 @@ export function A4PagedFrame({
   }, []);
   const withTotalsRef = useRef<HTMLDivElement>(null);
   const noTotalsRef = useRef<HTMLDivElement>(null);
+  // A catalogue template draws page 2 onward with a compact header instead of its masthead, so those pages are
+  // a different shape and are measured on copies of their own. Today's look (no template) has neither copy.
+  const tpl = useMemo(() => resolveTemplate(data), [data]);
+  const laterWithRef = useRef<HTMLDivElement>(null);
+  const laterNoRef = useRef<HTMLDivElement>(null);
+  const allItems = tpl ? data.items : undefined;
   const footerMeasureRef = useRef<HTMLDivElement>(null);
   const flowMeasureRef = useRef<HTMLDivElement>(null);
   const summarySheetRef = useRef<HTMLDivElement>(null);
@@ -582,11 +589,21 @@ export function A4PagedFrame({
         // copy happens to draw one.
         const blank = rows[totalItems];
         const blankRowHeight = blank ? blank.getBoundingClientRect().height / k : ITEM_ROW_MIN_H;
+        // A template's later pages: everything but the rows on the compact-header copies.
+        const lw = laterWithRef.current;
+        const ln = laterNoRef.current;
+        const later = tpl && lw && ln && lw.getBoundingClientRect().width > 0
+          ? {
+              laterRoomWithSummary: usableH - (lw.getBoundingClientRect().height / k - bodyH(lw)),
+              laterRoomWithoutSummary: usableH - (ln.getBoundingClientRect().height / k - bodyH(ln)),
+            }
+          : {};
         setPages(paginateRows({
           rowHeights,
           blankRowHeight,
           roomWithoutSummary: usableH - chromeNo,
           roomWithSummary: usableH - chromeWith,
+          ...later,
         }));
 
         // ── The pages for text that does not fit beside the totals ──
@@ -629,8 +646,10 @@ export function A4PagedFrame({
     if (withTotalsRef.current) ro.observe(withTotalsRef.current);
     if (noTotalsRef.current) ro.observe(noTotalsRef.current);
     if (flowMeasureRef.current) ro.observe(flowMeasureRef.current);
+    if (laterWithRef.current) ro.observe(laterWithRef.current);
+    if (laterNoRef.current) ro.observe(laterNoRef.current);
     return () => ro.disconnect();
-  }, [data, qrDataUrl, totalItems, branded, flow, fontsReady]);
+  }, [data, qrDataUrl, totalItems, branded, flow, fontsReady, tpl]);
 
   // Align the payment stamp's TOP edge to the totals box's top line (native parity — the auto stamp
   // sits over the totals). Measured from the rendered summary page so it tracks the totals wherever
@@ -686,7 +705,76 @@ export function A4PagedFrame({
     const toSheetY = (v: number) => (v - sr.top) * k;
     const totals = sheet.querySelector("[data-totals]") as HTMLElement | null;
 
-    const needStamp = data.stampOffsetX == null || data.stampOffsetY == null;
+    // A catalogue template starts a stamp / signature with no saved position in the first free spot near the
+    // totals — beside them, then under them — where it covers no text. Today's look keeps its own rule below.
+    let tplStampDone = false;
+    let tplSigDone = false;
+    if (tpl && totals && (withTotalsRef.current?.getBoundingClientRect().width ?? 0) > 0) {
+      const footerTop = SHEET_H - (branded ? footerH : 0) - FOOTER_BOTTOM_MARGIN;
+      type Box = { l: number; t: number; r: number; b: number };
+      const obstacles: Box[] = [];
+      const range = document.createRange();
+      const walker = document.createTreeWalker(sheet.firstElementChild ?? sheet, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent?.trim()) continue;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) if (r.width > 0) obstacles.push({ l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) });
+      }
+      const tr0 = totals.getBoundingClientRect();
+      const T = { l: toSheetX(tr0.left), t: toSheetY(tr0.top), r: toSheetX(tr0.right), b: toSheetY(tr0.bottom) };
+      // Candidates are written for a left-to-right page and mirrored for a right-to-left one.
+      const M = dir === "rtl" ? { l: SHEET_W - T.r, r: SHEET_W - T.l, t: T.t, b: T.b } : T;
+      const place = (x: number, size: number) => (dir === "rtl" ? SHEET_W - x - size : x);
+      // The emptiest spot: least text covered (the totals' figures count three times over, a box already placed
+      // ten), then nearest to where the box belongs. Never past the footer's top, never off the sheet.
+      const cover = (x: number, y: number, size: number, extra: Box[]) => {
+        let a = 0;
+        const add = (o: Box, w: number) => {
+          const dx = Math.min(o.r, x + size) - Math.max(o.l, x);
+          const dy = Math.min(o.b, y + size) - Math.max(o.t, y);
+          if (dx > 0 && dy > 0) a += dx * dy * w;
+        };
+        for (const o of obstacles) add(o, o.l >= T.l - 1 && o.r <= T.r + 1 && o.t >= T.t - 1 && o.b <= T.b + 1 ? 3 : 1);
+        for (const o of extra) add(o, 10);
+        return a;
+      };
+      const best = (size: number, near: [number, number], extra: Box[] = []) => {
+        let pick: { x: number; y: number; score: number } | null = null;
+        const yMax = footerTop - 6 - size;
+        for (let y = Math.max(0, T.t - 260); y <= yMax; y += 8) {
+          for (let x = 24; x <= SHEET_W - 24 - size; x += 8) {
+            const score = cover(x, y, size, extra) * 4 + Math.hypot(x - near[0], y - near[1]);
+            if (!pick || score < pick.score) pick = { x, y, score };
+          }
+        }
+        return pick;
+      };
+      let stampBox: Box[] = [];
+      const needStamp0 = data.stampOffsetX == null || data.stampOffsetY == null;
+      if (stampUrl && needStamp0 && !stampIsUsers.current) {
+        const z = stampSizePx;
+        const at = best(z, [place(M.l - 18 - z, z), M.b - z]);
+        if (at) {
+          tplStampDone = true;
+          stampBox = [{ l: at.x, t: at.y, r: at.x + z, b: at.y + z }];
+          const f = { x: at.x / SHEET_W, y: at.y / SHEET_H };
+          setStampFrac((o) => (Math.abs(o.x - f.x) < 0.0005 && Math.abs(o.y - f.y) < 0.0005 ? o : f));
+        }
+      }
+      const needSig0 = data.signatureOffsetX == null || data.signatureOffsetY == null;
+      if (signatureUrl && needSig0 && !sigIsUsers.current) {
+        const z = sigSizePx;
+        const at = best(z, [place(M.r - z, z), M.b + 14], stampBox);
+        if (at) {
+          tplSigDone = true;
+          const f = { x: at.x / SHEET_W, y: at.y / SHEET_H };
+          setSigFrac((o) => (Math.abs(o.x - f.x) < 0.0005 && Math.abs(o.y - f.y) < 0.0005 ? o : f));
+        }
+      }
+    }
+
+    const needStamp = !tplStampDone && (data.stampOffsetX == null || data.stampOffsetY == null);
     if (stampUrl && needStamp && !stampIsUsers.current && totals) {
       // `data-total-label` is on the row label's own span, so this is where the word ends — not where
       // its row or its box ends. Marked in the markup rather than matched on the text, because the
@@ -697,7 +785,8 @@ export function A4PagedFrame({
       // left the stamp on a phone about 1.5px from where the same invoice put it on a desktop — small,
       // but it is the same document and it should not move at all.
       const flat = withTotalsRef.current;
-      const shipLabel = (flat ?? totals).querySelector('[data-total-row="shipping"] [data-total-label]') as HTMLElement | null;
+      const shipLabel = ((flat ?? totals).querySelector('[data-total-row="shipping"] [data-total-label]')
+        ?? (flat ?? totals).querySelector("[data-stamp-anchor]")) as HTMLElement | null;
       if (shipLabel) {
         const lr = shipLabel.getBoundingClientRect();
         const tr = totals.getBoundingClientRect();
@@ -713,7 +802,7 @@ export function A4PagedFrame({
       }
     }
 
-    const needSig = data.signatureOffsetX == null || data.signatureOffsetY == null;
+    const needSig = !tplSigDone && (data.signatureOffsetX == null || data.signatureOffsetY == null);
     if (signatureUrl && needSig && !sigIsUsers.current) {
       // Native's own formula for x: in from the right edge by one stamp's width (the slot the stamp
       // used to take), one signature's width, a padding and a spacing. Mirrored right-to-left, so an
@@ -731,7 +820,7 @@ export function A4PagedFrame({
       const y = Math.min(Math.max(top, 0), SHEET_H - sigSizePx) / SHEET_H;
       setSigFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
     }
-  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, dir]);
+  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, dir, tpl]);
 
   // Keep the COMPANY stamp / signature at their saved positions when a new invoice snapshot arrives.
   // (Local drags update these too; the drag round-trips through the app and re-injects the same
@@ -864,22 +953,32 @@ export function A4PagedFrame({
       `}</style>
       {/* Off-screen measuring copies (natural height) — never shown. */}
       <div ref={withTotalsRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
-        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} movedText={movedText} />
+        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} movedText={movedText} allItems={allItems} />
       </div>
+      {tpl && (
+        <>
+          <div ref={laterWithRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
+            <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} movedText={movedText} allItems={allItems} continued />
+          </div>
+          <div ref={laterNoRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
+            <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary labels={labels} dir={dir} allItems={allItems} continued />
+          </div>
+        </>
+      )}
       {/* Asks which text is too long to sit beside the totals (SummaryLeftFitted). */}
       {probing && hasSideText && (
         <div className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
-          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} onMovedText={onMovedText} />
+          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideStamp hideSignature labels={labels} dir={dir} onMovedText={onMovedText} allItems={allItems} />
         </div>
       )}
       {/* The moved text whole, laid out as its own pages draw it: its lines are read from here. */}
       {flow.length > 0 && (
         <div ref={flowMeasureRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
-          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={flow} />
+          <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={flow} allItems={allItems} />
         </div>
       )}
       <div ref={noTotalsRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
-        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary labels={labels} dir={dir} />
+        <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary labels={labels} dir={dir} allItems={allItems} />
       </div>
       {branded && (
         <div ref={footerMeasureRef} className="a4-measure" style={{ position: "absolute", left: -99999, top: 0, width: SHEET_W, visibility: "hidden", pointerEvents: "none" }} aria-hidden>
@@ -930,7 +1029,7 @@ export function A4PagedFrame({
                     <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
                       {/* Every page uses the native min-9 table (Math.max(9, items)): a page with ≥9
                           items shows exactly that many (no blanks); a page with fewer pads up to 9. */}
-                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} movedText={movedText} />
+                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} movedText={movedText} allItems={allItems} continued={tpl ? i > 0 : undefined} />
                     </div>
                     {pageFoot(i)}
                     {/* Draggable signature + stamp overlays — only on the summary (last) page. Each
@@ -1008,7 +1107,7 @@ export function A4PagedFrame({
                   style={{ width: SHEET_W, height: SHEET_H, background: "#fff", overflow: "hidden", position: "relative", transform: `scale(${s})`, transformOrigin: "top left" }}
                 >
                   <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
-                    <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={pieces} />
+                    <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={pieces} allItems={allItems} />
                   </div>
                   {pageFoot(pages.length + j)}
                 </div>
