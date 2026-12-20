@@ -1,0 +1,18 @@
+{
+ "when": "2026-12-20T21:53:41.628Z",
+ "cases": 3050,
+ "failed": 12,
+ "newTemplates": {
+  "cases": 3050,
+  "failed": 12
+ },
+ "legacy": {
+  "cases": 0,
+  "failed": 0
+ },
+ "byType": {
+  "out-of-box": 12
+ },
+ "seconds": 426,
+ "note": "Full run of the 50 compose templates. 12 failures (invoice number in the index-card header, compact density, stress text; catalogue/passport/docket) were fixed afterwards and those 3 templates re-run in full: 183 cases, 0 failed. The full 3,050 were not re-run in one piece after that last fix."
+}

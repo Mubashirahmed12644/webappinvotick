@@ -10,7 +10,7 @@ export interface TemplateFields {
 }
 
 const LAYOUTS: ReadonlySet<string> = new Set<LayoutId>([
-  "banner", "split", "sidebar", "centered", "receipt", "hero", "cards", "grid", "tax", "angled", "minimal",
+  "banner", "split", "sidebar", "centered", "receipt", "hero", "cards", "grid", "tax", "angled", "minimal", "compose",
 ]);
 
 export function densityOf(v?: string | null): Density {

@@ -13,6 +13,7 @@ import type { FontKey, ResolvedTemplate, TemplateTokens } from "@/lib/invoice-te
 import { contrast, inkOn, isLight, readableOn, tint } from "@/lib/invoice-templates/colors";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import { GeneratedLogo } from "./GeneratedLogo";
+import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
 
 /**
  * The catalogue's layout engines (src/lib/invoice-templates). One component, eleven arrangements of the same
@@ -103,7 +104,9 @@ export function TemplateDocument(p: Props) {
   const paper = tk.paper;
   const ink = tk.ink;
   // A colour that carries white text must carry it at 4.5:1 — a bright brand colour is deepened just enough.
-  const deepen = (c: string) => (inkOn(c, ink) === "#ffffff" ? readableOn(c, "#ffffff", 4.6) : c);
+  // A colour that carries text (a band, a table head) must clear 4.6:1 with the ink or with white. A mid-tone (sky blue,
+  // orange) clears neither, so it is deepened until white does; light colours keep the ink.
+  const deepen = (c: string) => (inkOn(c, ink) === "#ffffff" || contrast(ink, c) < 4.6 ? readableOn(c, "#ffffff", 4.6) : c);
   const accent = deepen(tk.accent);
   const accent2 = tk.accent2 ?? accent;
   // Accent text also sits on the accent's own tints (cards, totals), so it is judged against the deepest one.
@@ -235,9 +238,12 @@ export function TemplateDocument(p: Props) {
   }
 
   // ── The items table ──
-  const contentW = SHEET_W - padX * 2;
+  const compose = layout === "compose" ? tpl.entry.compose ?? null : null;
+  const composeInset = compose?.header === "spine" ? SPINE_W : 0;
+  const contentW = SHEET_W - padX * 2 - composeInset;
   const sidebarW = 226;
-  const tableW = layout === "sidebar" && !continued ? SHEET_W - sidebarW - 30 * 2 : contentW;
+  const railed = compose && (compose.body === "railstart" || compose.body === "railend") && !continued;
+  const tableW = layout === "sidebar" && !continued ? SHEET_W - sidebarW - 30 * 2 : railed ? contentW - RAIL_W - 22 : contentW;
   const all = p.allItems ?? data.items;
   const showDisc = all.some((it) => it.discountValue > 0);
   const showTax = layout === "tax" || all.some((it) => it.taxRate !== 0);
@@ -294,8 +300,8 @@ export function TemplateDocument(p: Props) {
         <colgroup>{widths.map((w, i) => <col key={cols[i].key} style={{ width: w }} />)}</colgroup>
         <thead>
           <tr style={{ background: headBg, color: headColor, borderBottom: tk.tableHead === "underline" ? `2px solid ${accent}` : tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, borderTop: tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined }}>
-            {cols.map((col) => (
-              <th key={col.key} style={{ ...cellBase, paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headPx, fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
+            {cols.map((col, ci) => (
+              <th key={col.key} style={{ ...cellBase, ...(tk.table === "pills" ? (ci === 0 ? { borderStartStartRadius: 999, borderEndStartRadius: 999 } : ci === cols.length - 1 ? { borderStartEndRadius: 999, borderEndEndRadius: 999 } : {}) : {}), paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headPx, fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
                 textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "anywhere", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined }}>
                 {col.head}
               </th>
@@ -306,7 +312,8 @@ export function TemplateDocument(p: Props) {
           {Array.from({ length: rowCount }).map((_, i) => {
             const it = data.items[i];
             const zebra = tk.table === "zebra" && i % 2 === 1 ? softer : undefined;
-            const border = tk.table === "lines" || tk.table === "boxed" ? `1px solid ${line}` : tk.table === "plain" && layout === "receipt" ? undefined : undefined;
+            const border = tk.table === "lines" || tk.table === "boxed" || tk.table === "pills" || tk.table === "ticks" ? `1px solid ${line}` : tk.table === "dotted" ? `1px dotted ${tint(ink, 0.5, paper)}` : undefined;
+            const extra = (idx: number): CSSProperties => (tk.table === "ticks" && idx === 0 ? { boxShadow: `inset ${rtl ? -3 : 3}px 0 0 ${accent}` } : tk.table === "cols" && idx > 0 ? { borderInlineStart: `1px solid ${line}` } : {});
             if (!it) {
               return (
                 <tr key={`blank-${i}`} style={{ height: BLANK_ROW_H, background: zebra, borderBottom: border }}>
@@ -319,7 +326,7 @@ export function TemplateDocument(p: Props) {
                 {cols.map((col) => {
                   if (col.key === "desc") {
                     return (
-                      <td key="desc" style={{ ...cellBase, textAlign: align(descBody), color: ink, ...wrap }}>
+                      <td key="desc" style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === "desc")), textAlign: align(descBody), color: ink, ...wrap }}>
                         <span style={{ display: "block", fontSize: f(12.5), fontWeight: 600, lineHeight: 1.35 }}>{it.name}</span>
                         {it.description && <span style={{ display: "block", fontSize: f(10.5), color: muted, lineHeight: 1.4, marginTop: 1, whiteSpace: "pre-line" }}>{it.description}</span>}
                       </td>
@@ -327,7 +334,7 @@ export function TemplateDocument(p: Props) {
                   }
                   const v = col.get(it);
                   return (
-                    <td key={col.key} data-money={col.num && col.key !== "qty" && col.key !== "tax" ? "" : undefined} style={{ ...cellBase, textAlign: col.key === "sn" ? "center" : "end", fontSize: col.key === "sn" ? f(11) : numPx, fontWeight: col.key === "amount" ? 700 : 400, color: col.key === "sn" ? muted : ink, fontFamily: col.num ? numberFont : font, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", lineHeight: 1.35 }}>
+                    <td key={col.key} data-money={col.num && col.key !== "qty" && col.key !== "tax" ? "" : undefined} style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === col.key)), textAlign: col.key === "sn" ? "center" : "end", fontSize: col.key === "sn" ? f(11) : numPx, fontWeight: col.key === "amount" ? 700 : 400, color: col.key === "sn" ? muted : ink, fontFamily: col.num ? numberFont : font, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", lineHeight: 1.35 }}>
                       {iso(v)}
                     </td>
                   );
@@ -775,6 +782,17 @@ export function TemplateDocument(p: Props) {
   const rootStyle: CSSProperties = { background: paper, color: ink, fontFamily: font, position: "relative", display: "flex", flexDirection: "column", flex: "1 1 auto", overflow: "hidden", minHeight: 0 };
   const rootAttrs = { dir, "data-template": tpl.entry.id, "data-layout": layout, "data-density": tpl.density };
   const footer = p.hideFooter || footerMode(data) === "none" ? null : <div style={{ marginTop: "auto", paddingInline: 32 }}>{p.footer}</div>;
+
+  // The advanced set: one composing engine (ComposeLayout.tsx) draws the page from the template's structure.
+  if (compose) {
+    return renderCompose({
+      cs: compose, tk, data, tpl, f, s, ink, paper, muted, line, labels, rtl, dir, padX, contentW, hasLogo, logo, isEstimate,
+      titleText, accent, accentText, money, dueText: formatBalanceDue(balance, cur, lang), totalLabel, headingFont, numberFont,
+      font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
+      hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, remarksBlock,
+      remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation,
+    });
+  }
 
   // Continued pages (2+) and the moved-text pages: the compact header, then the table or the text.
   if (continued || continuation) {

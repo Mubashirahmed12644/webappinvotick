@@ -21,6 +21,8 @@ const args = process.argv.slice(2);
 const arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const only = arg("--only") ? new RegExp(arg("--only")) : null;
 const quick = args.includes("--quick");
+const onlyLayout = arg("--layout");
+const ACCENTS = ["#FACC15", "#0284C7", "#111111", "#DC2626", "#14B8A6", "#F97316"];
 const out = arg("--out") ?? join(root, "docs/template-audit/report.json");
 
 export async function buildBundle() {
@@ -51,7 +53,7 @@ async function main() {
   const bundle = arg("--bundle") ?? (await buildBundle());
   const b = await openRenderer(bundle);
   // A check that cannot fail proves nothing: first break a page on purpose and require every check to see it.
-  await b.evaluate(`(${SETTLE_AND_CHECK})(${JSON.stringify(JSON.stringify(makeDoc({ templateKey: "harbour", density: "normal", count: 6, profile: "full" })))})`);
+  await b.evaluate(`(${SETTLE_AND_CHECK})(${JSON.stringify(JSON.stringify(makeDoc({ templateKey: "aurora", density: "normal", count: 6, profile: "full" })))})`);
   const planted = await b.evaluate(`(async () => {
     const s = document.querySelector(".a4-stack .a4-sheet");
     const rows = s.querySelectorAll("tbody tr");
@@ -68,7 +70,7 @@ async function main() {
   await b.cdp("Page.reload");
   for (let t = 0; t < 100 && !(await b.evaluate("typeof window.__setInvoice === 'function'")); t++) await new Promise((r) => setTimeout(r, 100));
 
-  const templates = RENDERABLE.filter((e) => !only || only.test(e.id));
+  const templates = RENDERABLE.filter((e) => (!only || only.test(e.id)) && (!onlyLayout || e.layoutId === onlyLayout));
   const counts = quick ? [6, 25] : [1, 6, 25, 70];
   const cases = [];
   for (const e of templates) {
@@ -76,6 +78,8 @@ async function main() {
     for (const density of densities) for (const count of counts) for (const profile of PROFILES) cases.push({ templateKey: e.id, layout: e.layoutId, density, count, profile });
     // One estimate per template (no paid / balance rows, notes at the bottom).
     cases.push({ templateKey: e.id, layout: e.layoutId, density: "normal", count: 6, profile: "full", estimate: true });
+    // Colour is the user's, not the template's: the same page must hold for yellow, sky blue, near-black, red, teal, orange.
+    if (e.layoutId === "compose") for (const accent of ACCENTS) for (const count of quick ? [6] : [6, 25]) cases.push({ templateKey: e.id, layout: e.layoutId, density: "normal", count, profile: "full", extra: { templateTokens: { accent } }, accent });
   }
   const results = [];
   const t0 = Date.now();
@@ -120,7 +124,7 @@ async function main() {
   };
   mkdirSync(join(out, ".."), { recursive: true });
   writeFileSync(out, JSON.stringify({ summary, results }, null, 1));
-  for (const r of failed.slice(0, 80)) console.log(`FAIL ${r.templateKey} ${r.density} ${r.count} ${r.profile}${r.estimate ? " estimate" : ""}: ${r.fails.slice(0, 3).map((f) => `${f.type}@p${f.page} ${f.detail}`).join(" | ")}`);
+  for (const r of failed.slice(0, 80)) console.log(`FAIL ${r.templateKey}${r.accent ? " " + r.accent : ""} ${r.density} ${r.count} ${r.profile}${r.estimate ? " estimate" : ""}: ${r.fails.slice(0, 3).map((f) => `${f.type}@p${f.page} ${f.detail}`).join(" | ")}`);
   console.log(JSON.stringify(summary, null, 1));
   if (summary.newTemplates.failed) process.exit(1);
 }

@@ -21,7 +21,46 @@ export type LayoutId =
   | "grid" // job-sheet: every cell ruled, ruled blank rows, labour/parts feel for trades
   | "tax" // tax-forward: tax id, a tax summary block by rate, tax column always shown
   | "angled" // creative: an angled colour shape across the top corner
-  | "minimal"; // typography only: hairlines, generous whitespace, no fills
+  | "minimal" // typography only: hairlines, generous whitespace, no fills
+  | "compose"; // the advanced set: a header composition + a body grid + a totals treatment + drawn art (see ComposeSpec)
+
+/** How the top of page 1 is built (each is a different composition, not a different colour). */
+export type HeaderKind =
+  | "band" | "cut" | "card" | "spine" | "crest" | "editorial" | "halves" | "arch" | "ribbon" | "strip"
+  | "darkhero" | "orb" | "folder" | "ticker" | "modular" | "layered" | "index" | "echo" | "seal" | "split-rule";
+
+/** How the parties, the dates and the table are arranged under the header. */
+export type BodyKind =
+  | "three" | "railstart" | "railend" | "form" | "numbered" | "centred" | "billhero" | "timeline" | "rule2" | "cards";
+
+/** How the totals are drawn. */
+export type TotalsKind =
+  | "ladder" | "ink" | "pill" | "stub" | "double" | "panel" | "giant" | "tab" | "split" | "chips" | "dash" | "donut" | "stack";
+
+/** Page-level extras, drawn behind everything (never over text). */
+export type Furniture =
+  | "none" | "brackets" | "frame" | "ruler" | "footerband" | "sidetab" | "watermark" | "corners" | "topline" | "gutter";
+
+export type ZoneTone = "accent" | "deep" | "soft" | "paper";
+export type Palette = "mono" | "analog" | "complement" | "gold" | "ink";
+
+/**
+ * The advanced templates are DATA over one composing engine: `header` x `body` x `totals` x `art` x `furniture`.
+ * Two templates may share one of those; no two share all of them (scripts/template-audit/structure.mjs fails the
+ * build otherwise, and prints the table). Colour is never a field here: the user's accent colour decides every
+ * colour, and the palette rule only says how a second colour is derived from it.
+ */
+export interface ComposeSpec {
+  header: HeaderKind;
+  body: BodyKind;
+  totals: TotalsKind;
+  art: import("@/components/invoice/art").ArtId;
+  furniture: Furniture;
+  zone: ZoneTone;
+  palette: Palette;
+  /** Summary (payment, terms) beside the totals: totals at the start edge instead of the end. */
+  flip?: boolean;
+}
 
 export type Density = "compact" | "normal" | "large";
 
@@ -52,7 +91,7 @@ export interface TemplateTokens {
   titleTracking: number;
   labelCase: "upper" | "none";
   labelTracking: number;
-  table: "zebra" | "lines" | "grid" | "plain" | "boxed";
+  table: "zebra" | "lines" | "grid" | "plain" | "boxed" | "pills" | "dotted" | "ticks" | "cols";
   tableHead: "filled" | "tint" | "underline" | "ink";
   totals: "box" | "ladder" | "lines" | "band" | "hero";
   radius: number;
@@ -78,7 +117,8 @@ export type Family =
   | "logo"
   | "dark"
   | "two-column"
-  | "sidebar";
+  | "sidebar"
+  | "editorial" | "geometric" | "heritage" | "tech" | "artisan" | "corporate" | "trades2" | "playful" | "regional" | "statement";
 
 export type Tier = "free" | "premium";
 
@@ -101,6 +141,10 @@ export interface TemplateEntry {
   best?: number;
   /** A catalogue slot kept for a template still to be designed (it renders nothing yet). */
   reserved?: boolean;
+  /** `layoutId: "compose"` only: the structure (header, body, totals, art, furniture). */
+  compose?: ComposeSpec;
+  /** Checklist score (docs/templates-research.md) behind the free/premium suggestion. */
+  score?: number;
 }
 
 /** A resolved template, ready for the renderer. */
