@@ -29,7 +29,7 @@ for (const e of CATALOGUE) {
     return { files, pages: r.pageCount };
   };
   const legacy = e.layoutId === "legacy";
-  const main = await one("normal", makeDoc({ templateKey: e.id, density: "normal", count: 5, profile: "full", extra: { taxBreakdown: null } }), { scale: 0.62, quality: 80, pages: [0] });
+  const main = await one("normal", makeDoc({ templateKey: e.id, density: "normal", count: 5, profile: "full", extra: { taxBreakdown: null, terms: "Payment is due within 30 days of the invoice date." } }), { scale: 0.62, quality: 80, pages: [0] });
   const row = [];
   if (!legacy) {
     row.push({ label: "Compact", ...(await one("compact", makeDoc({ templateKey: e.id, density: "compact", count: 8, profile: "plain" }), { scale: 0.34, quality: 76, pages: [0] })) });
@@ -44,16 +44,40 @@ for (const e of CATALOGUE) {
 }
 b.close();
 
+// One picture per template (the page large, its variants beside it), so a published gallery is ~60 files, not ~270.
+if (args.includes("--composite")) {
+  const { launch } = await import("./cdp.mjs");
+  const c = await launch({ width: 1000, height: 900 });
+  for (const card of cards) {
+    if (!card.main) continue;
+    const small = card.row.map((r) => `<figure><img src="${pathToFileURL(join(outDir, r.files[0])).href}"><figcaption>${r.label}</figcaption></figure>`).join("");
+    const page = `<html><body style="margin:0;width:1000px;background:#fff;font:600 15px system-ui,sans-serif;color:#333">
+<div style="display:flex;gap:16px;padding:12px;align-items:flex-start">
+<img src="${pathToFileURL(join(outDir, card.main)).href}" style="width:560px;border:1px solid #ddd">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1">${small}</div></div>
+<style>figure{margin:0}figure img{width:100%;border:1px solid #ddd;display:block}figcaption{margin-top:4px}</style></body></html>`;
+    writeFileSync(join(outDir, "compose.html"), page);
+    await c.cdp("Page.navigate", { url: pathToFileURL(join(outDir, "compose.html")).href });
+    await c.evaluate(`new Promise((r) => { const go = () => [...document.images].every((i) => i.complete) ? r() : setTimeout(go, 50); go(); })`);
+    const h = await c.evaluate("document.body.scrollHeight");
+    const { data } = await c.cdp("Page.captureScreenshot", { format: "jpeg", quality: 80, clip: { x: 0, y: 0, width: 1000, height: h, scale: 1 }, captureBeyondViewport: true });
+    card.composite = `card/${card.e.id}.jpg`;
+    mkdirSync(join(outDir, "card"), { recursive: true });
+    writeFileSync(join(outDir, card.composite), Buffer.from(data, "base64"));
+  }
+  c.close();
+}
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const FAMILY = { classic: "Classic", modern: "Modern minimal", bold: "Bold", trades: "Trades and services", elegant: "Elegant", receipt: "Receipt", creative: "Creative", tax: "Tax ready", bilingual: "Bilingual", logo: "Logo first", dark: "Dark header", "two-column": "Cards", sidebar: "Sidebar", legacy: "Today's ten" };
 const fam = (e) => (e.legacy ? "legacy" : e.family);
-const card = ({ e, main, row }) => `<article class="card" data-family="${esc(fam(e))}" data-tier="${esc(e.tier)}">
-  ${main ? `<img class="main" loading="lazy" src="${esc(main)}" alt="${esc(e.name)}, normal density">` : `<div class="slot">Reserved for the customer's logo invoice</div>`}
+const card = ({ e, main, row, composite }) => `<article class="card" data-family="${esc(fam(e))}" data-tier="${esc(e.tier)}">
+  ${composite ? `<img class="comp" loading="lazy" src="${esc(composite)}" alt="${esc(e.name)}: one page at normal density, then compact, large, the first and last page of a 25-line invoice">` : main ? `<img class="main" loading="lazy" src="${esc(main)}" alt="${esc(e.name)}, normal density">` : `<div class="slot">Reserved for the customer's logo invoice</div>`}
   <div class="meta"><h3>${esc(e.name)}</h3><span class="tier ${esc(e.tier)}">${e.tier === "free" ? "Free" : "Premium"}</span></div>
   <p class="fam">${esc(FAMILY[fam(e)] ?? e.family)} · layout <b>${esc(e.layoutId)}</b> · <code>${esc(e.id)}</code></p>
   <p class="who"><b>For:</b> ${esc(e.forWho)}</p>
   <p class="why">${esc(e.reason)}</p>
-  ${row ? `<div class="row">${row.map((r) => `<figure><img loading="lazy" src="${esc(r.files[0])}" alt="${esc(e.name)}: ${esc(r.label)}"><figcaption>${esc(r.label)}</figcaption></figure>`).join("")}</div>` : ""}
+  ${row && !composite ? `<div class="row">${row.map((r) => `<figure><img loading="lazy" src="${esc(r.files[0])}" alt="${esc(e.name)}: ${esc(r.label)}"><figcaption>${esc(r.label)}</figcaption></figure>`).join("")}</div>` : ""}
 </article>`;
 const best = cards.filter((c) => c.e.best).sort((a, b) => a.e.best - b.e.best);
 const families = [...new Set(cards.map((c) => fam(c.e)))];
@@ -76,9 +100,10 @@ h2{font:700 26px/1.2 "Space Grotesk",sans-serif;margin:34px 0 14px}
 .bar button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:22px}
 .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
 .card[hidden]{display:none}
+.comp{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
 .main{width:100%;height:auto;aspect-ratio:794/1123;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
 .slot{aspect-ratio:794/1123;display:grid;place-items:center;border:2px dashed var(--line);border-radius:6px;color:var(--mut);padding:20px;text-align:center}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}

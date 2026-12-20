@@ -1,6 +1,6 @@
 {
  "summary": {
-  "when": "2026-12-20T20:17:54.370Z",
+  "when": "2026-12-20T20:31:29.052Z",
   "cases": 2424,
   "failed": 40,
   "newTemplates": {
@@ -15,7 +15,7 @@
    "out-of-box": 1010,
    "overlap": 40
   },
-  "seconds": 350
+  "seconds": 341
  },
  "results": [
   {

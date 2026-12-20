@@ -723,6 +723,12 @@ export function A4PagedFrame({
       }
       const tr0 = totals.getBoundingClientRect();
       const T = { l: toSheetX(tr0.left), t: toSheetY(tr0.top), r: toSheetX(tr0.right), b: toSheetY(tr0.bottom) };
+      // The table, the totals and the summary blocks count whole, gaps included: a signature between a total's
+      // label and its figure covers no letter, but it is still sitting inside the totals.
+      for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) obstacles.push({ l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) });
+      }
       // Candidates are written for a left-to-right page and mirrored for a right-to-left one.
       const M = dir === "rtl" ? { l: SHEET_W - T.r, r: SHEET_W - T.l, t: T.t, b: T.b } : T;
       const place = (x: number, size: number) => (dir === "rtl" ? SHEET_W - x - size : x);
@@ -744,7 +750,8 @@ export function A4PagedFrame({
         const yMax = footerTop - 6 - size;
         for (let y = Math.max(0, T.t - 260); y <= yMax; y += 8) {
           for (let x = 24; x <= SHEET_W - 24 - size; x += 8) {
-            const score = cover(x, y, size, extra) * 4 + Math.hypot(x - near[0], y - near[1]);
+            const c = cover(x, y, size, extra);
+            const score = (c > 0 ? 1e6 + c * 10 : 0) + Math.hypot(x - near[0], y - near[1]); // any free spot beats any covered one
             if (!pick || score < pick.score) pick = { x, y, score };
           }
         }
