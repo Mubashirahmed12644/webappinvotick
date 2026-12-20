@@ -69,9 +69,11 @@ type Props = {
 };
 
 /** The size at which `text` fits `width` px, never above `base`. Money and ids shrink; they never wrap or cut. */
+/** Nothing on the page is drawn smaller than this (sheet px): the audit's floor for print legibility. */
+const MIN_PX = 9;
 function fit(text: string, width: number, base: number): number {
   const need = Math.max(1, text.length) * base * CHAR_EM;
-  return need <= width ? base : Math.max(base * 0.55, Math.floor((width / (text.length * CHAR_EM)) * 10) / 10);
+  return need <= width ? base : Math.max(Math.min(base, MIN_PX), base * 0.55, Math.floor((width / (text.length * CHAR_EM)) * 10) / 10);
 }
 
 export function TemplateDocument(p: Props) {
@@ -100,11 +102,14 @@ export function TemplateDocument(p: Props) {
   // ── Colour ──
   const paper = tk.paper;
   const ink = tk.ink;
-  const accent = tk.accent;
+  // A colour that carries white text must carry it at 4.5:1 — a bright brand colour is deepened just enough.
+  const deepen = (c: string) => (inkOn(c, ink) === "#ffffff" ? readableOn(c, "#ffffff", 4.6) : c);
+  const accent = deepen(tk.accent);
   const accent2 = tk.accent2 ?? accent;
-  const accentText = readableOn(accent, paper, 4.5);
+  // Accent text also sits on the accent's own tints (cards, totals), so it is judged against the deepest one.
+  const accentText = readableOn(accent, tint(accent, 0.14, paper), 4.6);
   const muted = readableOn(tk.muted, paper, 4.6);
-  const headerBg = tk.headerBg ?? accent;
+  const headerBg = tk.headerBg ? deepen(tk.headerBg) : accent;
   const headerInk = inkOn(headerBg, ink);
   const headerMuted = readableOn(headerInk === "#ffffff" ? "#dfe3ea" : tk.muted, headerBg, 4.6);
   const headerAccent = contrast(accent, headerBg) >= 3 ? accent : headerInk;
@@ -248,7 +253,7 @@ export function TemplateDocument(p: Props) {
     ...(showTax ? [{ key: "tax", head: labels.colTax, num: true, get: (it: RenderItem) => formatPercent(it.taxRate, lang) }] : []),
     { key: "amount", head: labels.colAmount, num: true, get: (it: RenderItem) => money(it.amount) },
   ];
-  const cellPx = s(8);
+  let cellPx = s(8);
   const headPx = f(10);
   let numPx = f(layout === "receipt" ? 12 : 12.5);
   const est = (txt: string, px: number) => txt.length * px * CHAR_EM;
@@ -264,10 +269,12 @@ export function TemplateDocument(p: Props) {
   let widths = widthsAt(numPx);
   const budget = tableW * 0.64;
   const sum = (ws: number[]) => ws.reduce((a, v) => a + v, 0);
-  for (let i = 0; i < 12 && sum(widths) > budget && numPx > f(12.5) * 0.62; i++) {
-    numPx = Math.round(numPx * 0.93 * 10) / 10;
+  // Figures shrink first (never below MIN_PX), then the cells' padding, then the description gives up room.
+  for (let i = 0; i < 14 && sum(widths) > budget && numPx > Math.max(MIN_PX, f(12.5) * 0.62); i++) {
+    numPx = Math.max(MIN_PX, Math.round(numPx * 0.93 * 10) / 10);
     widths = widthsAt(numPx);
   }
+  if (sum(widths) > budget) { cellPx = Math.max(4, s(5)); widths = widthsAt(numPx); }
   const descW = Math.max(60, tableW - sum(widths));
   widths = widths.map((w, i) => (cols[i].key === "desc" ? descW : w));
 
@@ -796,7 +803,7 @@ export function TemplateDocument(p: Props) {
     return (
       <div {...rootAttrs} style={rootStyle}>
         <div style={{ display: "flex", flex: "1 1 auto", alignItems: "stretch" }}>
-          <aside data-sidebar style={{ width: sidebarW, flex: "none", background: headerBg, color: sideInk, paddingInline: s(22), paddingTop: s(36), paddingBottom: s(24), display: "flex", flexDirection: "column", gap: s(22) }}>
+          <aside data-sidebar style={{ width: sidebarW, flex: "none", background: headerBg, color: sideInk, paddingInline: 22, paddingTop: s(36), paddingBottom: s(24), display: "flex", flexDirection: "column", gap: s(22) }}>
             {hasLogo && logo(Math.round(tk.logoSize * 0.9 * D.font), headerBg)}
             {t.sender && (
               <div data-party="b" style={{ minWidth: 0 }}>

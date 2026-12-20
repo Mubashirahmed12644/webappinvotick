@@ -55,7 +55,7 @@ export const SETTLE_AND_CHECK = String.raw`async (json) => {
       const node = walker.currentNode;
       if (!node.textContent.trim()) continue;
       const el = node.parentElement;
-      if (el.closest("[data-layer], [aria-hidden='true'], button")) continue;
+      if (el.closest("[data-layer], [aria-hidden='true'], button, svg")) continue; // svg text is part of a picture
       range.selectNodeContents(node);
       const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5).map(R);
       if (!rects.length) continue;

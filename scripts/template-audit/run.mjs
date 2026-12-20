@@ -50,6 +50,24 @@ async function main() {
   const { RENDERABLE } = await import(pathToFileURL(join(root, "src/lib/invoice-templates/catalogue.ts")).href);
   const bundle = arg("--bundle") ?? (await buildBundle());
   const b = await openRenderer(bundle);
+  // A check that cannot fail proves nothing: first break a page on purpose and require every check to see it.
+  await b.evaluate(`(${SETTLE_AND_CHECK})(${JSON.stringify(JSON.stringify(makeDoc({ templateKey: "harbour", density: "normal", count: 6, profile: "full" })))})`);
+  const planted = await b.evaluate(`(async () => {
+    const s = document.querySelector(".a4-stack .a4-sheet");
+    const rows = s.querySelectorAll("tbody tr");
+    rows[0].cells[1].style.color = "#eeeeee";
+    for (const el of [rows[1].cells[1], ...rows[1].cells[1].querySelectorAll("*")]) el.style.fontSize = "7px";
+    for (const td of rows[3].cells) { td.style.position = "relative"; td.style.top = "-26px"; }
+    const m = s.querySelector("tbody [data-money]"); m.style.whiteSpace = "normal"; m.style.display = "inline-block"; m.style.width = "24px";
+    return (${SETTLE_AND_CHECK})(null);
+  })()`);
+  const want = ["contrast", "font-too-small", "overlap", "money-"];
+  const missed = want.filter((t) => !planted.fails.some((f) => f.type.startsWith(t)));
+  if (missed.length) { console.error("FAIL: the audit did not see planted defects: " + missed.join(", "), JSON.stringify(planted.fails.slice(0, 8))); b.close(); process.exit(1); }
+  console.error("self-test: all " + want.length + " planted defects caught");
+  await b.cdp("Page.reload");
+  for (let t = 0; t < 100 && !(await b.evaluate("typeof window.__setInvoice === 'function'")); t++) await new Promise((r) => setTimeout(r, 100));
+
   const templates = RENDERABLE.filter((e) => !only || only.test(e.id));
   const counts = quick ? [6, 25] : [1, 6, 25, 70];
   const cases = [];
