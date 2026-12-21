@@ -55,3 +55,57 @@ screen_view (decision 0155) already names the door; nothing read it per door.
 - Health Centre silence check for "a gate that should send but sends nothing" is NOT built: the section's own "waiting for the key" state is the only silence
   signal today. It is the next piece, a `HealthCheck` component, once the builds with the gates are live.
 - Never run against production data (no production admin token works here, 0141); numbers are from the invented dataset only.
+
+## Addendum 2026-12-21 - offline: how many pass the 4th-invoice gate (or create invoices) while offline?
+
+**Why.** The owner created six invoices with mobile data off and nothing stopped him. That is the gate's written exception
+(`FourthInvoiceGateRules`: an offline phone cannot buy Premium or load an ad, so it is let through and the gate writes `skipped_offline`).
+His question: "put a count on offline so that in the next update we can decide the offline policy." And, at once: "we have no data yet on how
+many users create invoices while offline."
+
+**Fact that shapes it.** The 4th-invoice gate is **not in a released build** (1.6.5 has no `fourthgate` code; it lives on
+`feat/adblock-fourth-invoice-gate` and test bundles). `adblock_gate` / `skipped_offline` rows do **not exist in production** and will exist only
+after a release that carries the gate. So the page has two blocks, and says which is which:
+
+1. **Baseline, existing builds** (answers the question now). From `invoice_created_success` (the activation event, one row per invoice created) and
+   the `net_online` the gateway stamps on every event (`SessionNetwork`, since 2026-07-31). One summed row per phone, in SQL.
+2. **The gate's own offline exception** (fills after the release): per-reason split of the gate's skips, phones and invoices past the allowance
+   that passed offline, who came back online and met the card.
+
+**Baseline - the number, the denominators, the floor.**
+- Event/fields: `invoice_created_success` + `net_online` (`true` | `false` | absent); builds with versionCode **>= 94** (1.4.2: above the
+  ingestion floor of 90 and the first build with session ids); Android, release builds, our own phones set aside and counted beside.
+- Phones = distinct `app_instance_id` with at least one such event in the range (denominator of "phones with an offline invoice").
+- Offline share = offline rows / (offline + online rows). Rows with no `net_online` are `unstamped`, shown beside, **never read as online**.
+- Distribution = phones with at least one offline invoice, by how many offline invoices (1, 2-3, 4-9, 10+); 4 or more offline of those phones;
+  also made some online (flaky) versus no online row at all (only offline); the largest on one phone.
+- **Trust limit (0129 section 4, 0214):** `net_online` is a HELD value, so a phone can be a little wrong either way; "offline" here is "the system
+  reports no validated connection", which is **not** the gate's own check (`NetworkMonitor.isCurrentlyConnected`). The page says "andaza, sahi ginti
+  nahi". The 1.4.8-1.5.2 noise is about `sync_failed` rows (which carried their own flag); the stamp on ordinary events is the held value of every build.
+  A save happens in the foreground, where the value is least stale, which makes it better, not proven.
+
+**Gate offline block - reads.** `skipped` (phones) stays as it was; beside it `skippedByReason` (offline / online_unknown / premium_unverified /
+count_unknown), each as phones and events; for the 4th-invoice gate `offline`: phones and events, offline share of the gate's decisions
+(offline skips / (cards shown + every skip)), invoices past the allowance per phone (distinct `invoices_made` among the phone's offline skips,
+buckets 1 / 2-3 / 4-9 / 10+ / unknown, the maximum), phones that later met the card online, of those pressed Premium or unlocked with an ad, and
+never came back within the range. State `waiting_for_key` (no `adblock_gate` row at all = the gate is not in a released build) says so plainly and
+points to the baseline. `invoices_made` and `free_invoices` are existing parameters of `adblock_gate` (no new event).
+
+**Declared expectation: none, no threshold.** The section shows the numbers and writes "owner decides". Do not turn any of these numbers into a
+verdict without the owner's bar written here.
+
+**The owner's three offline options, written down, NOT decided:** (1) no limit (today); (2) a limit of N extra offline invoices, then "go online
+once"; (3) a full block (an offline phone cannot buy Premium or load an ad, so it could not make the invoice at all).
+
+**Synthetic proof (known answer; real road: track -> stored rows -> reads -> report; throwaway DB).**
+
+| Cohort | Invented | Answer by hand |
+|---|---|---|
+| Gate: A, B, C, D1-D5 | A: offline made 3, later card, pressed Premium. B: offline made 3 and 4, later card, ad unlock. C: offline made 3..9 and a retry of 9. D: offline, no `invoices_made` | offline 8 phones / 16 events; share 16 of 23; buckets 1:1, 2-3:1, 4-9:1, unknown:5; largest 7; came back 2 of 8, pressed 1, ad 1, never 6 of 8 |
+| Gate: E, F, G | online_unknown (2 phones, 3 rows), premium_unverified (1), count_unknown (1) | `skipped` stays 12 phones; split 8/16, 2/3, 1/1, 1/1 |
+| Baseline | P1-P10 online 2 each; Q1-Q6 offline 1,2,3,4,6,12 with online 2,0,1,0,3,0; U1 two unstamped | 17 phones, 56 rows (28 offline, 26 online, 2 unstamped); 6 phones with offline (35.29 %); offline share 28 of 54 (51.85 %); buckets 1:1, 2-3:2, 4-9:2, 10+:1; 4+ offline 3 of 6; mixed 3, only offline 3; largest 12 |
+| Set aside | a phone on build 92 (below the floor), an iPhone, a debug build, our own phone | in none of them |
+
+**Not done.** Never run on production data (the admin token expired 2026-09-20; no production read). The baseline has therefore never been seen
+with real numbers: its first real reading is the owner's to look at. The gate block is empty by design until a release carries the gate.
+
