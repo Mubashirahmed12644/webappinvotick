@@ -13,6 +13,8 @@ import {
   generatedLogoLayout,
   generatedLogoTones,
   isGeneratedLogo,
+  isSquareLogo,
+  SQUARE_LOGO_MARK,
   isLightHeader,
   logoInitials,
   logoWord,
@@ -77,6 +79,18 @@ test("a logo is generated only when its address carries the mark", () => {
   assert.equal(isGeneratedLogo("data:image/webp;base64,AAAA"), false);
   assert.equal(isGeneratedLogo(null), false);
   assert.equal(isGeneratedLogo(undefined), false);
+});
+
+test("a logo is square only when its address carries the square mark, and the two marks never overlap", () => {
+  assert.equal(isSquareLogo(`/uploads/9f1c.jpg${SQUARE_LOGO_MARK}`), true);
+  assert.equal(isSquareLogo("https://gw.invotick.com/uploads/9f1c.jpg#square-logo"), true);
+  // The default is a circle: an upload, a generated badge, a snapshot's data URI and nothing at all.
+  assert.equal(isSquareLogo("/uploads/9f1c.jpg"), false);
+  assert.equal(isSquareLogo(`/uploads/9f1c.jpg${GENERATED_LOGO_MARK}`), false);
+  assert.equal(isSquareLogo("data:image/webp;base64,AAAA"), false);
+  assert.equal(isSquareLogo(null), false);
+  assert.equal(isSquareLogo(undefined), false);
+  assert.equal(isGeneratedLogo(`/uploads/9f1c.jpg${SQUARE_LOGO_MARK}`), false);
 });
 
 test("initials and word follow the app's policy", () => {

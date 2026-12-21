@@ -137,7 +137,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
           {generatedLogo ? (
             <GeneratedLogo name={generatedLogo} accent={color} headerLight={headerLight} size={112} round />
           ) : (
-            logoUrl && <UploadedLogo url={logoUrl} size={112} />
+            logoUrl && <UploadedLogo url={logoUrl} size={112} square={!!data.business?.logoSquare} />
           )}
         </div>
         {t.title && (

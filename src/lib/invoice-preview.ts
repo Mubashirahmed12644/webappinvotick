@@ -17,7 +17,7 @@ import {
 } from "./invoice-calc";
 import { sortByOrder } from "./givens";
 import { templateLook } from "./render-look";
-import { isGeneratedLogo } from "./generated-logo";
+import { isGeneratedLogo, isSquareLogo } from "./generated-logo";
 import type { DocumentTexts } from "./document-texts";
 
 /** The fields of an invoice that the form does not show. */
@@ -519,7 +519,7 @@ export function invoicePreviewData(p: InvoicePreviewInput): InvoiceRenderData {
     paymentInstructions: p.texts?.paymentInstructions ?? null,
     ...look,
     business: p.business
-      ? { name: p.business.name, logo: p.business.logo, logoGenerated: isGeneratedLogo(p.business.logo) }
+      ? { name: p.business.name, logo: p.business.logo, logoGenerated: isGeneratedLogo(p.business.logo), logoSquare: isSquareLogo(p.business.logo) }
       : { name: PLACEHOLDER_BUSINESS_NAME, logo: null },
     client: c
       ? {

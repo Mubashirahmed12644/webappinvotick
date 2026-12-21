@@ -7,7 +7,7 @@ import { backendFetch } from "./backend";
 import { mockClients, mockInvoices, mockStats } from "./mock";
 import { templateLook } from "./render-look";
 import { documentTexts, type DocumentTexts, type PulledPaymentInstruction, type PulledTerms } from "./document-texts";
-import { isGeneratedLogo } from "./generated-logo";
+import { isGeneratedLogo, isSquareLogo } from "./generated-logo";
 import { localDate, summarizeInvoices } from "./invoice-status";
 import { sortByOrder } from "./givens";
 import { savedItemsOf, type SavedInvoiceItem } from "./invoice-preview";
@@ -518,6 +518,11 @@ export interface InvoiceRenderData {
      * picture, for every renderer and every snapshot from before. Absent means false.
      */
     logoGenerated?: boolean | null;
+    /**
+     * True when `logo` is a SQUARE design the person chose (owner, 2026-12-22): drawn whole in a square box. Absent means
+     * false, and false is a circle, as it has been since 2026-12-21.
+     */
+    logoSquare?: boolean | null;
     // Full sender detail (mirrors the client) so the "From" block matches native.
     emailAddress?: string | null;
     phone?: string | null;
@@ -645,7 +650,7 @@ export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderDat
     notes: inv.notes,
     ...documentTexts({ termsId: inv.termsId, paymentInstructionId: inv.paymentMethodId }, data.terms, data.paymentInstructions),
     ...look,
-    business: business ? { name: business.name, logo: business.logo, logoGenerated: isGeneratedLogo(business.logo) } : null,
+    business: business ? { name: business.name, logo: business.logo, logoGenerated: isGeneratedLogo(business.logo), logoSquare: isSquareLogo(business.logo) } : null,
     client: (client as ClientDetail) ?? null,
     signatureImage: look.toggles.signature ? sig?.image ?? null : null,
     stampImage: look.toggles.stamp ? stamp?.image ?? null : null,

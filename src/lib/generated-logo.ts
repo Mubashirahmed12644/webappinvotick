@@ -26,6 +26,19 @@ export function isGeneratedLogo(logo?: string | null): boolean {
   return typeof logo === "string" && logo.endsWith(GENERATED_LOGO_MARK);
 }
 
+/**
+ * Written on the end of a SQUARE logo's stored address: `/uploads/9f….jpg#square-logo` (owner, 2026-12-22: the logo is a
+ * circle everywhere unless the person chose a square design, and then it is square everywhere). Same reasoning as the
+ * generated mark: it belongs to the image, a fragment is never sent in a request, and a new upload clears it. The app has
+ * the same text in `SquareLogo.kt`.
+ */
+export const SQUARE_LOGO_MARK = "#square-logo";
+
+/** True for a stored logo address the app marked as a square design. */
+export function isSquareLogo(logo?: string | null): boolean {
+  return typeof logo === "string" && logo.endsWith(SQUARE_LOGO_MARK);
+}
+
 // ─── What the logo says (mirrors core/common Extensions.kt logoWord / logoInitials) ───────────────────
 
 /** The first word of the name, and nothing after the space. */

@@ -164,7 +164,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     generatedLogo ? (
       <GeneratedLogo name={generatedLogo} accent={accent} headerLight={isLight(behind)} size={size} round />
     ) : logoUrl ? (
-      <UploadedLogo url={logoUrl} size={size} plate={opts?.plate} paper={paper} />
+      <UploadedLogo url={logoUrl} size={size} plate={opts?.plate && !data.business?.logoSquare} paper={paper} square={!!data.business?.logoSquare} />
     ) : null;
   const hasLogo = !!(generatedLogo || logoUrl);
 
