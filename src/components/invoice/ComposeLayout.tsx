@@ -262,7 +262,7 @@ export function renderCompose(c: any): ReactNode {
           <div style={{ width: s(140), height: s(168), flex: "none", background: zone, borderRadius: `${s(70)}px ${s(70)}px 0 0`, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
             {artBox(cs.art, s(140), s(168), { top: 0, insetInlineStart: 0 }, "none")}
             <div style={{ position: "relative" }}>
-              {hasLogo ? logo(Math.round(70 * c.D.font), zone) : <span style={{ fontFamily: c.headingFont, fontSize: f(54), fontWeight: 700, color: zoneInk }}>{initial}</span>}
+              {hasLogo ? logo(Math.round(70 * c.D.font), zone, { plate: true }) : <span style={{ fontFamily: c.headingFont, fontSize: f(54), fontWeight: 700, color: zoneInk }}>{initial}</span>}
             </div>
           </div>
         </div>,

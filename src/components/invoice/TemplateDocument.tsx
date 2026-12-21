@@ -127,11 +127,19 @@ export function TemplateDocument(p: Props) {
   // ── Logo ──
   const logoUrl = t.logo ? imageProxyUrl(data.business?.logo) : null;
   const generatedLogo = t.logo && data.business?.logoGenerated && data.business.name ? data.business.name : null;
-  const logo = (size: number, behind: string) =>
+  // The logo is a CIRCLE in every design, by default (owner, 2026-12-21: "if a user wants a square he will apply it himself").
+  // The app's own drawing is round (`round`), and an uploaded picture is held in a round box, whole (`contain`, never cropped
+  // to fill): its corners go, its content stays, so no square tinted box ever sits behind the mark or pokes out of an arch,
+  // a seal or a medallion. There is no square option in the presentation JSON yet, so nothing here can honour one.
+  // `plate` also lays a paper-coloured disc behind an uploaded picture, for a frame that is only art (the arch), so a dark
+  // wordmark is not lost on a dark zone; a frame that is already a disc passes none.
+  const logo = (size: number, behind: string, opts?: { plate?: boolean }) =>
     generatedLogo ? (
-      <GeneratedLogo name={generatedLogo} accent={accent} headerLight={isLight(behind)} size={size} />
+      <GeneratedLogo name={generatedLogo} accent={accent} headerLight={isLight(behind)} size={size} round />
     ) : logoUrl ? (
-      <img data-logo src={logoUrl} alt="" style={{ height: size, width: "auto", maxWidth: size * 2.6, objectFit: "contain", display: "block", flex: "none" }} />
+      <div data-logo-plate style={{ width: size, height: size, borderRadius: "50%", background: opts?.plate ? paper : "transparent", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxSizing: "border-box", padding: opts?.plate ? Math.round(size * 0.14) : 0, flex: "none" }}>
+        <img data-logo src={logoUrl} alt="" style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block" }} />
+      </div>
     ) : null;
   const hasLogo = !!(generatedLogo || logoUrl);
 
@@ -264,13 +272,18 @@ export function TemplateDocument(p: Props) {
   let numPx = f(layout === "receipt" ? 12 : 12.5);
   const est = (txt: string, px: number) => txt.length * px * CHAR_EM;
   const headEst = (txt: string) => txt.length * headPx * (tk.labelCase === "upper" ? 0.74 : 0.62) + 2;
+  // The longest WORD of a column title, at the width its capitals and letter-spacing really take (800 weight, 0.06em
+  // tracking: about 0.84 em a capital, the widest of the fonts the designs use). A title may wrap between words, never
+  // inside one: "PRIC / E" and "AMO / UNT" came out of a column sized for half the title's width (owner, 2026-12-21).
+  const headWordEst = (txt: string, px: number) =>
+    Math.max(1, ...txt.split(/\s+/).map((w) => [...w].length)) * px * (tk.labelCase === "upper" ? 0.84 : 0.7) + 2;
   const widthsAt = (px: number) =>
     cols.map((col) => {
       if (col.key === "desc") return 0;
       const content = Math.max(0, ...all.map((it) => est(col.get(it), px)), col.key === "sn" ? est("00", px) : 0);
       // A header may wrap onto two lines, so it asks for at most half its one-line width beyond the content.
       const head = headEst(col.head);
-      return Math.ceil(Math.max(content, Math.min(head, Math.max(content, head / 2 + 8))) + cellPx * 2 + 2);
+      return Math.ceil(Math.max(content, headWordEst(col.head, headPx), Math.min(head, Math.max(content, head / 2 + 8))) + cellPx * 2 + 2);
     });
   let widths = widthsAt(numPx);
   const budget = tableW * 0.64;
@@ -284,6 +297,13 @@ export function TemplateDocument(p: Props) {
   const descW = Math.max(60, tableW - sum(widths));
   widths = widths.map((w, i) => (cols[i].key === "desc" ? descW : w));
 
+  // Safety net behind the sizing above: a title whose longest word still does not fit its column (a long translated
+  // word, a column squeezed by the budget) is set smaller, never broken, hyphenated or cut.
+  const headFont = (ci: number) => {
+    const need = headWordEst(cols[ci].head, headPx);
+    const avail = widths[ci] - cellPx * 2 - 2;
+    return need > avail && avail > 0 ? Math.max(6, Math.round((headPx * avail / need) * 10) / 10) : headPx;
+  };
   const headBg = tk.tableHead === "filled" ? (layout === "grid" ? headerBg : accent) : tk.tableHead === "tint" ? tint(accent, 0.12, paper) : "transparent";
   const headColor = tk.tableHead === "filled" ? inkOn(headBg, ink) : tk.tableHead === "tint" ? readableOn(accent, headBg, 4.6) : tk.tableHead === "ink" ? ink : muted;
   const gridLine = tint(layout === "grid" ? headerBg : accent, 0.35, paper);
@@ -301,8 +321,8 @@ export function TemplateDocument(p: Props) {
         <thead>
           <tr style={{ background: headBg, color: headColor, borderBottom: tk.tableHead === "underline" ? `2px solid ${accent}` : tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, borderTop: tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined }}>
             {cols.map((col, ci) => (
-              <th key={col.key} style={{ ...cellBase, ...(tk.table === "pills" ? (ci === 0 ? { borderStartStartRadius: 999, borderEndStartRadius: 999 } : ci === cols.length - 1 ? { borderStartEndRadius: 999, borderEndEndRadius: 999 } : {}) : {}), paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headPx, fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
-                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "anywhere", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined }}>
+              <th key={col.key} style={{ ...cellBase, ...(tk.table === "pills" ? (ci === 0 ? { borderStartStartRadius: 999, borderEndStartRadius: 999 } : ci === cols.length - 1 ? { borderStartEndRadius: 999, borderEndEndRadius: 999 } : {}) : {}), paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headFont(ci), fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
+                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "normal", wordBreak: "normal", hyphens: "none", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined }}>
                 {col.head}
               </th>
             ))}

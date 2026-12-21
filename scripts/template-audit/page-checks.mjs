@@ -137,6 +137,36 @@ export const SETTLE_AND_CHECK = String.raw`async (json) => {
       if (tops.size > 1) fail("money-wrapped", page, m.textContent);
       if (m.scrollWidth > m.clientWidth + 1 && m.clientWidth > 0) fail("money-cut", page, m.textContent);
     }
+    // 3b. No word of a column title or a label breaks inside itself ("PRIC / E", "AMO / UNT" — Mihrab, owner's phone, 2026-12-21).
+    // This audit let that through: it judged cells that overflow (cell-overflow) and money that wraps, but a title whose column
+    // was too narrow simply wrapped mid-word and stayed inside its cell. Here each word is measured as its own range: a word
+    // that has boxes on two lines was cut in two. Judged for every column title and every small capitalised label.
+    {
+      const holders = new Set(sheet.querySelectorAll("th, [data-label]"));
+      for (const el of sheet.querySelectorAll("*")) {
+        if (el.children.length) continue;
+        const cs0 = getComputedStyle(el);
+        if (cs0.textTransform === "uppercase" && parseFloat(cs0.fontSize) <= 15 && el.textContent.trim()) holders.add(el);
+      }
+      let split = 0;
+      for (const el of holders) {
+        const fsz = parseFloat(getComputedStyle(el).fontSize) || 10;
+        const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (tw.nextNode()) {
+          const node = tw.currentNode;
+          const txt = node.textContent;
+          for (const m of txt.matchAll(/\S+/g)) {
+            if (m[0].length < 3) continue;
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            const rs = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+            if (rs.length < 2) continue;
+            const top = Math.min(...rs.map((r) => r.top)), bottom = Math.max(...rs.map((r) => r.top));
+            if (bottom - top > fsz * 0.6) { split++; if (split <= 3) fail("word-split", page, JSON.stringify(m[0]) + " on " + (el.tagName === "TH" ? "column title" : "label")); }
+          }
+        }
+      }
+    }
     // 4. Rows: whole, on exactly one page.
     for (const tr of sheet.querySelectorAll("tbody tr")) {
       const sn = tr.dataset.sn ?? tr.cells[0]?.textContent.trim();
