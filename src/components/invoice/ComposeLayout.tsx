@@ -44,7 +44,6 @@ export function renderCompose(c: any): ReactNode {
   const { tk, data, f, s, ink, paper, muted, line, labels, rtl, dir, padX, contentW, hasLogo, logo, isEstimate, titleText } = c;
   const has = HEADER_HAS[cs.header];
   const inset = cs.header === "spine" ? SPINE_W : 0;
-  const railedBody = (cs.body === "railstart" || cs.body === "railend") && !c.continued;
   const padS = padX + inset; // padding at the start edge
   const b = data.business;
   const money = c.money as (n: number) => string;
@@ -141,14 +140,14 @@ export function renderCompose(c: any): ReactNode {
         <>
           <div style={{ position: "absolute", top: 0, bottom: 0, insetInlineStart: 0, width: "66%", background: zone, clipPath: clip }}>
             {artBox(cs.art, 520, s(220), { top: 0, insetInlineStart: 0 }, "end")}
-            <div style={{ position: "relative", paddingInlineStart: padX, paddingTop: s(40), maxWidth: 360 }}>
+            <div style={{ position: "relative", paddingInlineStart: padX, paddingTop: s(28), maxWidth: 360 }}>
               {data.toggles.title && c.title(zoneInk, 330, "start", tk.titleSize * 1.05)}
               <p data-docno style={{ marginTop: s(8), fontSize: c.fit(`${labels.invoiceNo}: ${data.invoiceNumber}`, 300, f(12.5)), fontWeight: 700, color: zoneMuted, whiteSpace: "nowrap" }}>{c.iso(`${labels.invoiceNo}${c.sep}${data.invoiceNumber}`)}</p>
             </div>
           </div>
-          <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", paddingInline: padX, paddingTop: s(36), minHeight: s(210) }}>
+          <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", paddingInline: padX, paddingTop: s(24), minHeight: s(168) }}>
             <div style={{ width: "34%", minWidth: 0, textAlign: "end", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: s(8) }}>
-              {hasLogo && logo(Math.round(tk.logoSize * 0.8 * c.D.font), paper)}
+              {hasLogo && logo(Math.round(tk.logoSize * 0.66 * c.D.font), paper)}
               {biz({ color: ink, sub: muted, size: 16, align: "end" })}
             </div>
           </div>
@@ -160,10 +159,10 @@ export function renderCompose(c: any): ReactNode {
     case "card":
       header = H(
         <>
-          <div style={{ background: zone, height: s(150), position: "relative", overflow: "hidden" }}>
-            {artBox(cs.art, W, s(150), { top: 0, insetInlineStart: 0 }, "none")}
+          <div style={{ background: zone, height: s(112), position: "relative", overflow: "hidden" }}>
+            {artBox(cs.art, W, s(112), { top: 0, insetInlineStart: 0 }, "none")}
           </div>
-          <div style={{ position: "relative", marginTop: -s(70), marginInline: padX, background: paper, border: `1px solid ${line}`, borderRadius: 12, boxShadow: "0 6px 22px rgba(0,0,0,.14)", paddingInline: s(24), paddingBlock: s(20), display: "flex", justifyContent: "space-between", alignItems: "center", gap: s(20) }}>
+          <div style={{ position: "relative", marginTop: -s(50), marginInline: padX, background: paper, border: `1px solid ${line}`, borderRadius: 12, boxShadow: "0 6px 22px rgba(0,0,0,.14)", paddingInline: s(22), paddingBlock: s(14), display: "flex", justifyContent: "space-between", alignItems: "center", gap: s(20) }}>
             <div style={{ display: "flex", alignItems: "center", gap: s(14), minWidth: 0 }}>
               {hasLogo && logo(Math.round(tk.logoSize * 0.9 * c.D.font), paper)}
               {biz({ color: ink, sub: muted })}
@@ -193,15 +192,15 @@ export function renderCompose(c: any): ReactNode {
     case "crest":
       header = H(
         <>
-          {artBox(cs.art, 560, s(200), { top: 0, insetInlineStart: (W - 560) / 2 }, "none", [onPaperArtA, onPaperArtB])}
-          <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: s(30), paddingInline: padX }}>
-            <div style={{ width: s(118), height: s(118), borderRadius: "50%", background: paper, border: `2px solid ${accent}`, boxShadow: `0 0 0 6px ${paper}, 0 0 0 7px ${acc2}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-              {hasLogo ? logo(Math.round(70 * c.D.font), paper) : <span style={{ fontFamily: c.headingFont, fontSize: f(44), fontWeight: 700, color: onPaper }}>{initial}</span>}
+          {artBox(cs.art, 380, s(64), { top: 0, insetInlineStart: (W - 380) / 2 }, "none", [onPaperArtA, onPaperArtB])}
+          <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: s(14), paddingInline: padX }}>
+            <div style={{ width: s(54), height: s(54), borderRadius: "50%", background: paper, border: `2px solid ${accent}`, boxShadow: `0 0 0 6px ${paper}, 0 0 0 7px ${acc2}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              {hasLogo ? logo(Math.round(34 * c.D.font), paper) : <span style={{ fontFamily: c.headingFont, fontSize: f(24), fontWeight: 700, color: onPaper }}>{initial}</span>}
             </div>
-            <div style={{ marginTop: s(16), textAlign: "center" }}>{biz({ color: ink, sub: muted, size: 20, align: "center", inline: true })}</div>
-            <div style={{ marginTop: s(12), display: "flex", alignItems: "center", gap: s(14), width: "100%" }}>
+            <div style={{ marginTop: s(6), textAlign: "center" }}>{biz({ color: ink, sub: muted, size: 18, align: "center", inline: true })}</div>
+            <div style={{ marginTop: s(4), display: "flex", alignItems: "center", gap: s(14), width: "100%" }}>
               <div aria-hidden data-layer style={{ flex: 1, borderTop: `1px solid ${accent}` }} />
-              {data.toggles.title && c.title(onPaper, 300, "center", tk.titleSize * 0.8)}
+              {data.toggles.title && c.title(onPaper, 300, "center", tk.titleSize * 0.66)}
               <div aria-hidden data-layer style={{ flex: 1, borderTop: `1px solid ${accent}` }} />
             </div>
             {c.numberLine(muted, 12)}
@@ -213,21 +212,21 @@ export function renderCompose(c: any): ReactNode {
     case "editorial": {
       const micro: CSSProperties = { fontSize: f(10.5), letterSpacing: `${c.tracking(0.16)}em`, textTransform: "uppercase", fontWeight: 700, color: muted };
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(26) }}>
+        <div style={{ paddingInline: padX, paddingTop: s(22) }}>
           <div style={{ borderTop: `4px double ${ink}`, paddingTop: s(8), display: "flex", justifyContent: "space-between", gap: s(12) }}>
             <span style={micro}>{c.iso(`N° ${data.invoiceNumber}`)}</span>
             <span style={micro}>{c.iso(metaCells[1]?.[1] ?? "")}</span>
             <span style={micro}>{metaCells[2] ? c.iso(`${metaCells[2][0]} ${metaCells[2][1]}`) : ""}</span>
           </div>
           <div style={{ position: "relative", marginTop: s(10), display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: s(20) }}>
-            {data.toggles.title && c.title(ink, contentW * 0.62, "start", tk.titleSize * 1.7)}
+            {data.toggles.title && c.title(ink, contentW * 0.62, "start", tk.titleSize * 1.45)}
             <div style={{ display: "flex", alignItems: "center", gap: s(12), minWidth: 0, flex: "none", maxWidth: "36%" }}>
               {hasLogo && logo(Math.round(tk.logoSize * 0.8 * c.D.font), paper)}
               <p style={{ fontSize: f(14), fontWeight: 800, color: ink, fontFamily: c.headingFont, ...c.wrap }}>{b?.name}</p>
             </div>
           </div>
-          <div style={{ position: "relative", marginTop: s(10), height: s(60), borderTop: `1px solid ${ink}`, borderBottom: `1px solid ${line}`, overflow: "hidden" }}>
-            {artBox(cs.art, contentW, s(60), { top: 0, insetInlineStart: 0 }, "start", [onPaperArtA, onPaperArtB])}
+          <div style={{ position: "relative", marginTop: s(8), height: s(40), borderTop: `1px solid ${ink}`, borderBottom: `1px solid ${line}`, overflow: "hidden" }}>
+            {artBox(cs.art, contentW, s(40), { top: 0, insetInlineStart: 0 }, "start", [onPaperArtA, onPaperArtB])}
           </div>
         </div>,
       );
@@ -237,14 +236,14 @@ export function renderCompose(c: any): ReactNode {
     case "halves":
       header = H(
         <div style={{ display: "flex", alignItems: "stretch" }}>
-          <div style={{ width: "52%", background: zone, position: "relative", overflow: "hidden", paddingInlineStart: padX, paddingInlineEnd: s(24), paddingBlock: s(32) }}>
+          <div style={{ width: "52%", background: zone, position: "relative", overflow: "hidden", paddingInlineStart: padX, paddingInlineEnd: s(24), paddingBlock: s(20) }}>
             {artBox(cs.art, 420, s(260), { bottom: 0, insetInlineEnd: 0 }, "start")}
-            <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: s(12) }}>
-              {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), zone)}
+            <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: s(8) }}>
+              {hasLogo && logo(Math.round(tk.logoSize * 0.72 * c.D.font), zone)}
               {biz({ color: zoneInk, sub: zoneMuted })}
             </div>
           </div>
-          <div style={{ flex: 1, minWidth: 0, paddingInlineStart: s(26), paddingInlineEnd: padX, paddingTop: s(34), display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+          <div style={{ flex: 1, minWidth: 0, paddingInlineStart: s(26), paddingInlineEnd: padX, paddingTop: s(22), display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
             {data.toggles.title && c.title(onPaper, contentW * 0.4, "end")}
             <div style={{ marginTop: s(14) }}>{c.meta({ align: "end" })}</div>
           </div>
@@ -254,16 +253,16 @@ export function renderCompose(c: any): ReactNode {
 
     case "arch":
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(34), display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(22) }}>
+        <div style={{ paddingInline: padX, paddingTop: s(22), display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(22) }}>
           <div style={{ minWidth: 0, flex: 1 }}>
-            {data.toggles.title && c.title(onPaper, contentW * 0.5, "start", tk.titleSize * 1.15)}
+            {data.toggles.title && c.title(onPaper, contentW * 0.5, "start", tk.titleSize * 1.1)}
             {c.numberLine(muted, 13)}
-            <div style={{ marginTop: s(22) }}>{biz({ color: ink, sub: muted, size: 17 })}</div>
+            <div style={{ marginTop: s(14) }}>{biz({ color: ink, sub: muted, size: 17 })}</div>
           </div>
-          <div style={{ width: s(176), height: s(222), flex: "none", background: zone, borderRadius: `${s(88)}px ${s(88)}px 0 0`, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {artBox(cs.art, s(176), s(222), { top: 0, insetInlineStart: 0 }, "none")}
+          <div style={{ width: s(140), height: s(168), flex: "none", background: zone, borderRadius: `${s(70)}px ${s(70)}px 0 0`, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {artBox(cs.art, s(140), s(168), { top: 0, insetInlineStart: 0 }, "none")}
             <div style={{ position: "relative" }}>
-              {hasLogo ? logo(Math.round(86 * c.D.font), zone) : <span style={{ fontFamily: c.headingFont, fontSize: f(64), fontWeight: 700, color: zoneInk }}>{initial}</span>}
+              {hasLogo ? logo(Math.round(70 * c.D.font), zone) : <span style={{ fontFamily: c.headingFont, fontSize: f(54), fontWeight: 700, color: zoneInk }}>{initial}</span>}
             </div>
           </div>
         </div>,
@@ -310,13 +309,13 @@ export function renderCompose(c: any): ReactNode {
       header = H(
         <>
           {artBox(cs.art, 460, s(300), { top: 0, insetInlineEnd: 0 }, "start")}
-          <div style={{ position: "relative", paddingInline: padX, paddingTop: s(28), paddingBottom: s(24) }}>
+          <div style={{ position: "relative", paddingInline: padX, paddingTop: s(16), paddingBottom: s(12) }}>
             <div style={{ display: "flex", alignItems: "center", gap: s(14) }}>
               {zoneLogo(Math.round(tk.logoSize * 0.7 * c.D.font))}
               {biz({ color: zoneInk, sub: zoneMuted, size: 16 })}
             </div>
-            <div style={{ marginTop: s(22) }}>{data.toggles.title && c.title(hi, contentW * 0.7, "start", tk.titleSize * 1.5)}</div>
-            <div style={{ marginTop: s(20), display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr", columnGap: s(18), borderTop: `1px solid ${mix(zone, zoneInk, 0.3)}`, paddingTop: s(14) }}>
+            <div style={{ marginTop: s(8) }}>{data.toggles.title && c.title(hi, contentW * 0.7, "start", tk.titleSize * 1.05)}</div>
+            <div style={{ marginTop: s(8), display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr", columnGap: s(18), borderTop: `1px solid ${mix(zone, zoneInk, 0.3)}`, paddingTop: s(8) }}>
               {[[dueLabel, dueText, true], [metaCells[2]?.[0] ?? labels.issueDate, metaCells[2]?.[1] ?? metaCells[1][1], false], [labels.invoiceNo, data.invoiceNumber, false]].map(([k, v, big], i) => (
                 <div key={i} style={{ minWidth: 0 }}>
                   <p style={c.labelStyle(zoneMuted)}>{k as string}</p>
@@ -333,15 +332,15 @@ export function renderCompose(c: any): ReactNode {
     case "orb":
       header = H(
         <>
-          <div style={{ position: "absolute", top: -s(96), insetInlineEnd: -s(74), width: 350, height: 350, borderRadius: "50%", background: zone, overflow: "hidden" }}>
-            {artBox(cs.art, 350, 350, { top: 0, insetInlineStart: 0 }, "none")}
-            <div style={{ position: "absolute", top: s(132), insetInlineStart: s(52), width: 188, display: "flex", flexDirection: "column", gap: s(6) }}>
-              {data.toggles.title && c.title(zoneInk, 180, "start", tk.titleSize * 0.7)}
-              <p data-docno style={{ fontSize: c.fit(data.invoiceNumber, 180, f(12.5)), fontWeight: 700, color: zoneInk, whiteSpace: "nowrap" }}>{c.iso(data.invoiceNumber)}</p>
+          <div style={{ position: "absolute", top: -s(118), insetInlineEnd: -s(64), width: 300, height: 300, borderRadius: "50%", background: zone, overflow: "hidden" }}>
+            {artBox(cs.art, 300, 300, { top: 0, insetInlineStart: 0 }, "none")}
+            <div style={{ position: "absolute", top: s(150), insetInlineStart: s(40), width: 158, display: "flex", flexDirection: "column", gap: s(6) }}>
+              {data.toggles.title && c.title(zoneInk, 156, "start", tk.titleSize * 0.7)}
+              <p data-docno style={{ fontSize: c.fit(data.invoiceNumber, 154, f(12.5)), fontWeight: 700, color: zoneInk, whiteSpace: "nowrap" }}>{c.iso(data.invoiceNumber)}</p>
             </div>
           </div>
-          <div style={{ position: "relative", paddingInline: padX, paddingTop: s(40), minHeight: s(210), display: "flex", flexDirection: "column", gap: s(10), maxWidth: "62%" }}>
-            {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), paper)}
+          <div style={{ position: "relative", paddingInline: padX, paddingTop: s(28), minHeight: s(176), display: "flex", flexDirection: "column", gap: s(8), maxWidth: "62%" }}>
+            {hasLogo && logo(Math.round(tk.logoSize * 0.8 * c.D.font), paper)}
             {biz({ color: ink, sub: muted, size: 20 })}
           </div>
         </>,
@@ -383,7 +382,7 @@ export function renderCompose(c: any): ReactNode {
             {artBox(cs.art, 360, s(150), { top: s(10), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
             <div style={{ position: "relative", display: "flex", alignItems: "center", gap: s(16), minWidth: 0 }}>
               {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), paper)}
-              {biz({ color: ink, sub: muted, size: 30 })}
+              {biz({ color: ink, sub: muted, size: 26 })}
             </div>
           </div>
         </>,
@@ -393,8 +392,8 @@ export function renderCompose(c: any): ReactNode {
 
     case "modular":
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(30) }}>
-          <div style={{ display: "flex", alignItems: "stretch", height: s(136) }}>
+        <div style={{ paddingInline: padX, paddingTop: s(14) }}>
+          <div style={{ display: "flex", alignItems: "stretch", height: s(92) }}>
             <div style={{ width: s(150), flex: "none", border: `2px solid ${ink}`, display: "flex", alignItems: "center", justifyContent: "center", background: paper, overflow: "hidden" }}>
               {hasLogo ? logo(Math.round(46 * c.D.font), paper) : <span style={{ fontFamily: c.headingFont, fontSize: f(58), fontWeight: 800, color: onPaper }}>{initial}</span>}
             </div>
@@ -403,10 +402,10 @@ export function renderCompose(c: any): ReactNode {
               <p data-docno style={{ marginTop: s(6), fontSize: c.fit(data.invoiceNumber, 250, f(13)), color: zoneMuted, fontWeight: 700, whiteSpace: "nowrap" }}>{c.iso(`${labels.invoiceNo}${c.sep}${data.invoiceNumber}`)}</p>
             </div>
             <div style={{ width: s(170), flex: "none", background: mix(paper, acc2, 0.3), position: "relative", overflow: "hidden" }}>
-              {artBox(cs.art, s(170), s(136), { top: 0, insetInlineStart: 0 }, "none", [accent, acc2])}
+              {artBox(cs.art, s(170), s(92), { top: 0, insetInlineStart: 0 }, "none", [accent, acc2])}
             </div>
           </div>
-          <div style={{ marginTop: s(14) }}>{biz({ color: ink, sub: muted, size: 17, inline: true })}</div>
+          <div style={{ marginTop: s(8) }}>{biz({ color: ink, sub: muted, size: 17, inline: true })}</div>
         </div>,
       );
       break;
@@ -436,9 +435,9 @@ export function renderCompose(c: any): ReactNode {
 
     case "index":
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(30) }}>
+        <div style={{ paddingInline: padX, paddingTop: s(22) }}>
           <div style={{ display: "flex", alignItems: "stretch", border: `1.5px solid ${ink}` }}>
-            <div style={{ width: 190, flex: "none", background: zone, color: zoneInk, position: "relative", overflow: "hidden", padding: s(16), display: "flex", flexDirection: "column", justifyContent: "space-between", gap: s(30) }}>
+            <div style={{ width: 190, flex: "none", background: zone, color: zoneInk, position: "relative", overflow: "hidden", padding: s(14), display: "flex", flexDirection: "column", justifyContent: "space-between", gap: s(18) }}>
               {artBox(cs.art, 190, s(160), { bottom: 0, insetInlineStart: 0 }, "top")}
               <div style={{ position: "relative" }}>{data.toggles.title && c.title(zoneInk, 150, "start", tk.titleSize * 0.7)}</div>
               <p data-docno style={{ position: "relative", fontSize: c.fit(data.invoiceNumber, 140, f(12)), fontWeight: 700, whiteSpace: "nowrap", color: zoneInk }}>{c.iso(data.invoiceNumber)}</p>
@@ -461,9 +460,9 @@ export function renderCompose(c: any): ReactNode {
 
     case "echo":
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(34), paddingBottom: s(6), overflow: "hidden" }}>
-          <div data-layer aria-hidden style={{ position: "absolute", top: s(8), insetInlineStart: padX - 6, fontFamily: c.headingFont, fontWeight: 900, fontSize: f(150), lineHeight: 0.9, letterSpacing: "-0.03em", color: faint, whiteSpace: "nowrap", textTransform: "uppercase", pointerEvents: "none" }}>{titleText}</div>
-          {artBox(cs.art, 280, s(150), { top: s(20), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
+        <div style={{ paddingInline: padX, paddingTop: s(16), paddingBottom: s(6), overflow: "hidden" }}>
+          <div data-layer aria-hidden style={{ position: "absolute", top: s(0), insetInlineStart: padX - 6, fontFamily: c.headingFont, fontWeight: 900, fontSize: f(120), lineHeight: 0.9, letterSpacing: "-0.03em", color: faint, whiteSpace: "nowrap", textTransform: "uppercase", pointerEvents: "none" }}>{titleText}</div>
+          {artBox(cs.art, 280, s(130), { top: s(14), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
           <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(20) }}>
             <div style={{ minWidth: 0 }}>
               {data.toggles.title && c.title(onPaper, contentW * 0.6, "start", tk.titleSize * 1.1)}
@@ -471,23 +470,23 @@ export function renderCompose(c: any): ReactNode {
             </div>
             {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), paper)}
           </div>
-          <div style={{ position: "relative", marginTop: s(70) }}>{biz({ color: ink, sub: muted, size: 17 })}</div>
+          <div style={{ position: "relative", marginTop: s(20) }}>{biz({ color: ink, sub: muted, size: 17, inline: true })}</div>
         </div>,
       );
       break;
 
     case "seal":
       header = H(
-        <div style={{ paddingInline: padX, paddingTop: s(34), display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(24) }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: s(10), minWidth: 0, flex: 1 }}>
-            {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), paper)}
+        <div style={{ paddingInline: padX, paddingTop: s(24), display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(24) }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: s(8), minWidth: 0, flex: 1 }}>
+            {hasLogo && logo(Math.round(tk.logoSize * 0.8 * c.D.font), paper)}
             {biz({ color: ink, sub: muted, size: 21 })}
           </div>
           <div style={{ flex: "none", textAlign: "center" }}>
-            <div style={{ width: s(150), height: s(150), borderRadius: "50%", background: zone, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
-              {artBox(cs.art, s(150), s(150), { top: 0, insetInlineStart: 0 }, "none")}
-              <div style={{ position: "relative", width: s(124), textAlign: "center" }}>
-                {data.toggles.title && c.title(zoneInk, 120, "center", 18)}
+            <div style={{ width: s(132), height: s(132), borderRadius: "50%", background: zone, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
+              {artBox(cs.art, s(132), s(132), { top: 0, insetInlineStart: 0 }, "none")}
+              <div style={{ position: "relative", width: s(112), textAlign: "center" }}>
+                {data.toggles.title && c.title(zoneInk, 108, "center", 16)}
                 <p style={{ marginTop: 2, fontSize: f(10.5), color: zoneMuted, fontWeight: 700, whiteSpace: "nowrap" }}>{c.iso(metaCells[1]?.[1] ?? "")}</p>
               </div>
             </div>
@@ -622,8 +621,10 @@ export function renderCompose(c: any): ReactNode {
     case "rule2":
       partiesNode = (
         <div style={{ display: "flex", alignItems: "stretch", borderTop: `1px solid ${ink}`, borderBottom: `1px solid ${ink}` }}>
-          <div style={{ flex: 1, minWidth: 0, paddingBlock: s(14), paddingInlineEnd: s(20) }}>{partyTo}{partyFrom && <div style={{ marginTop: s(14) }}>{partyFrom}</div>}</div>
+          <div style={{ flex: 1, minWidth: 0, paddingBlock: s(14), paddingInlineEnd: s(20) }}>{partyTo}{partyFrom && metaNode && <div style={{ marginTop: s(14) }}>{partyFrom}</div>}</div>
           {metaNode && <><div aria-hidden data-layer style={{ width: 1, background: ink }} /><div style={{ width: "42%", paddingBlock: s(14), paddingInlineStart: s(20) }}>{metaNode}</div></>}
+          {/* The header already printed the dates: the second column is the sender, not an empty half page. */}
+          {!metaNode && partyFrom && <><div aria-hidden data-layer style={{ width: 1, background: ink }} /><div style={{ flex: 1, minWidth: 0, paddingBlock: s(14), paddingInlineStart: s(20) }}>{partyFrom}</div></>}
         </div>
       );
       break;
@@ -727,17 +728,28 @@ export function renderCompose(c: any): ReactNode {
           <div key={r.key} data-total-row={r.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: s(10), paddingBlock: s(2) }}>
             {lbl(r, ink)}{val(r, ink, tw - 24 - 100, f(12.5))}
           </div>) };
-      case "donut":
+      case "donut": {
+        // The ring sits INSIDE the balance row, before its label. (It used to hang above the box at a fixed offset and
+        // landed on the last line of the table's amount column.)
+        const paidShare = data.total ? Math.max(0, Math.min(1, (data.amountPaid ?? 0) / data.total)) : 0;
+        const R = 24, C2 = 2 * Math.PI * R;
+        const ring = (
+          <svg data-layer aria-hidden width="38" height="38" viewBox="0 0 60 60" style={{ flex: "none" }}>
+            <circle cx="30" cy="30" r={R} fill="none" stroke={tint(accent, 0.18, paper)} strokeWidth="8" />
+            <circle cx="30" cy="30" r={R} fill="none" stroke={accent} strokeWidth="8" strokeDasharray={`${C2 * paidShare} ${C2}`} transform="rotate(-90 30 30)" />
+          </svg>
+        );
         return { wrap: {} as CSSProperties, row: (r: any) => r.kind === "hero" ? (
-          <div key={r.key} data-total-row={r.key} style={{ marginTop: s(8), borderTop: `2px solid ${accent}`, paddingTop: s(8), display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: s(10) }}>
-            {lbl(r, onPaper)}{val(r, onPaper, tw - 100 - 70, f(21))}
+          <div key={r.key} data-total-row={r.key} style={{ marginTop: s(8), borderTop: `2px solid ${accent}`, paddingTop: s(8), display: "flex", justifyContent: "space-between", alignItems: "center", gap: s(10) }}>
+            <span style={{ display: "flex", alignItems: "center", gap: s(8) }}>{ring}{lbl(r, onPaper)}</span>{val(r, onPaper, tw - 100 - 70, f(21))}
           </div>) : (
           <div key={r.key} data-total-row={r.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: s(10), paddingBlock: s(3) }}>
             {lbl(r, muted)}{val(r, ink, tw - 70 - 100, f(12.5))}
           </div>) };
+      }
       case "stack":
-        return { wrap: { textAlign: "center", borderTop: `1px solid ${ink}`, borderBottom: `1px solid ${ink}`, paddingBlock: s(8) } as CSSProperties, row: (r: any) => (
-          <div key={r.key} data-total-row={r.key} style={{ paddingBlock: r.kind === "hero" ? s(8) : s(3), marginTop: r.kind === "hero" ? s(6) : 0, background: r.kind === "hero" ? tint(accent, 0.1, paper) : undefined }}>
+        return { wrap: { textAlign: "center", borderTop: `1px solid ${ink}`, borderBottom: `1px solid ${ink}`, paddingBlock: s(6) } as CSSProperties, row: (r: any) => (
+          <div key={r.key} data-total-row={r.key} style={{ paddingBlock: r.kind === "hero" ? s(6) : s(1), marginTop: r.kind === "hero" ? s(4) : 0, background: r.kind === "hero" ? tint(accent, 0.1, paper) : undefined }}>
             {lbl(r, r.kind === "hero" ? onPaper : muted, { display: "block", fontSize: f(10) })}
             {val(r, r.kind === "hero" ? onPaper : ink, tw - 20, r.kind === "hero" ? f(23) : f(13), { display: "block" })}
           </div>) };
@@ -764,17 +776,7 @@ export function renderCompose(c: any): ReactNode {
   };
   const tkind = inner(cs.totals);
   const totalsNode = data.toggles.total ? (
-    <div data-totals style={{ width: tw, flex: "none", position: "relative", fontFamily: c.font, alignSelf: railedBody ? "flex-end" : undefined, ...tkind.wrap }}>
-      {cs.totals === "donut" && (() => {
-        const paidShare = data.total ? Math.max(0, Math.min(1, (data.amountPaid ?? 0) / data.total)) : 0;
-        const R = 24, C2 = 2 * Math.PI * R;
-        return (
-          <svg data-layer aria-hidden width="60" height="60" viewBox="0 0 60 60" style={{ position: "absolute", insetInlineEnd: 0, top: -66 }}>
-            <circle cx="30" cy="30" r={R} fill="none" stroke={tint(accent, 0.18, paper)} strokeWidth="8" />
-            <circle cx="30" cy="30" r={R} fill="none" stroke={accent} strokeWidth="8" strokeDasharray={`${C2 * paidShare} ${C2}`} transform="rotate(-90 30 30)" />
-          </svg>
-        );
-      })()}
+    <div data-totals style={{ width: tw, flex: "none", position: "relative", fontFamily: c.font, ...tkind.wrap }}>
       {cs.totals === "stub" && [0, 1].map((i) => (
         <span key={i} aria-hidden data-layer style={{ position: "absolute", top: "50%", insetInlineStart: -8, ...(i ? { insetInlineStart: undefined, insetInlineEnd: -8 } : {}), width: 14, height: 14, marginTop: -7, borderRadius: "50%", background: paper, border: `1.5px dashed ${accent}` }} />
       ))}
@@ -782,11 +784,12 @@ export function renderCompose(c: any): ReactNode {
     </div>
   ) : null;
   const t = data.toggles;
-  // Beside a rail the main column is narrower than the notes block plus the totals, so they stack there.
+  // Beside a rail the main column is too narrow for the notes block AND the totals side by side, so for a rail body the
+  // rail stands beside the table only, and this row (text left, totals right) runs the full width UNDER both. It used to
+  // sit inside the narrow column with the text stacked above the totals: 300px taller, and a three-line invoice was
+  // pushed to a second page for it.
   const summaryRow = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms)) && !c.hideSummary && (
-    <div data-block style={railedBody
-      ? { marginTop: s(20), display: "flex", flexDirection: "column", alignItems: "stretch", gap: s(14) }
-      : { marginTop: s(20), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
+    <div data-block style={{ marginTop: s(14), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
       <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round(230 * c.D.space)} minFit={0.68} />
       {totalsNode}
     </div>
@@ -882,22 +885,27 @@ export function renderCompose(c: any): ReactNode {
     <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column" }}>
       {c.remarksInBillTo ? null : c.remarksBlock()}
       {c.table}
-      {summaryRow}
-      {c.notesBlock}
-      {c.inlineMarks}
+      {isRail ? null : summaryRow}
+      {isRail ? null : c.notesBlock}
+      {isRail ? null : c.inlineMarks}
     </div>
   );
-  const topPad = cs.header === "spine" ? s(14) : cs.header === "card" ? s(24) : s(24);
+  const topPad = cs.header === "spine" ? s(12) : s(18);
   return (
     <div {...rootAttrs} style={rootStyle}>
       {furn(false)}
       {header}
       <div style={{ ...bodyPad, paddingTop: topPad }}>
         {isRail ? (
-          <div style={{ display: "flex", gap: s(22), alignItems: "flex-start", flexDirection: cs.body === "railend" ? "row-reverse" : "row" }}>
-            {rail(cs.body === "railend" ? "end" : "start")}
-            {main}
-          </div>
+          <>
+            <div style={{ display: "flex", gap: s(22), alignItems: "flex-start", flexDirection: cs.body === "railend" ? "row-reverse" : "row" }}>
+              {rail(cs.body === "railend" ? "end" : "start")}
+              {main}
+            </div>
+            {summaryRow}
+            {c.notesBlock}
+            {c.inlineMarks}
+          </>
         ) : (
           <>
             {partiesNode}

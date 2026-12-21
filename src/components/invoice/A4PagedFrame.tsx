@@ -685,6 +685,18 @@ export function A4PagedFrame({
   const stampIsUsers = useRef(false);
   const sigIsUsers = useRef(false);
   const placedFor = useRef<string | null>(null);
+  // The payment/terms text beside the totals re-fits itself after the fonts arrive (its own observer), which moves
+  // its lines AFTER the pass below has read them. A box already placed then sat on the grown text. So: when any
+  // summary block changes size, place again. A placed stamp is absolute and resizes nothing, so this cannot loop.
+  const [placeTick, setPlaceTick] = useState(0);
+  useEffect(() => {
+    const sheet = summarySheetRef.current;
+    if (!sheet || !tpl || typeof ResizeObserver === "undefined") return;
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setPlaceTick((t) => t + 1)); });
+    for (const el of sheet.querySelectorAll("[data-block], [data-totals]")) ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [pages, scale, data, tpl]);
   useLayoutEffect(() => {
     if (placedFor.current !== data.id) {
       // A different document — nobody has moved anything on this one yet.
@@ -713,13 +725,16 @@ export function A4PagedFrame({
       const footerTop = SHEET_H - (branded ? footerH : 0) - FOOTER_BOTTOM_MARGIN;
       type Box = { l: number; t: number; r: number; b: number };
       const obstacles: Box[] = [];
+      // The same list without the summary/notes blocks counted whole: their empty gaps (beside a short terms text,
+      // between the text and the totals) are free. Used only when the strict list leaves no spot that covers nothing.
+      const textOnly: Box[] = [];
       const range = document.createRange();
       const walker = document.createTreeWalker(sheet.firstElementChild ?? sheet, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const node = walker.currentNode;
         if (!node.textContent?.trim()) continue;
         range.selectNodeContents(node);
-        for (const r of range.getClientRects()) if (r.width > 0) obstacles.push({ l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) });
+        for (const r of range.getClientRects()) if (r.width > 0) { const bx = { l: toSheetX(r.left) - 6, t: toSheetY(r.top) - 2, r: toSheetX(r.right) + 6, b: toSheetY(r.bottom) + 2 }; obstacles.push(bx); textOnly.push(bx); } // 6px of air so a stamp never touches a letter
       }
       const tr0 = totals.getBoundingClientRect();
       const T = { l: toSheetX(tr0.left), t: toSheetY(tr0.top), r: toSheetX(tr0.right), b: toSheetY(tr0.bottom) };
@@ -727,35 +742,45 @@ export function A4PagedFrame({
       // label and its figure covers no letter, but it is still sitting inside the totals.
       for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block]")) {
         const r = el.getBoundingClientRect();
-        if (r.width > 0) obstacles.push({ l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) });
+        if (r.width <= 0) continue;
+        const bx = { l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) };
+        obstacles.push(bx);
+        if (el.matches("[data-items], [data-totals]")) textOnly.push(bx);
       }
       // Candidates are written for a left-to-right page and mirrored for a right-to-left one.
       const M = dir === "rtl" ? { l: SHEET_W - T.r, r: SHEET_W - T.l, t: T.t, b: T.b } : T;
       const place = (x: number, size: number) => (dir === "rtl" ? SHEET_W - x - size : x);
       // The emptiest spot: least text covered (the totals' figures count three times over, a box already placed
       // ten), then nearest to where the box belongs. Never past the footer's top, never off the sheet.
-      const cover = (x: number, y: number, size: number, extra: Box[]) => {
+      const cover = (x: number, y: number, size: number, extra: Box[], obs: Box[] = obstacles) => {
         let a = 0;
         const add = (o: Box, w: number) => {
           const dx = Math.min(o.r, x + size) - Math.max(o.l, x);
           const dy = Math.min(o.b, y + size) - Math.max(o.t, y);
           if (dx > 0 && dy > 0) a += dx * dy * w;
         };
-        for (const o of obstacles) add(o, o.l >= T.l - 1 && o.r <= T.r + 1 && o.t >= T.t - 1 && o.b <= T.b + 1 ? 3 : 1);
+        for (const o of obs) add(o, o.l >= T.l - 1 && o.r <= T.r + 1 && o.t >= T.t - 1 && o.b <= T.b + 1 ? 3 : 1);
         for (const o of extra) add(o, 10);
         return a;
       };
-      const best = (size: number, near: [number, number], extra: Box[] = []) => {
+      const search = (size: number, near: [number, number], extra: Box[], obs: Box[]) => {
         let pick: { x: number; y: number; score: number } | null = null;
         const yMax = footerTop - 6 - size;
         for (let y = Math.max(0, T.t - 260); y <= yMax; y += 8) {
           for (let x = 24; x <= SHEET_W - 24 - size; x += 8) {
-            const c = cover(x, y, size, extra);
+            const c = cover(x, y, size, extra, obs);
             const score = (c > 0 ? 1e6 + c * 10 : 0) + Math.hypot(x - near[0], y - near[1]); // any free spot beats any covered one
             if (!pick || score < pick.score) pick = { x, y, score };
           }
         }
         return pick;
+      };
+      const best = (size: number, near: [number, number], extra: Box[] = []) => {
+        const strict = search(size, near, extra, obstacles);
+        if (strict && strict.score < 1e6) return strict;
+        // No spot is clear of every block: take the nearest one that covers no letter (gaps inside a block count as free).
+        const loose = search(size, near, extra, textOnly);
+        return loose ?? strict;
       };
       let stampBox: Box[] = [];
       const needStamp0 = data.stampOffsetX == null || data.stampOffsetY == null;
@@ -827,7 +852,7 @@ export function A4PagedFrame({
       const y = Math.min(Math.max(top, 0), SHEET_H - sigSizePx) / SHEET_H;
       setSigFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
     }
-  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, dir, tpl]);
+  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, dir, tpl, placeTick]);
 
   // Keep the COMPANY stamp / signature at their saved positions when a new invoice snapshot arrives.
   // (Local drags update these too; the drag round-trips through the app and re-injects the same
