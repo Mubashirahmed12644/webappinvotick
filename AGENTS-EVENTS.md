@@ -833,6 +833,11 @@ shown once on the dashboard afterwards; in `show`, and everywhere else, the dial
   not change), and on every row before 1.5.5. The moved dialog is the same dialog: the same names, `document=invoice`,
   the same ad call (the save interstitial's unit and placement), the same premium door (`premium_scr` `entry=save_ad_dialog`).
   Its `ad_dialog_dismissed` has no `outcome`: nothing is kept behind it, the invoice is already saved.
+- **`dialog_variant`** (`premium_sheet` | `classic`) on the same four events (decision [0257](docs/decisions/0257-the-save-dialog-is-premium-first-for-everyone-with-a-holdback-switch.md), app branch `feat/premium-save-sheet`, not released):
+  which Save dialog the phone was shown, from `save_dialog_premium_percent` (code default 100) and the device id. **Absent = unknown**
+  (every row before the build, and a dialog whose variant was not worked out); never read absent as `classic`. It is a parameter on
+  the existing events, not a new event, and it is stamped by the shared param builders, so the create/edit view models' dismissal
+  (with `outcome`) carries it too. The dismissal's `method` codes are unchanged for both variants (`close_button`, `back_or_outside`).
 - **`first_invoice_gate_moved_result`**, coded, **one row per moved dialog**, when its life ends: `outcome`
   - `ad_watched`: "Watch a short ad" pressed and the ad flow ended. It does **not** say an ad was seen: a no-fill or a
     consent not yet given ends the flow too. The impression is `ad_shown` / `ad_impression_value`;
@@ -931,6 +936,25 @@ The refusal rows are `push_non_retryable`, `queue_repeated_failure`, `queue_quar
   Read them through Copy/Download on Live Events until the backend ingest stores them.
 - Guards: `ASyncFailureNamesItsCauseShapeTest`, `ASyncFailureNamesItsCauseTest`, `ARunSaysWhosePassItSendsWithTest`,
   `SyncFailureEvidenceTest.eachStageCarriesOnlyItsColumnsOfTheContract`.
+
+### 1.44 The state of a step at the moment of the leave rides on the leave rows; a start-up's pieces are one coded row. *(decided 2026-12-04, not yet released)*
+
+Decision [0256](docs/decisions/0256-the-first-invoice-journey-names-why-a-user-drops.md), app branch `feat/funnel-events-157` (build 1.5.7 or later). The owner's order: every drop from install to the first invoice must be explained, including the small steps before a press and the background pieces of the splash.
+
+- **A press the screen refuses is still a press.** An inline Next pressed on a field that is not ready is `first_forms_button` with `outcome=refused`, `field`, `reason` (`empty|no_digit|over_limit|not_a_number`), the first 3 of a step visit; the screen changes nothing for the person. The tabs said the same since 0234; this reverses 0252's "said nowhere".
+- **What a step held when the person left is a parameter on the two leave rows, never a row of its own:** `ff_step`, `ff_text`, `ff_keyboard` (`up|down|never`), `ff_ms`, `ff_kb_ms`, `ff_kb_hides`, `ff_refused` on `app_background` and `invoice_screen_close`, only while an inline step is open, stamped by the gateway by event name (`FirstFormsStepState`). Words come from the flow's own rules, never from typed text.
+- **Background work that holds the user is reported where the user waits.** `startup_steps` (coded, Android, once per cold open, one numeric key per `Application.onCreate` step from a fixed table, `pre_ms`, `create_ms`, `kind`) is its own event because `app_cold_start` already carries 45 keys (1.22). `sdk_ms` and `consent_ms` ride on the splash's `app_open_decision`; **absent = it had not happened yet** (1.7).
+- **A new mark must not edit the module it measures.** The two marks are written in `MyApplication` and stamped by the gateway, so the ad gate stays untouched (`measurement-only-check.sh`).
+
+### 1.45 A refused app-open show says which of the owner's two rules refused it. *(decided 2026-12-18, app branch `integrate/1.6.5-candidate`, not released)*
+
+Three new values of `app_open_decision.outcome`; no new event, no new key besides the one parameter named here. All are switched off together by Remote Config `oneAdPerForeground=false`.
+
+- **`already_shown_this_foreground`** (+ `first_shown_path` = `splash|resume|landing`), on the path that was refused (`splash` or `resume`): an app-open ad was already shown in this `foreground_id`. It says what was seen, not why (1.14).
+- **`splash_foreground`**, on `path=resume`: a resume in the foreground whose splash was asked; that foreground's ad is the splash's, and the splash showed none.
+- **`late_ad_kept`** (+ `late_by_ms`), on `path=landing`: an ad that loaded after the splash gave up was kept in the cache for the next real return instead of being shown over the screen the person reached.
+
+Absent `first_shown_path` = unknown (1.7). Rows before this build have none of the three values.
 
 ### 1.10 Layers
 

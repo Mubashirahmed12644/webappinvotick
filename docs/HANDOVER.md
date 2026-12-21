@@ -26,6 +26,7 @@ Production moved on **2026-10-05/06** from the old Hostinger VPS to a new one. D
 | Edge | **Caddy**: `stage`, `gw`, `go`, `grafana`, `excahnge` (sic), `jariya`, `next-api` |
 | Exchange rates | systemd `exchange-rates.service`, `127.0.0.1:8083` |
 | Jariya (another product) | systemd `jariya-api.service` + Postgres 16 |
+| Jariya App Store pages (2026-12-19) | **Load-bearing for the live App Store listing (privacy + support URLs).** `https://api.jariya.net/legal/privacy` and `/legal/support`: files in `/srv/edge/jariya-static/legal/`, two `handle` blocks in `/srv/edge/available/jariya.caddy` (backup `jariya.caddy.before-legal-pages-2026-12-19`). If the Jariya site block is ever rebuilt, these must survive. |
 | Monitoring | prometheus, grafana, loki, promtail in docker |
 | Crons (ON) | nightly backup 02:00 UTC (mysql + uploads + secrets), 02:30 UTC postgres, watchdog, sentinel |
 | Backups go to | rclone remote `gdrive_ahmed:Invotick-Backups`; secrets are `age`-encrypted. **The age private key is in the owner's password manager. It is never in a file, a doc or a chat.** |
