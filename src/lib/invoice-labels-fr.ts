@@ -59,6 +59,8 @@ export const FR_LABELS: FrenchLabels = {
   totalWithTax: "TOTAL TTC",
   amountPaid: "MONTANT PAYÉ",
   balanceDue: "RESTE À PAYER",
+  previousBalance: "SOLDE PRÉCÉDENT",
+  advanceCredit: "AVANCE (CRÉDIT)",
   notes: "Notes",
   terms: "Conditions générales",
   paymentInstructions: "Instructions de paiement",

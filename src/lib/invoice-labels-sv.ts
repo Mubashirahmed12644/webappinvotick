@@ -43,6 +43,8 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   totalWithTax: "TOTALT INKL. MOMS",
   amountPaid: "BETALT",
   balanceDue: "ATT BETALA",
+  previousBalance: "TIDIGARE SALDO",
+  advanceCredit: "FÖRSKOTT (TILLGODOHAVANDE)",
   notes: "Anteckningar",
   terms: "Villkor",
   paymentInstructions: "Betalningsinformation",

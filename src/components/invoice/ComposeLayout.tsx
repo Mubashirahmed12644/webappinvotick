@@ -104,7 +104,7 @@ export function renderCompose(c: any): ReactNode {
     </div>
   );
   const dueText = isEstimate ? money(data.total) : c.dueText;
-  const dueLabel = isEstimate ? c.totalLabel : labels.balanceDue;
+  const dueLabel = isEstimate ? c.totalLabel : c.dueLabelText;
   const metaCells = c.metaRows as [string, string][];
 
   // ── Headers ──

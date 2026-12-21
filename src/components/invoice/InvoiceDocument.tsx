@@ -67,6 +67,9 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
   // "TOTAL TTC" only when there is a tax to include (see invoice-labels-fr.ts); English has no such label.
   const hasTax = data.taxAmount !== 0 || data.items.some((it) => it.taxRate !== 0);
   const totalLabel = hasTax && labels.totalWithTax ? labels.totalWithTax : labels.total;
+  // Printed balances (owner, 2026-12-22). Absent or not more than zero = nothing is added, byte for byte as before.
+  const previousBalance = data.previousBalance != null && data.previousBalance > 0 ? data.previousBalance : 0;
+  const advanceCredit = data.advanceCredit != null && data.advanceCredit > 0 ? data.advanceCredit : 0;
   const color = data.color || "#0D4DC0";
   const onColor = contrastText(color);
   const cur = data.currency;
@@ -307,14 +310,31 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
                     `Rs(1,500.00)`, as the app's invoice card writes it — never 0 (formatBalanceDue). */}
                 {!isEstimate && (
                   <>
+                    {/* PREVIOUS BALANCE (owner, 2026-12-22): what the client's older invoices still owed when this one was
+                        made, between TOTAL and AMOUNT PAID. Only when the snapshot says so; one without the field draws the
+                        seven rows it always did. A pale yellow row with a bar on the leading side, as the approved mockup. */}
+                    {previousBalance > 0 && (
+                      <div data-total-row="previous" className="flex justify-between px-3 py-1 text-[13px]" style={{ backgroundColor: "#fff3c4", boxShadow: `inset ${dir === "rtl" ? "-3px" : "3px"} 0 0 #e0a800` }}>
+                        <span data-total-label className="font-bold text-[#1c1b1f]">{labels.previousBalance || LABELS.previousBalance}</span>
+                        <span className="font-bold text-[#1c1b1f]">{iso(formatMoney(previousBalance, cur, lang))}</span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.34), color: contrastText(blendOnWhite(color, 0.34)) }}>
                       <span>{labels.amountPaid}</span>
                       <span>{iso(formatMoney(data.amountPaid ?? 0, cur, lang))}</span>
                     </div>
-                    <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: color, color: onColor }}>
-                      <span>{labels.balanceDue}</span>
-                      <span>{iso(formatBalanceDue(data.balanceDue ?? data.total, cur, lang))}</span>
-                    </div>
+                    {/* ADVANCE (CREDIT): money received over what the client owed takes the place of BALANCE DUE, in green. */}
+                    {advanceCredit > 0 ? (
+                      <div data-total-row="advance" className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: "#e3f7e8", color: "#0a6b2b" }}>
+                        <span>{labels.advanceCredit || LABELS.advanceCredit}</span>
+                        <span>{iso(formatMoney(advanceCredit, cur, lang))}</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: color, color: onColor }}>
+                        <span>{labels.balanceDue}</span>
+                        <span>{iso(formatBalanceDue(data.balanceDue ?? data.total, cur, lang))}</span>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

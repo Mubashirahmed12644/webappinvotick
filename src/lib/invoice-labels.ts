@@ -35,6 +35,10 @@ export type InvoiceLabels = {
   totalWithTax?: string;
   amountPaid: string;
   balanceDue: string;
+  /** A previous balance the client still owed on older invoices, printed between TOTAL and AMOUNT PAID. */
+  previousBalance: string;
+  /** Money received over what the client owed: replaces BALANCE DUE on the document. */
+  advanceCredit: string;
   notes: string;
   terms: string;
   paymentInstructions: string;
@@ -73,6 +77,8 @@ export const LABELS: InvoiceLabels = {
   total: "TOTAL",
   amountPaid: "AMOUNT PAID",
   balanceDue: "BALANCE DUE",
+  previousBalance: "PREVIOUS BALANCE",
+  advanceCredit: "ADVANCE (CREDIT)",
   notes: "Notes",
   terms: "Terms and Conditions",
   paymentInstructions: "Payment Instructions",

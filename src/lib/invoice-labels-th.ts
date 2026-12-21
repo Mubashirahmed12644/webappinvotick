@@ -41,6 +41,8 @@ export const TH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   total: "รวมทั้งสิ้น",
   amountPaid: "ชำระแล้ว",
   balanceDue: "ยอดค้างชำระ",
+  previousBalance: "ยอดค้างชำระก่อนหน้า",
+  advanceCredit: "เงินล่วงหน้า (เครดิต)",
   notes: "หมายเหตุ",
   terms: "ข้อกำหนดและเงื่อนไข",
   paymentInstructions: "วิธีการชำระเงิน",

@@ -42,6 +42,8 @@ export const ID_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   total: "TOTAL",
   amountPaid: "DIBAYAR",
   balanceDue: "SISA TAGIHAN",
+  previousBalance: "SALDO SEBELUMNYA",
+  advanceCredit: "UANG MUKA (KREDIT)",
   notes: "Catatan",
   terms: "Syarat dan ketentuan",
   paymentInstructions: "Instruksi pembayaran",

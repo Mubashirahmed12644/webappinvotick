@@ -38,6 +38,8 @@ export const ES_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   total: "TOTAL",
   amountPaid: "IMPORTE PAGADO",
   balanceDue: "SALDO PENDIENTE",
+  previousBalance: "SALDO ANTERIOR",
+  advanceCredit: "ANTICIPO (CRÉDITO)",
   notes: "Notas",
   terms: "Términos y condiciones",
   paymentInstructions: "Instrucciones de pago",

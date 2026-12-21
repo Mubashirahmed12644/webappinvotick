@@ -396,7 +396,14 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   // ── Totals ──
   const paid = data.amountPaid ?? 0;
   const balance = data.balanceDue ?? data.total;
-  const showPaid = !isEstimate && (paid !== 0 || balance !== data.total);
+  // Printed balances (owner, 2026-12-22): a previous balance adds one row between TOTAL and AMOUNT PAID; money received over what was
+  // owed replaces BALANCE DUE with ADVANCE (CREDIT). Absent or not more than zero = the rows and the header figure as ever.
+  const previousBalance = !isEstimate && data.previousBalance != null && data.previousBalance > 0 ? data.previousBalance : 0;
+  const advanceCredit = !isEstimate && data.advanceCredit != null && data.advanceCredit > 0 ? data.advanceCredit : 0;
+  const showPaid = !isEstimate && (paid !== 0 || balance !== data.total || previousBalance > 0 || advanceCredit > 0);
+  // The one figure a design's header shows where it names what is due: BALANCE DUE, or ADVANCE (CREDIT) when the client has paid ahead.
+  const dueLabelText = advanceCredit > 0 ? labels.advanceCredit || LABELS.advanceCredit : labels.balanceDue;
+  const dueAmountText = advanceCredit > 0 ? money(advanceCredit) : formatBalanceDue(balance, cur, lang);
   type TRow = { key: string; label: string; value: string; kind: "row" | "total" | "hero" | "paid" };
   const rows: TRow[] = [
     { key: "subtotal", label: labels.subTotal, value: money(data.subtotal), kind: "row" },
@@ -404,10 +411,13 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     ...(data.taxAmount || layout === "tax" ? [{ key: "tax", label: labels.tax, value: money(data.taxAmount), kind: "row" as const }] : []),
     ...(data.shippingCost ? [{ key: "shipping", label: labels.shipping, value: money(data.shippingCost), kind: "row" as const }] : []),
     { key: "total", label: totalLabel, value: money(data.total), kind: showPaid ? "total" : "hero" },
+    ...(previousBalance > 0 ? [{ key: "previous", label: labels.previousBalance || LABELS.previousBalance, value: money(previousBalance), kind: "row" as const }] : []),
     ...(showPaid
       ? [
           { key: "paid", label: labels.amountPaid, value: money(paid), kind: "paid" as const },
-          { key: "balance", label: labels.balanceDue, value: formatBalanceDue(balance, cur, lang), kind: "hero" as const },
+          advanceCredit > 0
+            ? { key: "advance", label: dueLabelText, value: dueAmountText, kind: "hero" as const }
+            : { key: "balance", label: labels.balanceDue, value: formatBalanceDue(balance, cur, lang), kind: "hero" as const },
         ]
       : []),
   ];
@@ -635,8 +645,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
       break;
     }
     case "hero": {
-      const amt = isEstimate ? money(data.total) : formatBalanceDue(balance, cur, lang);
-      const lab = isEstimate ? totalLabel : labels.balanceDue;
+      const amt = isEstimate ? money(data.total) : dueAmountText;
+      const lab = isEstimate ? totalLabel : dueLabelText;
       const heroW = contentW - s(28) * 2 - 200;
       header = (
         <div data-header style={{ paddingInline: padX, paddingTop: s(30) }}>
@@ -669,7 +679,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
           <p data-money={strong ? "" : undefined} style={{ fontSize: fit(v, (contentW - 40) / 4 - 24, f(strong ? 14 : 12.5)), fontWeight: strong ? 800 : 700, color: strong ? accentText : ink, whiteSpace: "nowrap", marginTop: 2, fontFamily: strong ? numberFont : font }}>{iso(v)}</p>
         </div>
       );
-      const due = isEstimate ? money(data.total) : formatBalanceDue(balance, cur, lang);
+      const due = isEstimate ? money(data.total) : dueAmountText;
       header = (
         <div data-header style={{ paddingInline: padX, paddingTop: s(34) }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: s(20) }}>
@@ -680,7 +690,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
             {cell(labels.invoiceNo, data.invoiceNumber)}
             {cell(labels.issueDate, formatDate(data.invoiceDate, lang))}
             {cell(data.dueDate ? labels.dueDate : labels.poNo, data.dueDate ? formatDate(data.dueDate, lang) : data.poNumber ?? "—")}
-            {cell(isEstimate ? totalLabel : labels.balanceDue, due, true)}
+            {cell(isEstimate ? totalLabel : dueLabelText, due, true)}
           </div>
         </div>
       );
@@ -832,7 +842,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   if (compose) {
     return renderCompose({
       cs: compose, tk, data, tpl, f, s, ink, paper, muted, line, labels, rtl, dir, padX, contentW, hasLogo, logo, isEstimate,
-      titleText, accent, accentText, money, dueText: formatBalanceDue(balance, cur, lang), totalLabel, headingFont, numberFont,
+      titleText, accent, accentText, money, dueText: dueAmountText, dueLabelText, totalLabel, headingFont, numberFont,
       font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
       hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, remarksBlock,
       remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation, paperless: !!p.paperless,

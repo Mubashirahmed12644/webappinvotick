@@ -50,6 +50,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "扫描下载 Invotick",
   },
   "ja": {
+    previousBalance: "前回残高",
+    advanceCredit: "前受金（クレジット）",
     from: "請求元",
     billTo: "請求先",
     dueDate: "支払期限",
@@ -124,6 +126,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "Escaneie para baixar o Invotick",
   },
   "ru": {
+    previousBalance: "ПРЕДЫДУЩИЙ ОСТАТОК",
+    advanceCredit: "АВАНС (КРЕДИТ)",
     from: "Поставщик",
     billTo: "Покупатель",
     invoiceDetails: "Сведения о счете",
@@ -161,6 +165,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "Invotick डाउनलोड करने के लिए स्कैन करें",
   },
   "bn": {
+    previousBalance: "পূর্ববর্তী বকেয়া",
+    advanceCredit: "অগ্রিম (ক্রেডিট)",
     billTo: "বিল প্রাপক",
     issueDate: "ইস্যুর তারিখ",
     dueDate: "পরিশোধের শেষ তারিখ",
@@ -191,6 +197,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "Tanda Tangan Berwenang",
   },
   "ms": {
+    previousBalance: "BAKI TERDAHULU",
+    advanceCredit: "BAYARAN AWAL (KREDIT)",
     from: "Daripada",
     billTo: "Bil Kepada",
     invoiceNo: "No. Invois",
@@ -226,6 +234,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "สแกนเพื่อดาวน์โหลด Invotick",
   },
   "km": {
+    previousBalance: "សមតុល្យមុន",
+    advanceCredit: "ប្រាក់កក់មុន (ឥណទាន)",
     from: "អ្នកលក់",
     billTo: "អ្នកទិញ",
     invoiceDetails: "ព័ត៌មានលម្អិតវិក្កយបត្រ",
@@ -259,6 +269,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "အခွင့်အာဏာရှိသူ၏ လက်မှတ်",
   },
   "lo": {
+    previousBalance: "ຍອດຄ້າງກ່ອນໜ້າ",
+    advanceCredit: "ເງິນລ່ວງໜ້າ (ເຄຣດິດ)",
     billTo: "ລູກຄ້າ",
     invoiceNo: "ເລກທີໃບເກັບເງິນ",
     poNo: "ເລກທີໃບສັ່ງຊື້",
@@ -278,6 +290,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "ໝາຍເຫດ",
   },
   "sw": {
+    previousBalance: "SALIO LA AWALI",
+    advanceCredit: "MALIPO YA MBELE (KREDITI)",
     billTo: "Kwa Mteja",
     dueDate: "Tarehe ya Kulipa",
     colSn: "Na.",
@@ -290,6 +304,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "Maelezo",
   },
   "am": {
+    previousBalance: "ቀዳሚ ቀሪ ሂሳብ",
+    advanceCredit: "ቅድመ ክፍያ (ክሬዲት)",
     invoice: "የክፍያ መጠየቂያ",
     billTo: "ለደንበኛ",
     dueDate: "የመክፈያ ቀን",
@@ -313,6 +329,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "Behörig underskrift",
   },
   "et": {
+    previousBalance: "VARASEM JÄÄK",
+    advanceCredit: "EELMAKSE (KREEDIT)",
     from: "Müüja",
     billTo: "Ostja",
     invoiceDetails: "Arve andmed",
@@ -328,6 +346,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "Märkused",
   },
   "gu": {
+    previousBalance: "અગાઉનું બાકી",
+    advanceCredit: "એડવાન્સ (ક્રેડિટ)",
     invoice: "ઇન્વોઇસ",
     billTo: "બિલ મેળવનાર",
     issueDate: "જારી તારીખ",
@@ -342,6 +362,8 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "ટિપ્પણી",
   },
   "ne": {
+    previousBalance: "अघिल्लो बाँकी",
+    advanceCredit: "अग्रिम (क्रेडिट)",
     billTo: "ग्राहक",
     invoiceDetails: "बीजक विवरण",
     invoiceNo: "बीजक नं.",

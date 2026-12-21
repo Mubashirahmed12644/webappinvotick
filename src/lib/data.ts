@@ -487,6 +487,16 @@ export interface InvoiceRenderData {
   total: number;
   amountPaid?: number | null;
   balanceDue?: number | null;
+  /**
+   * What the client's OLDER invoices owed before this invoice's own receipts (owner, 2026-12-22). More than zero prints one
+   * PREVIOUS BALANCE row between TOTAL and AMOUNT PAID. Absent (every snapshot from before) prints exactly the rows it always did.
+   */
+  previousBalance?: number | null;
+  /**
+   * Money received over what the client owed. More than zero replaces the BALANCE DUE row with ADVANCE (CREDIT) and this figure;
+   * `balanceDue` is then 0. Absent prints BALANCE DUE as ever (a negative `balanceDue` of an older snapshot still prints in brackets).
+   */
+  advanceCredit?: number | null;
   paymentStatus?: string | null;
   /** An invoice's Remarks: drawn near the top. */
   notes?: string | null;

@@ -38,6 +38,8 @@ export const ZH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   total: "合计",
   amountPaid: "已付金额",
   balanceDue: "应付余额",
+  previousBalance: "前期欠款",
+  advanceCredit: "预收款（贷项）",
   notes: "备注",
   terms: "条款和条件",
   paymentInstructions: "付款说明",

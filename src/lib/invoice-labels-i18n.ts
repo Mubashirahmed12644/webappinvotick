@@ -35,6 +35,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "合计",
     "amountPaid": "已付金额",
     "balanceDue": "应付余额",
+    "previousBalance": "前期欠款",
+    "advanceCredit": "预收款（贷项）",
     "notes": "备注",
     "terms": "条款和条件",
     "paymentInstructions": "付款说明",
@@ -71,6 +73,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "totalWithTax": "TOTAL TTC",
     "amountPaid": "MONTANT PAYÉ",
     "balanceDue": "RESTE À PAYER",
+    "previousBalance": "SOLDE PRÉCÉDENT",
+    "advanceCredit": "AVANCE (CRÉDIT)",
     "notes": "Notes",
     "terms": "Conditions générales",
     "paymentInstructions": "Instructions de paiement",
@@ -106,6 +110,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "الإجمالي",
     "amountPaid": "المبلغ المدفوع",
     "balanceDue": "المبلغ المستحق",
+    "previousBalance": "الرصيد السابق",
+    "advanceCredit": "دفعة مقدمة (رصيد دائن)",
     "notes": "ملاحظات",
     "terms": "الشروط والأحكام",
     "paymentInstructions": "تعليمات الدفع",
@@ -141,6 +147,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "جمع کل",
     "amountPaid": "مبلغ پرداخت‌شده",
     "balanceDue": "مانده قابل پرداخت",
+    "previousBalance": "مانده قبلی",
+    "advanceCredit": "پیش‌پرداخت (بستانکار)",
     "notes": "یادداشت‌ها",
     "terms": "شرایط و ضوابط",
     "paymentInstructions": "دستورالعمل پرداخت",
@@ -176,6 +184,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "TOTAL",
     "amountPaid": "IMPORTE PAGADO",
     "balanceDue": "SALDO PENDIENTE",
+    "previousBalance": "SALDO ANTERIOR",
+    "advanceCredit": "ANTICIPO (CRÉDITO)",
     "notes": "Notas",
     "terms": "Términos y condiciones",
     "paymentInstructions": "Instrucciones de pago",
@@ -211,6 +221,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "TOTAL",
     "amountPaid": "VALOR PAGO",
     "balanceDue": "VALOR EM DÍVIDA",
+    "previousBalance": "SALDO ANTERIOR",
+    "advanceCredit": "ADIANTAMENTO (CRÉDITO)",
     "notes": "Observações",
     "terms": "Termos e condições",
     "paymentInstructions": "Instruções de pagamento",
@@ -246,6 +258,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "TOTAL",
     "amountPaid": "DIBAYAR",
     "balanceDue": "SISA TAGIHAN",
+    "previousBalance": "SALDO SEBELUMNYA",
+    "advanceCredit": "UANG MUKA (KREDIT)",
     "notes": "Catatan",
     "terms": "Syarat dan ketentuan",
     "paymentInstructions": "Instruksi pembayaran",
@@ -289,7 +303,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "បង្កើតវិក្កយបត្រវិជ្ជាជីវៈក្នុងរយៈពេលប៉ុន្មានវិនាទី",
     "footerScan": "ស្កេនដើម្បីទាញយក Invotick",
     "footerContact": "ទាក់ទងមកយើង",
-    "remarks": "សម្គាល់"
+    "remarks": "សម្គាល់",
+    "previousBalance": "សមតុល្យមុន",
+    "advanceCredit": "ប្រាក់កក់មុន (ឥណទាន)"
   },
   "th": {
     "invoice": "ใบแจ้งหนี้",
@@ -316,6 +332,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "รวมทั้งสิ้น",
     "amountPaid": "ชำระแล้ว",
     "balanceDue": "ยอดค้างชำระ",
+    "previousBalance": "ยอดค้างชำระก่อนหน้า",
+    "advanceCredit": "เงินล่วงหน้า (เครดิต)",
     "notes": "หมายเหตุ",
     "terms": "ข้อกำหนดและเงื่อนไข",
     "paymentInstructions": "วิธีการชำระเงิน",
@@ -351,6 +369,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "कुल",
     "amountPaid": "भुगतान की गई राशि",
     "balanceDue": "बकाया राशि",
+    "previousBalance": "पिछला बकाया",
+    "advanceCredit": "अग्रिम (क्रेडिट)",
     "notes": "नोट्स",
     "terms": "नियम और शर्तें",
     "paymentInstructions": "भुगतान के निर्देश",
@@ -394,7 +414,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "በሰከንዶች ውስጥ ሙያዊ የክፍያ መጠየቂያዎችን ይፍጠሩ",
     "footerScan": "Invotick ለማውረድ ይቃኙ",
     "footerContact": "ያግኙን",
-    "remarks": "ማሳሰቢያ"
+    "remarks": "ማሳሰቢያ",
+    "previousBalance": "ቀዳሚ ቀሪ ሂሳብ",
+    "advanceCredit": "ቅድመ ክፍያ (ክሬዲት)"
   },
   "my": {
     "invoice": "ငွေတောင်းခံလွှာ",
@@ -421,6 +443,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "စုစုပေါင်း",
     "amountPaid": "ပေးချေပြီးငွေ",
     "balanceDue": "ပေးရန်ကျန်ငွေ",
+    "previousBalance": "ယခင်လက်ကျန်ငွေ",
+    "advanceCredit": "ကြိုတင်ငွေ (ခရက်ဒစ်)",
     "notes": "မှတ်ချက်များ",
     "terms": "စည်းကမ်းနှင့် သတ်မှတ်ချက်များ",
     "paymentInstructions": "ငွေပေးချေရန် ညွှန်ကြားချက်များ",
@@ -464,7 +488,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "Unda ankara za kitaalamu kwa sekunde",
     "footerScan": "Skani ili kupakua Invotick",
     "footerContact": "Wasiliana nasi",
-    "remarks": "Maelezo"
+    "remarks": "Maelezo",
+    "previousBalance": "SALIO LA AWALI",
+    "advanceCredit": "MALIPO YA MBELE (KREDITI)"
   },
   "de": {
     "invoice": "Rechnung",
@@ -492,6 +518,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "totalWithTax": "GESAMT (BRUTTO)",
     "amountPaid": "BEZAHLT",
     "balanceDue": "OFFENER BETRAG",
+    "previousBalance": "VORHERIGER SALDO",
+    "advanceCredit": "VORAUSZAHLUNG (GUTHABEN)",
     "notes": "Anmerkungen",
     "terms": "Geschäftsbedingungen",
     "paymentInstructions": "Zahlungshinweise",
@@ -535,7 +563,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "プロフェッショナルな請求書を数秒で作成",
     "footerScan": "スキャンして Invotick をダウンロード",
     "footerContact": "お問い合わせ",
-    "remarks": "備考"
+    "remarks": "備考",
+    "previousBalance": "前回残高",
+    "advanceCredit": "前受金（クレジット）"
   },
   "lo": {
     "invoice": "ໃບເກັບເງິນ",
@@ -570,7 +600,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "ສ້າງໃບເກັບເງິນແບບມືອາຊີບໃນວິນາທີ",
     "footerScan": "ສະແກນເພື່ອດາວໂຫລດ Invotick",
     "footerContact": "ຕິດຕໍ່ພວກເຮົາ",
-    "remarks": "ໝາຍເຫດ"
+    "remarks": "ໝາຍເຫດ",
+    "previousBalance": "ຍອດຄ້າງກ່ອນໜ້າ",
+    "advanceCredit": "ເງິນລ່ວງໜ້າ (ເຄຣດິດ)"
   },
   "ru": {
     "invoice": "Счет",
@@ -605,7 +637,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "Создавайте профессиональные счета за считанные секунды",
     "footerScan": "Сканируйте, чтобы скачать Invotick",
     "footerContact": "Связаться с нами",
-    "remarks": "Примечания"
+    "remarks": "Примечания",
+    "previousBalance": "ПРЕДЫДУЩИЙ ОСТАТОК",
+    "advanceCredit": "АВАНС (КРЕДИТ)"
   },
   "sv": {
     "invoice": "Faktura",
@@ -633,6 +667,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "totalWithTax": "TOTALT INKL. MOMS",
     "amountPaid": "BETALT",
     "balanceDue": "ATT BETALA",
+    "previousBalance": "TIDIGARE SALDO",
+    "advanceCredit": "FÖRSKOTT (TILLGODOHAVANDE)",
     "notes": "Anteckningar",
     "terms": "Villkor",
     "paymentInstructions": "Betalningsinformation",
@@ -676,7 +712,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "Looge professionaalseid arveid sekunditega",
     "footerScan": "Invotick allalaadimiseks skannige",
     "footerContact": "Võtke meiega ühendust",
-    "remarks": "Märkused"
+    "remarks": "Märkused",
+    "previousBalance": "VARASEM JÄÄK",
+    "advanceCredit": "EELMAKSE (KREEDIT)"
   },
   "bn": {
     "invoice": "চালান",
@@ -711,7 +749,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "সেকেন্ডের মধ্যে পেশাদার চালান তৈরি করুন",
     "footerScan": "Invotick ডাউনলোড করতে স্ক্যান করুন",
     "footerContact": "যোগাযোগ করুন",
-    "remarks": "মন্তব্য"
+    "remarks": "মন্তব্য",
+    "previousBalance": "পূর্ববর্তী বকেয়া",
+    "advanceCredit": "অগ্রিম (ক্রেডিট)"
   },
   "nl": {
     "invoice": "Factuur",
@@ -739,6 +779,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "totalWithTax": "TOTAAL INCL. BTW",
     "amountPaid": "BETAALD",
     "balanceDue": "TE BETALEN",
+    "previousBalance": "VORIG SALDO",
+    "advanceCredit": "VOORUITBETAALD (TEGOED)",
     "notes": "Opmerkingen",
     "terms": "Voorwaarden",
     "paymentInstructions": "Betaalinstructies",
@@ -782,7 +824,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "સેકન્ડોમાં વ્યાવસાયિક ઇન્વૉઇસ બનાવો",
     "footerScan": "Invotick ડાઉનલોડ કરવા માટે સ્કેન કરો",
     "footerContact": "અમારો સંપર્ક કરો",
-    "remarks": "ટિપ્પણી"
+    "remarks": "ટિપ્પણી",
+    "previousBalance": "અગાઉનું બાકી",
+    "advanceCredit": "એડવાન્સ (ક્રેડિટ)"
   },
   "ms": {
     "invoice": "Invois",
@@ -817,7 +861,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "Buat invois profesional dalam beberapa saat",
     "footerScan": "Imbas untuk memuat turun Invotick",
     "footerContact": "Hubungi kami",
-    "remarks": "Catatan"
+    "remarks": "Catatan",
+    "previousBalance": "BAKI TERDAHULU",
+    "advanceCredit": "BAYARAN AWAL (KREDIT)"
   },
   "ne": {
     "invoice": "बीजक",
@@ -852,7 +898,9 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "footerTagline": "सेकेन्डमै व्यावसायिक बीजक बनाउनुहोस्",
     "footerScan": "Invotick डाउनलोड गर्न स्क्यान गर्नुहोस्",
     "footerContact": "हामीलाई सम्पर्क गर्नुहोस्",
-    "remarks": "कैफियत"
+    "remarks": "कैफियत",
+    "previousBalance": "अघिल्लो बाँकी",
+    "advanceCredit": "अग्रिम (क्रेडिट)"
   },
   "pl": {
     "invoice": "Faktura",
@@ -879,6 +927,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "RAZEM",
     "amountPaid": "ZAPŁACONO",
     "balanceDue": "DO ZAPŁATY",
+    "previousBalance": "POPRZEDNIE SALDO",
+    "advanceCredit": "ZALICZKA (NADPŁATA)",
     "notes": "Uwagi",
     "terms": "Warunki",
     "paymentInstructions": "Informacje o płatności",
@@ -914,6 +964,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "TOPLAM",
     "amountPaid": "ÖDENEN",
     "balanceDue": "KALAN TUTAR",
+    "previousBalance": "ÖNCEKİ BAKİYE",
+    "advanceCredit": "AVANS (ALACAK)",
     "notes": "Notlar",
     "terms": "Şartlar ve koşullar",
     "paymentInstructions": "Ödeme bilgileri",
@@ -949,6 +1001,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "合计",
     "amountPaid": "已付金额",
     "balanceDue": "应付余额",
+    "previousBalance": "前期欠款",
+    "advanceCredit": "预收款（贷项）",
     "notes": "备注",
     "terms": "条款和条件",
     "paymentInstructions": "付款说明",
@@ -984,6 +1038,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "total": "کل رقم",
     "amountPaid": "ادا شدہ رقم",
     "balanceDue": "بقایا رقم",
+    "previousBalance": "سابقہ بقایا رقم",
+    "advanceCredit": "ایڈوانس (کریڈٹ)",
     "notes": "نوٹ",
     "terms": "شرائط و ضوابط",
     "paymentInstructions": "ادائیگی کی تفصیل",

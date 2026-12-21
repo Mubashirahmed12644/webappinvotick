@@ -55,6 +55,8 @@ export const UR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   total: "کل رقم",
   amountPaid: "ادا شدہ رقم",
   balanceDue: "بقایا رقم",
+  previousBalance: "سابقہ بقایا رقم",
+  advanceCredit: "ایڈوانس (کریڈٹ)",
   notes: "نوٹ",
   terms: "شرائط و ضوابط",
   paymentInstructions: "ادائیگی کی تفصیل",

@@ -42,6 +42,8 @@ export const NL_LABELS: Required<InvoiceLabels> = {
   totalWithTax: "TOTAAL INCL. BTW",
   amountPaid: "BETAALD",
   balanceDue: "TE BETALEN",
+  previousBalance: "VORIG SALDO",
+  advanceCredit: "VOORUITBETAALD (TEGOED)",
   notes: "Opmerkingen",
   terms: "Voorwaarden",
   paymentInstructions: "Betaalinstructies",
