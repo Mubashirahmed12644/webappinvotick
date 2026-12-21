@@ -15,6 +15,7 @@ import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
 import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
+import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 
 /**
  * The catalogue's layout engines (src/lib/invoice-templates). One component, eleven arrangements of the same
@@ -78,7 +79,32 @@ function fit(text: string, width: number, base: number): number {
   return need <= width ? base : Math.max(Math.min(base, MIN_PX), base * 0.55, Math.floor((width / (text.length * CHAR_EM)) * 10) / 10);
 }
 
+/**
+ * The catalogue design, plus the person's own Header and Background when they chose any (userLayers.ts). With neither chosen this is
+ * the design itself, untouched. With one, the design keeps its paper colour on THIS wrapper and draws transparent, so the page
+ * wash can sit between the paper and the content; the header strip is an ordinary block above the masthead of page 1, so the
+ * paging frame measures it with everything else. Neither layer has text on it.
+ */
 export function TemplateDocument(p: Props) {
+  const layers = userLayersOf(p.data, p.tpl.tokens, imageProxyUrl);
+  if (!layers) return <TemplateDocumentBody {...p} />;
+  const page1 = !p.continued && !p.continuation;
+  return (
+    <div data-user-layers style={{ background: p.tpl.tokens.paper, position: "relative", display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0, isolation: "isolate" }}>
+      {layers.page && (
+        <div aria-hidden data-layer data-user-page={layers.page.kind} style={{ position: "absolute", top: 0, insetInline: 0, bottom: -400, zIndex: -1, pointerEvents: "none", opacity: layers.page.opacity,
+          ...(layers.page.kind === "fill" ? { background: layers.page.css } : { backgroundImage: `url("${layers.page.url}")`, backgroundSize: "cover", backgroundPosition: "center" }) }} />
+      )}
+      {page1 && layers.header && (
+        <div aria-hidden data-layer data-user-header={layers.header.kind} style={{ flex: "none", height: layers.header.height, width: "100%",
+          ...(layers.header.kind === "fill" ? { background: layers.header.css } : { backgroundImage: `url("${layers.header.url}")`, backgroundSize: "cover", backgroundPosition: "center 30%" }) }} />
+      )}
+      <TemplateDocumentBody {...p} paperless />
+    </div>
+  );
+}
+
+function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const { data, tpl, hideSummary, hideStamp, hideSignature, continuation, continued } = p;
   const tk: TemplateTokens = tpl.tokens;
   const layout = tpl.entry.layoutId;
@@ -798,7 +824,7 @@ export function TemplateDocument(p: Props) {
       <div aria-hidden data-layer style={{ position: "absolute", top: 0, insetInline: 0, height: 6, background: accent }} />
     ) : null;
 
-  const rootStyle: CSSProperties = { background: paper, color: ink, fontFamily: font, position: "relative", display: "flex", flexDirection: "column", flex: "1 1 auto", overflow: "hidden", minHeight: 0 };
+  const rootStyle: CSSProperties = { background: p.paperless ? "transparent" : paper, color: ink, fontFamily: font, position: "relative", display: "flex", flexDirection: "column", flex: "1 1 auto", overflow: "hidden", minHeight: 0 };
   const rootAttrs = { dir, "data-template": tpl.entry.id, "data-layout": layout, "data-density": tpl.density };
   const footer = p.hideFooter || footerMode(data) === "none" ? null : <div style={{ marginTop: "auto", paddingInline: 32 }}>{p.footer}</div>;
 
@@ -809,7 +835,7 @@ export function TemplateDocument(p: Props) {
       titleText, accent, accentText, money, dueText: formatBalanceDue(balance, cur, lang), totalLabel, headingFont, numberFont,
       font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
       hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, remarksBlock,
-      remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation,
+      remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation, paperless: !!p.paperless,
     });
   }
 

@@ -1,4 +1,4 @@
-import { blendOnWhite, relativeLuminance } from "@/lib/format";
+import { blendOnWhite, relativeLuminance } from "../format.ts";
 
 export function parse(hex: string): [number, number, number] {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());

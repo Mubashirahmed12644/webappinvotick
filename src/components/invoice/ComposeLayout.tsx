@@ -842,7 +842,12 @@ export function renderCompose(c: any): ReactNode {
       layers.push(edge({ top: 0, insetInline: 0, height: 5, background: accent }, "tl"), edge({ bottom: 22, insetInline: padS, height: 1, background: line }, "bl"));
     } else if (F === "gutter") {
       layers.push(edge({ top: 0, bottom: 0, insetInlineStart: padS - 14, width: 1, background: tint(accent, 0.3, paper) }, "g"));
-      for (let i = 0; i < 6; i++) layers.push(edge({ top: 120 + i * 170, insetInlineStart: padS - 18, width: 9, height: 9, background: i % 2 ? acc2 : accent, transform: "rotate(45deg)" }, `d${i}`));
+      const diamonds = [];
+      for (let i = 0; i < 6; i++) diamonds.push(edge({ top: 120 + i * 170, insetInlineStart: padS - 18, width: 9, height: 9, background: i % 2 ? acc2 : accent, transform: "rotate(45deg)" }, `d${i}`));
+      // With the person's own header strip the page body is shorter, and a diamond past its end would be measured as the page
+      // overflowing: they are drawn inside a box that ends where the body does (only then, so an untouched design is as it was).
+      if (c.paperless) layers.push(<div key="dm" data-layer aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>{diamonds}</div>);
+      else layers.push(...diamonds);
     }
     return layers;
   };

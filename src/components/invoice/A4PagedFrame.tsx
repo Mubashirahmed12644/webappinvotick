@@ -15,6 +15,7 @@ import { clampFrac, dragFrac, screenPerSheet } from "@/lib/overlay-drag";
 import { PRINT_SCALE } from "@/lib/print-inset";
 import type { InvoiceRenderData } from "@/lib/data";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
+import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 
 /**
  * Renders an invoice across ONE OR MORE A4 pages (794×1123). The banner header, the
@@ -457,6 +458,8 @@ export function A4PagedFrame({
   const laterWithRef = useRef<HTMLDivElement>(null);
   const laterNoRef = useRef<HTMLDivElement>(null);
   const allItems = tpl ? data.items : undefined;
+  // The person's own page wash on a catalogue design runs under the footer band too, so the band is not a white stripe across it.
+  const userWash = !!(tpl && userLayersOf(data, tpl.tokens, imageProxyUrl)?.page);
   const footerMeasureRef = useRef<HTMLDivElement>(null);
   const flowMeasureRef = useRef<HTMLDivElement>(null);
   const summarySheetRef = useRef<HTMLDivElement>(null);
@@ -912,7 +915,7 @@ export function A4PagedFrame({
       {/* Footer band pinned FOOTER_BOTTOM_MARGIN above the sheet's bottom edge (equal to
           its 32px side inset). No pageLabel here — it sits in the margin below. */}
       {branded && (
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: "#fff", paddingLeft: 32, paddingRight: 32 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: userWash ? "transparent" : "#fff", paddingLeft: 32, paddingRight: 32 }}>
           <InvoiceFooter
             qrDataUrl={qrDataUrl}
             labels={docLabels}

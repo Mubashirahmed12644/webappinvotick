@@ -102,6 +102,13 @@ export interface TemplateTokens {
   padRows: boolean;
   /** Logo height in sheet px at normal density. */
   logoSize: number;
+  /**
+   * The person's OWN header fill for a design: "#RRGGBB" (plain) or "#RRGGBB>#RRGGBB" (a gradient, top to bottom). Never set by a
+   * catalogue entry, only by the document (`templateTokens`). When set, a colour strip is drawn above the design's masthead.
+   */
+  userHeaderFill?: string;
+  /** The person's OWN page fill, same two forms. Drawn behind the whole page as a wash (see userLayers.ts for the clamp). */
+  userPageFill?: string;
 }
 
 export type Family =
