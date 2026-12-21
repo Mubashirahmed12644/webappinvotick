@@ -11,6 +11,7 @@ import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { QrSvg } from "./QrSvg";
 import { GeneratedLogo } from "./GeneratedLogo";
+import { UploadedLogo } from "./UploadedLogo";
 import { TemplateDocument } from "./TemplateDocument";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
 import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
@@ -131,11 +132,12 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
       <div className="relative flex shrink-0 items-center justify-between gap-4 px-8" style={{ height: 165, backgroundColor: headerUrl ? undefined : backgroundUrl ? "transparent" : color }}>
         {headerUrl && <img src={headerUrl} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "center 30%" }} />}
         <div className="relative z-10">
-          {/* Logo drawn directly (native LogoModule clipShape=NONE) — no white box/border. */}
+          {/* Logo drawn directly, no white box/border, as a CIRCLE by default like every design (owner, 2026-12-21);
+              the native LogoModule clips to a circle too (its default). */}
           {generatedLogo ? (
-            <GeneratedLogo name={generatedLogo} accent={color} headerLight={headerLight} size={112} />
+            <GeneratedLogo name={generatedLogo} accent={color} headerLight={headerLight} size={112} round />
           ) : (
-            logoUrl && <img src={logoUrl} alt="" className="h-[112px] w-auto object-contain" />
+            logoUrl && <UploadedLogo url={logoUrl} size={112} />
           )}
         </div>
         {t.title && (

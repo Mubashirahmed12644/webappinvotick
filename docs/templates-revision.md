@@ -91,3 +91,15 @@ afterwards only shows on a link shared (or re-shared) after the deploy. Saved in
 2. Deploy the web with the same commit (offline and online HTML must change together).
 3. Picker wiring in the app (the 50 designs are not yet selectable there).
 4. Shared-invoice snapshots are frozen: old links do not pick up the new layout until re-shared.
+
+## Legacy looks: the logo is a circle too (2026-12-21)
+
+The owner's rule is "the primary logo in every header is a circle; a square is something the user would apply himself". The 50 new designs got it first (9f6c4d2); the ten legacy looks (`InvoiceDocument.tsx`) now follow, through the same two shared pieces:
+`GeneratedLogo round` (the app's initials mark) and `UploadedLogo` (an uploaded picture held whole in a round box, never cropped to fill). No square option exists in the presentation JSON, so none is honoured.
+
+* Before: legacy generated mark = square tile 109x109; uploaded picture = unclipped `<img>` up to 112 px tall.
+* After: both a circle 109x109 (`node scripts/template-audit/logos.mjs --legacy`). A wide wordmark now sits whole inside the circle, so it is smaller than before.
+* Legacy audit, same bundle before and after: 170 cases, 40 failed, the same 40 (out-of-box 1,010, overlap 40): not one more. Paged-rows guard: 314 documents OK. Structure: 50 distinct.
+* The footer's own-logo tile (the "own footer" band at the page bottom) is not the primary header logo and is unchanged.
+* The english-golden files (`scripts/checks/golden`) were rewritten once: the only difference is the print paper-frame CSS added in f134235 (14 lines in each `paged`/`share` file; the bare `document` files, which carry no logo, are unchanged). They had been failing since f134235.
+* Already-saved invoices with a legacy look show the circle logo when reopened or re-exported in the app; share links already sent stay frozen until re-shared.

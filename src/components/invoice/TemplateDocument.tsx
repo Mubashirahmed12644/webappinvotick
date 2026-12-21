@@ -13,6 +13,7 @@ import type { FontKey, ResolvedTemplate, TemplateTokens } from "@/lib/invoice-te
 import { contrast, inkOn, isLight, readableOn, tint } from "@/lib/invoice-templates/colors";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import { GeneratedLogo } from "./GeneratedLogo";
+import { UploadedLogo } from "./UploadedLogo";
 import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
 
 /**
@@ -137,9 +138,7 @@ export function TemplateDocument(p: Props) {
     generatedLogo ? (
       <GeneratedLogo name={generatedLogo} accent={accent} headerLight={isLight(behind)} size={size} round />
     ) : logoUrl ? (
-      <div data-logo-plate style={{ width: size, height: size, borderRadius: "50%", background: opts?.plate ? paper : "transparent", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxSizing: "border-box", padding: opts?.plate ? Math.round(size * 0.14) : 0, flex: "none" }}>
-        <img data-logo src={logoUrl} alt="" style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", display: "block" }} />
-      </div>
+      <UploadedLogo url={logoUrl} size={size} plate={opts?.plate} paper={paper} />
     ) : null;
   const hasLogo = !!(generatedLogo || logoUrl);
 

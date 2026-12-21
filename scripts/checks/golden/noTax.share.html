@@ -9,6 +9,20 @@
         .a4-frame::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.28); border-radius: 4px; }
         .a4-frame::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.42); }
         .a4-frame { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.28) transparent; }
+        /* THE PAPER FRAME — one rule for everything that goes to paper (owner, 2026-12-21: "when printing, it must not
+           look like the design is cut"). On paper the sheet already sits inside a white margin (PRINT_SCALE below, 8 mm
+           at the sides, 11 mm top and bottom), but a full-bleed header band, hero fill, rail or footer band ended at that
+           margin as a bare square edge: it looked sliced, not placed. So whatever runs to the sheet's edge now ends in
+           a rounded corner with a hairline round the whole sheet — the page reads as a card set on the paper, on all four
+           sides, whatever the design draws inside it. Applies to the browser's print dialog (@media print) and to the
+           app's PDF, which draws the screen layout and so cannot see @media print: the app sets data-paper on <html>
+           before it draws. The screen view stays as designed. */
+        @media print {
+          .a4-sheet { border-radius: 16px !important; overflow: hidden !important; }
+          .a4-sheet::after { content: ""; position: absolute; inset: 0; border: 1.5px solid rgba(15,23,42,0.22); border-radius: 16px; pointer-events: none; z-index: 60; }
+        }
+        html[data-paper] .a4-sheet { border-radius: 16px !important; overflow: hidden !important; }
+        html[data-paper] .a4-sheet::after { content: ""; position: absolute; inset: 0; border: 1.5px solid rgba(15,23,42,0.22); border-radius: 16px; pointer-events: none; z-index: 60; }
         @media print {
           @page { size: A4; margin: 0; }
           /* Sizes come from the paper, never the screen: a root of height 100% is one printed page tall, in Chrome and

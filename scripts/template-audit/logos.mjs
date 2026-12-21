@@ -1,6 +1,6 @@
 // What shape does each design draw the logo in? One line per design: the generated logo (the app's own initials mark) and an
 // uploaded picture, as the laid-out page has them — circle, square tile or unclipped box — and the logo's box in sheet px.
-//   node scripts/template-audit/logos.mjs --bundle FILE [--json OUT]
+//   node scripts/template-audit/logos.mjs --bundle FILE [--json OUT] [--legacy]   (--legacy: the ten legacy looks instead of the 50)
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -31,7 +31,7 @@ const PROBE = String.raw`(() => {
 const { RENDERABLE } = await import(pathToFileURL(join(root, "src/lib/invoice-templates/catalogue.ts")).href);
 const b = await openRenderer(arg("--bundle"));
 const out = [];
-for (const e of RENDERABLE.filter((x) => x.layoutId !== "legacy")) {
+for (const e of RENDERABLE.filter((x) => (args.includes("--legacy") ? x.layoutId === "legacy" : x.layoutId !== "legacy"))) {
   const row = { id: e.id, header: e.compose?.header ?? e.layoutId };
   for (const [label, profile] of [["generated", "stress"], ["uploaded", "full"]]) {
     await b.evaluate(`(${SETTLE_AND_CHECK})(${JSON.stringify(JSON.stringify(inlineAssets(makeDoc({ templateKey: e.id, density: "normal", count: 6, profile }))))})`);
