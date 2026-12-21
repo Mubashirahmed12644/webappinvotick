@@ -1,6 +1,7 @@
 "use client";
 
 import { footerMode } from "@/lib/invotick-footer";
+import { latchOnRemove, latchOnUrl, startLatch } from "@/lib/overlay-removal";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { FLOW, FooterControlButton, InvoiceDocument, InvoiceFooter, ITEM_ROW_MIN_H, ownFooterProps } from "./InvoiceDocument";
@@ -550,8 +551,16 @@ export function A4PagedFrame({
   const sigShown = clampFrac(sigFrac, sigSizePx, SHEET_W, SHEET_H);
   const [selectedOverlay, setSelectedOverlay] = useState<"stamp" | "signature" | null>(null);
   // Local removal — hides the overlay immediately; the app persists it via onStamp/SignatureRemove.
-  const [stampRemoved, setStampRemoved] = useState(false);
-  const [signatureRemoved, setSignatureRemoved] = useState(false);
+  // Remembered against the picture removed, and let go when the app sends another (or none): a flag that stayed set hid every
+  // stamp applied after a removal (owner, 2026-12-21). Adjusting state during render is React's own pattern for this.
+  const [stampLatchState, setStampLatch] = useState(() => startLatch(stampUrl));
+  const stampLatch = latchOnUrl(stampLatchState, stampUrl);
+  if (stampLatch !== stampLatchState) setStampLatch(stampLatch);
+  const stampRemoved = stampLatch.removed;
+  const [signatureLatchState, setSignatureLatch] = useState(() => startLatch(signatureUrl));
+  const signatureLatch = latchOnUrl(signatureLatchState, signatureUrl);
+  if (signatureLatch !== signatureLatchState) setSignatureLatch(signatureLatch);
+  const signatureRemoved = signatureLatch.removed;
 
   const totalItems = data.items.length;
 
@@ -1096,7 +1105,7 @@ export function A4PagedFrame({
                           sheetH={SHEET_H}
                           onSelect={() => setSelectedOverlay("signature")}
                           onCommit={(x, y) => { sigIsUsers.current = true; setSigFrac({ x, y }); onSignatureMove?.(x, y); }}
-                          onRemove={() => { setSignatureRemoved(true); setSelectedOverlay(null); onSignatureRemove?.(); }}
+                          onRemove={() => { setSignatureLatch(latchOnRemove(signatureLatch)); setSelectedOverlay(null); onSignatureRemove?.(); }}
                         />
                       ) : (
                         <StaticOverlay url={signatureUrl} alt="Signature" size={sigSizePx} frac={sigShown} sheetW={SHEET_W} sheetH={SHEET_H} />
@@ -1115,7 +1124,7 @@ export function A4PagedFrame({
                           sheetH={SHEET_H}
                           onSelect={() => setSelectedOverlay("stamp")}
                           onCommit={(x, y) => { stampIsUsers.current = true; setStampFrac({ x, y }); onStampMove?.(x, y); }}
-                          onRemove={() => { setStampRemoved(true); setSelectedOverlay(null); onStampRemove?.(); }}
+                          onRemove={() => { setStampLatch(latchOnRemove(stampLatch)); setSelectedOverlay(null); onStampRemove?.(); }}
                         />
                       ) : (
                         <StaticOverlay url={stampUrl} alt="Stamp" size={stampSizePx} frac={stampShown} sheetW={SHEET_W} sheetH={SHEET_H} />
