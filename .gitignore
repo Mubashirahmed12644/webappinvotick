@@ -40,4 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /renderer/dist
+/renderer/dist-staging
 scripts/__pycache__/

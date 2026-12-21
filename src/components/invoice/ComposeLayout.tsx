@@ -193,7 +193,7 @@ export function renderCompose(c: any): ReactNode {
       header = H(
         <>
           {artBox(cs.art, 380, s(64), { top: 0, insetInlineStart: (W - 380) / 2 }, "none", [onPaperArtA, onPaperArtB])}
-          <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: s(14), paddingInline: padX }}>
+          <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: s(10), paddingInline: padX }}>
             <div style={{ width: s(54), height: s(54), borderRadius: "50%", background: paper, border: `2px solid ${accent}`, boxShadow: `0 0 0 6px ${paper}, 0 0 0 7px ${acc2}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
               {hasLogo ? logo(Math.round(34 * c.D.font), paper) : <span style={{ fontFamily: c.headingFont, fontSize: f(24), fontWeight: 700, color: onPaper }}>{initial}</span>}
             </div>
@@ -379,8 +379,8 @@ export function renderCompose(c: any): ReactNode {
             ))}
           </div>
           <div style={{ position: "relative", paddingInline: padX, paddingTop: s(30), paddingBottom: s(6), overflow: "hidden" }}>
-            {artBox(cs.art, 360, s(150), { top: s(10), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
-            <div style={{ position: "relative", display: "flex", alignItems: "center", gap: s(16), minWidth: 0 }}>
+            {artBox(cs.art, 130, s(150), { top: s(10), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
+            <div style={{ position: "relative", display: "flex", alignItems: "center", gap: s(16), minWidth: 0, paddingInlineEnd: 146 }}>
               {hasLogo && logo(Math.round(tk.logoSize * 0.95 * c.D.font), paper)}
               {biz({ color: ink, sub: muted, size: 26 })}
             </div>
@@ -461,7 +461,7 @@ export function renderCompose(c: any): ReactNode {
     case "echo":
       header = H(
         <div style={{ paddingInline: padX, paddingTop: s(16), paddingBottom: s(6), overflow: "hidden" }}>
-          <div data-layer aria-hidden style={{ position: "absolute", top: s(0), insetInlineStart: padX - 6, fontFamily: c.headingFont, fontWeight: 900, fontSize: f(120), lineHeight: 0.9, letterSpacing: "-0.03em", color: faint, whiteSpace: "nowrap", textTransform: "uppercase", pointerEvents: "none" }}>{titleText}</div>
+          <div data-layer aria-hidden style={{ position: "absolute", top: s(58), insetInlineStart: padX - 4, fontFamily: c.headingFont, fontWeight: 900, fontSize: f(104), lineHeight: 0.9, letterSpacing: "-0.03em", color: faint, whiteSpace: "nowrap", textTransform: "uppercase", pointerEvents: "none" }}>{titleText}</div>
           {artBox(cs.art, 280, s(130), { top: s(14), insetInlineEnd: padX }, "start", [onPaperArtA, onPaperArtB])}
           <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: s(20) }}>
             <div style={{ minWidth: 0 }}>

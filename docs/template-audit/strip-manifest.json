@@ -1,0 +1,402 @@
+[
+  {
+    "id": "mihrab",
+    "name": "Mihrab",
+    "premium": true,
+    "order": 1,
+    "group": "regional",
+    "score": 8
+  },
+  {
+    "id": "sealcraft",
+    "name": "Sealcraft",
+    "premium": true,
+    "order": 2,
+    "group": "heritage",
+    "score": 8
+  },
+  {
+    "id": "mohar",
+    "name": "Mohar",
+    "premium": true,
+    "order": 3,
+    "group": "regional",
+    "score": 8
+  },
+  {
+    "id": "marginalia",
+    "name": "Marginalia",
+    "premium": true,
+    "order": 4,
+    "group": "artisan",
+    "score": 7
+  },
+  {
+    "id": "rosette",
+    "name": "Rosette",
+    "premium": true,
+    "order": 5,
+    "group": "heritage",
+    "score": 7
+  },
+  {
+    "id": "laurel",
+    "name": "Laurel",
+    "premium": true,
+    "order": 6,
+    "group": "artisan",
+    "score": 7
+  },
+  {
+    "id": "parterre",
+    "name": "Parterre",
+    "premium": true,
+    "order": 7,
+    "group": "artisan",
+    "score": 7
+  },
+  {
+    "id": "contour",
+    "name": "Contour",
+    "premium": true,
+    "order": 8,
+    "group": "geometric",
+    "score": 6
+  },
+  {
+    "id": "slipstream",
+    "name": "Slipstream",
+    "premium": true,
+    "order": 9,
+    "group": "tech",
+    "score": 6
+  },
+  {
+    "id": "terrace",
+    "name": "Terrace",
+    "premium": true,
+    "order": 10,
+    "group": "geometric",
+    "score": 6
+  },
+  {
+    "id": "linen",
+    "name": "Linen",
+    "premium": true,
+    "order": 11,
+    "group": "heritage",
+    "score": 6
+  },
+  {
+    "id": "archive",
+    "name": "Archive",
+    "premium": true,
+    "order": 12,
+    "group": "heritage",
+    "score": 6
+  },
+  {
+    "id": "gazette",
+    "name": "Gazette",
+    "premium": true,
+    "order": 13,
+    "group": "editorial",
+    "score": 6
+  },
+  {
+    "id": "broadsheet",
+    "name": "Broadsheet",
+    "premium": true,
+    "order": 14,
+    "group": "editorial",
+    "score": 6
+  },
+  {
+    "id": "duo",
+    "name": "Duo",
+    "premium": true,
+    "order": 15,
+    "group": "playful",
+    "score": 6
+  },
+  {
+    "id": "harbourside",
+    "name": "Harbourside",
+    "premium": true,
+    "order": 16,
+    "group": "regional",
+    "score": 6
+  },
+  {
+    "id": "bookmark",
+    "name": "Bookmark",
+    "premium": true,
+    "order": 17,
+    "group": "trades2",
+    "score": 6
+  },
+  {
+    "id": "pennant",
+    "name": "Pennant",
+    "premium": true,
+    "order": 18,
+    "group": "statement",
+    "score": 6
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "premium": true,
+    "order": 19,
+    "group": "tech",
+    "score": 6
+  },
+  {
+    "id": "eclipse",
+    "name": "Eclipse",
+    "premium": true,
+    "order": 20,
+    "group": "corporate",
+    "score": 6
+  },
+  {
+    "id": "orbit",
+    "name": "Orbit",
+    "premium": true,
+    "order": 21,
+    "group": "playful",
+    "score": 6
+  },
+  {
+    "id": "bubble",
+    "name": "Bubble",
+    "premium": true,
+    "order": 22,
+    "group": "playful",
+    "score": 6
+  },
+  {
+    "id": "fintech",
+    "name": "Fintech",
+    "premium": true,
+    "order": 23,
+    "group": "tech",
+    "score": 6
+  },
+  {
+    "id": "brick",
+    "name": "Brick",
+    "premium": true,
+    "order": 24,
+    "group": "geometric",
+    "score": 6
+  },
+  {
+    "id": "passport",
+    "name": "Passport",
+    "premium": true,
+    "order": 25,
+    "group": "statement",
+    "score": 6
+  },
+  {
+    "id": "meridian",
+    "name": "Meridian",
+    "premium": true,
+    "order": 26,
+    "group": "corporate",
+    "score": 5
+  },
+  {
+    "id": "tideline",
+    "name": "Tideline",
+    "premium": true,
+    "order": 27,
+    "group": "corporate",
+    "score": 5
+  },
+  {
+    "id": "portico",
+    "name": "Portico",
+    "premium": true,
+    "order": 28,
+    "group": "statement",
+    "score": 5
+  },
+  {
+    "id": "folio",
+    "name": "Folio",
+    "premium": true,
+    "order": 29,
+    "group": "editorial",
+    "score": 5
+  },
+  {
+    "id": "facet",
+    "name": "Facet",
+    "premium": true,
+    "order": 30,
+    "group": "geometric",
+    "score": 5
+  },
+  {
+    "id": "rainbow",
+    "name": "Rainbow Arch",
+    "premium": true,
+    "order": 31,
+    "group": "playful",
+    "score": 5
+  },
+  {
+    "id": "pinline",
+    "name": "Pinline",
+    "premium": true,
+    "order": 32,
+    "group": "tech",
+    "score": 5
+  },
+  {
+    "id": "quilt",
+    "name": "Quilt",
+    "premium": true,
+    "order": 33,
+    "group": "artisan",
+    "score": 5
+  },
+  {
+    "id": "kilim",
+    "name": "Kilim",
+    "premium": true,
+    "order": 34,
+    "group": "regional",
+    "score": 5
+  },
+  {
+    "id": "nocturne",
+    "name": "Nocturne",
+    "premium": true,
+    "order": 35,
+    "group": "statement",
+    "score": 5
+  },
+  {
+    "id": "dossier",
+    "name": "Dossier",
+    "premium": true,
+    "order": 36,
+    "group": "trades2",
+    "score": 5
+  },
+  {
+    "id": "terminal",
+    "name": "Terminal",
+    "premium": true,
+    "order": 37,
+    "group": "tech",
+    "score": 5
+  },
+  {
+    "id": "stratum",
+    "name": "Stratum",
+    "premium": true,
+    "order": 38,
+    "group": "artisan",
+    "score": 5
+  },
+  {
+    "id": "catalogue",
+    "name": "Catalogue",
+    "premium": true,
+    "order": 39,
+    "group": "regional",
+    "score": 5
+  },
+  {
+    "id": "typeset",
+    "name": "Typeset",
+    "premium": true,
+    "order": 40,
+    "group": "editorial",
+    "score": 5
+  },
+  {
+    "id": "notary",
+    "name": "Notary",
+    "premium": true,
+    "order": 41,
+    "group": "heritage",
+    "score": 5
+  },
+  {
+    "id": "plateau",
+    "name": "Plateau",
+    "premium": true,
+    "order": 42,
+    "group": "corporate",
+    "score": 4
+  },
+  {
+    "id": "bauhaus",
+    "name": "Bauhaus",
+    "premium": true,
+    "order": 43,
+    "group": "geometric",
+    "score": 4
+  },
+  {
+    "id": "cell",
+    "name": "Cell",
+    "premium": true,
+    "order": 44,
+    "group": "geometric",
+    "score": 4
+  },
+  {
+    "id": "docket",
+    "name": "Docket",
+    "premium": true,
+    "order": 45,
+    "group": "trades2",
+    "score": 4
+  },
+  {
+    "id": "stationer",
+    "name": "Stationer",
+    "premium": true,
+    "order": 46,
+    "group": "editorial",
+    "score": 4
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "premium": true,
+    "order": 47,
+    "group": "corporate",
+    "score": 3
+  },
+  {
+    "id": "indextab",
+    "name": "Index Tab",
+    "premium": true,
+    "order": 48,
+    "group": "corporate",
+    "score": 3
+  },
+  {
+    "id": "echoname",
+    "name": "Echo",
+    "premium": true,
+    "order": 49,
+    "group": "statement",
+    "score": 3
+  },
+  {
+    "id": "letterhead",
+    "name": "Letterhead",
+    "premium": true,
+    "order": 50,
+    "group": "corporate",
+    "score": 3
+  }
+]

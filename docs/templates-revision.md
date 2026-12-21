@@ -41,17 +41,53 @@ The self-test (4 planted defects caught) passed on every run. The cause of the t
 
 ## Still weak (what I saw in the sheets)
 
-- Echo / Typeset: the ghost word behind the title reads as "OICE" (the front title hides the start of it). By design, but it may look like a bug.
-- Terminal: on very long business names the name runs over the barcode art (still readable).
 - Rosette: the guilloche art is slightly off-centre behind the crest.
+- Echo / Typeset: the ghost word is now drawn whole, under the title (it is very faint on purpose).
 - Cell / Brick / Mohar / Pennant: busy art blocks beside small text; contrast passes the audit, taste is the owner's call.
 - 12-line invoices put the last row + totals alone on page 2 in all designs (the summary travels with the last row by rule), so page 2 is mostly empty.
 - Lint: two existing `set-state-in-effect` errors in `A4PagedFrame.tsx` (lines ~861 and ~864) are old code, not from this change.
 - Not checked on a real phone or in the app's WebView, only desktop headless Chrome. The legacy (non-composed) templates were not re-audited here; the audit's RTL profile was part of the 3,050 cases.
 
+## Revision 1b (2026-12-21, strip assets)
+
+| Design | Fault | Fix |
+|:--|:--|:--|
+| Echo, Typeset | ghost word read "OICE" (the front title covered "INV") | ghost sits under the title, whole, size 104 |
+| Terminal (and Fintech, same header) | barcode art ran under the business name | art 130 px wide, name block keeps 146 px clear at the end edge |
+| Rosette, Laurel | header 206 px, 4 px over target | top padding 14 -> 10 |
+
+Re-audit of Terminal, Fintech, Echo, Typeset, Rosette, Laurel (all densities, line counts and content profiles incl. RTL and stress): 366 cases, 0 failed. `structure.mjs`: 50 distinct.
+The other 44 designs' code paths were not touched. No design is held (`hold` is absent from the manifest). All 50 are `premium: true`.
+Strip assets: `docs/template-audit/strip-manifest.json` (id, name, premium, order, group, score; best first by `scoreOf`) and `thumbs/<id>.webp`
+(240x340, WebP q75, all under 15 KB), made by `node scripts/template-audit/strip-assets.mjs`.
+
+## How the app selects a new design
+
+**Field and value.** The app sends one thing: the document's presentation JSON holds `templateKey`, and the snapshot carries it as
+`InvoiceSnapshot.templateKey` (web: `InvoiceRenderData.templateKey`, `src/lib/data.ts`). The value is the design's catalogue id, exactly as in
+`strip-manifest.json` `id` (for example `"mihrab"`, `"echoname"`). The web resolves it with `resolveTemplate()` (`src/lib/invoice-templates/resolve.ts`):
+`TEMPLATE_BY_ID[templateKey]`; a legacy look has no `templateKey` (null / absent) and draws with today's renderer, byte for byte. An unknown key
+also falls back to today's renderer, so a build that does not know a design never shows a blank page.
+
+**New snapshot field needed? No** for choosing the design: `templateKey` already exists on both sides (app `InvoiceSnapshotMapper.kt`
+`templateKey`, web `data.ts`). Nothing else has to be sent for the 50 designs to draw.
+
+**Two optional fields that are NOT in the app's snapshot yet** (add on both sides only if wanted; the web side already reads them):
+- `templateTokens` (e.g. `{ "accent": "#RRGGBB" }`): lets the user's own colour replace the design's default accent. Today a new design always draws in
+  its own default accent, because the composing engine reads `templateTokens.accent`, not the invoice's `color`. Colour customisation therefore needs
+  this field on the app's `InvoiceSnapshot` (web needs nothing).
+- `templateDensity` (`compact|normal|large`): absent = `normal`.
+
+**What must ship together.** (1) the offline bundle (`renderer/dist-staging/invoice-renderer.html`, copied into the app's `invoice-renderer.html`
+assets, Android and the iOS copy), (2) the web deploy of the same commit (online preview, `/i/{token}`, `/embed/render`), (3) the app build that offers the
+designs. A design chosen on a build whose bundle lacks it draws as the legacy look; a web without it does the same on the share link.
+
+**Frozen links.** A shared link's snapshot is captured at share time: links shared before the web deploy keep their old look and a design chosen
+afterwards only shows on a link shared (or re-shared) after the deploy. Saved invoices keep their stored `templateKey` and draw with it on every surface.
+
 ## Remaining code work (NOT done here)
 
-1. Rebuild the offline bundle: `npx vite build --config renderer/vite.config.ts` and copy `dist` into the app's assets.
+1. Offline bundle rebuilt and staged in `renderer/dist-staging/` (not copied into the app): copy it to the app's assets.
 2. Deploy the web with the same commit (offline and online HTML must change together).
 3. Picker wiring in the app (the 50 designs are not yet selectable there).
 4. Shared-invoice snapshots are frozen: old links do not pick up the new layout until re-shared.

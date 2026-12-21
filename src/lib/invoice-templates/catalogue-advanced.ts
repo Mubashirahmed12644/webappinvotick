@@ -9,7 +9,7 @@ import type { BodyKind, ComposeSpec, Family, Furniture, HeaderKind, Palette, Tem
  * (zone, second colour, art colours). No two entries share header + body + totals, and every one has its own art
  * motif: `scripts/template-audit/structure.mjs` prints the table and fails if that stops being true.
  *
- * Free / premium is decided by `scoreOf` (below), not by taste: see docs/templates-research.md.
+ * All fifty are Premium (owner, 2026-12-21). `scoreOf` (below) only ranks them, best first, for the app's strip.
  */
 
 export const BASE_TOKENS: TemplateTokens = {
@@ -46,10 +46,9 @@ export function scoreOf(c: ComposeSpec, t: TemplateTokens): number {
   return Math.min(9, n);
 }
 
-/** Free = low ink (the header block is paper or a pale tint) and a score that does not need a paid-for design. */
-function tierOf(c: ComposeSpec, score: number): Tier {
-  const lowInk = c.zone === "paper" || c.zone === "soft";
-  return lowInk && score <= 6 ? "free" : "premium";
+/** Owner, 2026-12-21: all fifty advanced designs are Premium (the free looks are the four plainest legacy ones). */
+function tierOf(_c: ComposeSpec, _score: number): Tier {
+  return "premium";
 }
 
 const S = (x: Partial<TemplateTokens>) => x;
