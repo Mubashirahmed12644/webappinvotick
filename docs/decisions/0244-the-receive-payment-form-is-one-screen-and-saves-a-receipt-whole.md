@@ -183,3 +183,22 @@ Read from `feat/payment-form-v2` against the sync owner's policy and `kaam/resea
 **Rebase note.** The Urdu interface branch `feat/urdu-interface` was built on an earlier commit of this branch; after these commits it needs rebasing onto `feat/payment-form-v2`.
 
 **Counts after the review fixes (Mac queue, 2026-12-04):** domain 507, data 953, feature:paymentForm 51, core:analytics 160, composeApp 489, all with 0 failures; `:composeApp:compileDebugKotlinAndroid`, `:composeApp:compileKotlinIosSimulatorArm64` and `:composeApp:assembleDebug` pass; `tools/analytics/shared-id-check.sh` passes. New: data 14 (`AReceiptSurvivesTheOutboxAndKeepsTheInvoiceRightTest`), domain 4, paymentForm 1. Commits `a0175c44b` (R1), `01eec3a71` (R2, R6), `ec6a5b072` (tests). Not verified: a real server receiving an invoice-status UPDATE after a receipt, a second phone pulling a receipt, hands-on use.
+
+## Addendum 2026-12-22: a new invoice takes the advance; one receipt is printed on one paper
+
+The owner reverses the 2026-09-30 rule quoted above ("never carried onto the next invoice"), by voice on 2026-12-22: a client who has
+paid in advance must not be asked for that money again on the next invoice. The newer words stand.
+
+| Point | Rule |
+|:--|:--|
+| New invoice, client holds advance (same business, same currency) | A "From advance" line appears by itself, up to what is still owed; a tap leaves the advance alone, a second tap uses it |
+| At Save | No money is made: the old receipt is split again (a share on the new invoice, the rest on none). A draft moves nothing |
+| Money on a deleted invoice | Counts as advance again |
+| Print: the receipt's own invoice | The whole amount received (the newest invoice that existed when it was received), with ADVANCE (CREDIT) |
+| Print: every other invoice of that receipt | Its own share only |
+| Print: an invoice paid from the advance | FROM ADVANCE row; AMOUNT PAID only for money received now |
+
+Why the print rule: two invoices both showing the money as received read as paid twice (75,000 on one, 69,345 on another).
+
+Not done: removing the line on the EDIT screen of an already saved invoice deletes that share as any payment delete does; iOS and the
+old native look are not covered for the new row; not behind a Remote Config switch; no event of its own.
