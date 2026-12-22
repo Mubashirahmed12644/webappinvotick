@@ -40,7 +40,7 @@ export const PL_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "VAT",
   shipping: "WYSYŁKA",
   total: "RAZEM",
-  amountPaid: "ZAPŁACONO",
+  amountPaid: "OTRZYMANO",
   balanceDue: "DO ZAPŁATY",
   previousBalance: "POPRZEDNIE SALDO",
   advanceCredit: "ZALICZKA (NADPŁATA)",

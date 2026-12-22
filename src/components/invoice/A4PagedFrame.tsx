@@ -80,6 +80,8 @@ const SIG_V_PADDING_RATIO = 0.027;
 // layout — the effect below replaces them with what this document actually rendered.
 const STAMP_DEFAULT_FRAC = { x: 0.682, y: 0.535 };
 const SIGNATURE_DEFAULT_FRAC = { x: 0.572, y: 0.739 };
+/** With the automatic PAID stamp on the totals, the company stamp's own start is beside the signature (owner, 2026-12-22). */
+const STAMP_BESIDE_PAID_FRAC = { x: 0.36, y: 0.725 };
 
 /**
  * A stamp or signature box on the page: touch it and it is selected AND in your hand; drag to move it.
@@ -535,7 +537,7 @@ export function A4PagedFrame({
   const [stampFrac, setStampFrac] = useState(() =>
     data.stampOffsetX != null && data.stampOffsetY != null
       ? { x: data.stampOffsetX, y: data.stampOffsetY }
-      : startInDirection(STAMP_DEFAULT_FRAC, stampSizePx / SHEET_W, dir));
+      : startInDirection(paymentStampUrl ? STAMP_BESIDE_PAID_FRAC : STAMP_DEFAULT_FRAC, stampSizePx / SHEET_W, dir));
   const [sigFrac, setSigFrac] = useState(() =>
     data.signatureOffsetX != null && data.signatureOffsetY != null
       ? { x: data.signatureOffsetX, y: data.signatureOffsetY }
@@ -819,7 +821,17 @@ export function A4PagedFrame({
     }
 
     const needStamp = !tplStampDone && (data.stampOffsetX == null || data.stampOffsetY == null);
-    if (stampUrl && needStamp && !stampIsUsers.current && totals) {
+    if (stampUrl && needStamp && !stampIsUsers.current && paymentStampUrl) {
+      // The PAID stamp has the totals. Level with the signature and one stamp's width to its inner side.
+      const inFromEdge = sigSizePx + SIG_H_PADDING_RATIO * SHEET_W + SIG_SPACING_RATIO * SHEET_W;
+      const x = (dir === "rtl" ? inFromEdge + sigSizePx + STAMP_LABEL_GAP : SHEET_W - sigSizePx - inFromEdge - STAMP_LABEL_GAP - stampSizePx) / SHEET_W;
+      const footerTop = SHEET_H - (branded ? footerH : 0) - FOOTER_BOTTOM_MARGIN;
+      let top = footerTop - SIG_V_PADDING_RATIO * SHEET_W - stampSizePx;
+      const tr = totals?.getBoundingClientRect();
+      if (tr) top = Math.max(top, toSheetY(tr.bottom) + STAMP_LABEL_GAP);
+      const y = Math.min(Math.max(top, 0), SHEET_H - stampSizePx) / SHEET_H;
+      setStampFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
+    } else if (stampUrl && needStamp && !stampIsUsers.current && totals) {
       // `data-total-label` is on the row label's own span, so this is where the word ends — not where
       // its row or its box ends. Marked in the markup rather than matched on the text, because the
       // label is translated on a shared invoice and "SHIPPING" is only the English of it.
@@ -864,7 +876,7 @@ export function A4PagedFrame({
       const y = Math.min(Math.max(top, 0), SHEET_H - sigSizePx) / SHEET_H;
       setSigFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
     }
-  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, dir, tpl, placeTick]);
+  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, paymentStampUrl, dir, tpl, placeTick]);
 
   // Keep the COMPANY stamp / signature at their saved positions when a new invoice snapshot arrives.
   // (Local drags update these too; the drag round-trips through the app and re-injects the same

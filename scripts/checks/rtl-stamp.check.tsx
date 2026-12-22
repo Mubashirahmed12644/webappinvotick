@@ -69,8 +69,11 @@ check("the PAID stamp is 0.189 × 794 wide and high either way", paidStyle(ltr).
 // ── A company stamp and a signature with no saved place ─────────────────────────────────────────────────────────
 const stampL = place(ltr, "Stamp");
 const stampR = place(rtl, "Stamp");
-check("left to right, an unplaced stamp starts at 0.682 × 794", stampL?.left === px(0.682 * SHEET_W), `${stampL?.left}`);
-check("right to left, an unplaced stamp starts at the mirror: (1 − 0.682 − 0.189) × 794", near(stampR?.left, (1 - 0.682 - 0.189) * SHEET_W), `${stampR?.left}`);
+// With the PAID stamp on the totals, the user's unplaced stamp starts beside the signature (owner, 2026-12-22).
+check("left to right, beside the PAID stamp an unplaced stamp starts at 0.36 × 794", stampL?.left === px(0.36 * SHEET_W), `${stampL?.left}`);
+const alone = place(renderToStaticMarkup(<A4PagedFrame data={withStamps({ paymentStampImage: null })} qrDataUrl="/qr.jpg" />), "Stamp");
+check("with no PAID stamp it starts over the totals: 0.682 × 794", alone?.left === px(0.682 * SHEET_W), `${alone?.left}`);
+check("right to left, an unplaced stamp starts at the mirror: (1 − 0.36 − 0.189) × 794", near(stampR?.left, (1 - 0.36 - 0.189) * SHEET_W), `${stampR?.left}`);
 check("right to left, the unplaced stamp's top is unchanged", stampR?.top === stampL?.top);
 const sigL = place(ltr, "Signature");
 const sigR = place(rtl, "Signature");
@@ -79,7 +82,7 @@ check("right to left, an unplaced signature starts at the mirror: (1 − 0.572 �
 
 // The mirror uses the overlay's own size, not the default one.
 const smallR = place(renderToStaticMarkup(<A4PagedFrame data={withStamps({ language: "ar", stampSize: 0.12 } as Partial<InvoiceRenderData>)} qrDataUrl="/qr.jpg" />), "Stamp");
-check("right to left, a smaller unplaced stamp mirrors by its own width: (1 − 0.682 − 0.12) × 794", near(smallR?.left, (1 - 0.682 - 0.12) * SHEET_W), `${smallR?.left}`);
+check("right to left, a smaller unplaced stamp mirrors by its own width: (1 − 0.36 − 0.12) × 794", near(smallR?.left, (1 - 0.36 - 0.12) * SHEET_W), `${smallR?.left}`);
 
 // ── A place the user gave is kept ────────────────────────────────────────────────────────────────────────────
 const placed = { stampOffsetX: 0.31, stampOffsetY: 0.42, signatureOffsetX: 0.05, signatureOffsetY: 0.8 } as Partial<InvoiceRenderData>;

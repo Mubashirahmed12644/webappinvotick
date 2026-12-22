@@ -83,7 +83,7 @@ const views: Record<string, (d: InvoiceRenderData) => string> = {
 
 /** The labels of the totals box, in the order they are printed (every label that is one of the ten the box can carry). */
 function totalsOrder(t: string): string[] {
-  const words = ["TOTAL", "PREVIOUS BALANCE", "AMOUNT PAID", "BALANCE DUE", "ADVANCE (CREDIT)"];
+  const words = ["TOTAL", "PREVIOUS BALANCE", "RECEIVED", "BALANCE DUE", "ADVANCE (CREDIT)"];
   const from = t.indexOf("SHIPPING");
   const lines = t.slice(from).split("\n");
   const found = lines.filter((l) => words.includes(l));
@@ -94,14 +94,14 @@ function totalsOrder(t: string): string[] {
 
 function expectBox(prefix: string, t: string, c: Case) {
   const order = totalsOrder(t);
-  const want = ["TOTAL", ...(c.previous > 0 ? ["PREVIOUS BALANCE"] : []), "AMOUNT PAID", c.advance > 0 ? "ADVANCE (CREDIT)" : "BALANCE DUE"];
+  const want = ["TOTAL", ...(c.previous > 0 ? ["PREVIOUS BALANCE"] : []), "RECEIVED", c.advance > 0 ? "ADVANCE (CREDIT)" : "BALANCE DUE"];
   check(`${prefix}: rows ${want.join(" / ")}`, JSON.stringify(order) === JSON.stringify(want), JSON.stringify(order));
   const after = (label: string) => {
     const at = t.indexOf(`\n${label}\n`, t.indexOf("SHIPPING"));
     return at < 0 ? "" : t.slice(at + label.length + 2).split("\n")[0];
   };
   check(`${prefix}: TOTAL ${money(290000)}`, after("TOTAL") === money(290000), after("TOTAL"));
-  check(`${prefix}: AMOUNT PAID ${money(c.paid)}`, after("AMOUNT PAID") === money(c.paid), after("AMOUNT PAID"));
+  check(`${prefix}: RECEIVED ${money(c.paid)}`, after("RECEIVED") === money(c.paid), after("RECEIVED"));
   if (c.previous > 0) check(`${prefix}: PREVIOUS BALANCE ${money(c.previous)}`, after("PREVIOUS BALANCE") === money(c.previous), after("PREVIOUS BALANCE"));
   if (c.advance > 0) {
     check(`${prefix}: ADVANCE (CREDIT) ${money(c.advance)}`, after("ADVANCE (CREDIT)") === money(c.advance), after("ADVANCE (CREDIT)"));
@@ -121,7 +121,7 @@ for (const c of CASES) {
 {
   const html = views.document(snapshot(CASES[3]));
   const at = (w: string) => html.indexOf(w);
-  check("legacy: PREVIOUS BALANCE is after TOTAL and before AMOUNT PAID", at(">TOTAL<") < at(">PREVIOUS BALANCE<") && at(">PREVIOUS BALANCE<") < at(">AMOUNT PAID<"));
+  check("legacy: PREVIOUS BALANCE is after TOTAL and before AMOUNT PAID", at(">TOTAL<") < at(">PREVIOUS BALANCE<") && at(">PREVIOUS BALANCE<") < at(">RECEIVED<"));
   check("legacy: the previous row is the pale yellow one of the mockup", html.includes("#fff3c4"));
   const adv = views.document(snapshot(CASES[2]));
   check("legacy: the advance row is the green one of the mockup", adv.includes("#e3f7e8") && adv.includes("#0a6b2b"));

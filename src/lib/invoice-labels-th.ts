@@ -39,7 +39,7 @@ export const TH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "ภาษี",
   shipping: "ค่าจัดส่ง",
   total: "รวมทั้งสิ้น",
-  amountPaid: "ชำระแล้ว",
+  amountPaid: "ได้รับแล้ว",
   balanceDue: "ยอดค้างชำระ",
   previousBalance: "ยอดค้างชำระก่อนหน้า",
   advanceCredit: "เงินล่วงหน้า (เครดิต)",

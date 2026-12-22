@@ -36,7 +36,7 @@ export const ZH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "税额",
   shipping: "运费",
   total: "合计",
-  amountPaid: "已付金额",
+  amountPaid: "已收款",
   balanceDue: "应付余额",
   previousBalance: "前期欠款",
   advanceCredit: "预收款（贷项）",

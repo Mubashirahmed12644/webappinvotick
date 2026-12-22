@@ -36,7 +36,7 @@ export const TR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "KDV",
   shipping: "KARGO",
   total: "TOPLAM",
-  amountPaid: "ÖDENEN",
+  amountPaid: "ALINAN",
   balanceDue: "KALAN TUTAR",
   previousBalance: "ÖNCEKİ BAKİYE",
   advanceCredit: "AVANS (ALACAK)",

@@ -43,7 +43,7 @@ export const DE_LABELS: Required<InvoiceLabels> = {
   shipping: "VERSAND",
   total: "GESAMT",
   totalWithTax: "GESAMT (BRUTTO)",
-  amountPaid: "BEZAHLT",
+  amountPaid: "ERHALTEN",
   balanceDue: "OFFENER BETRAG",
   previousBalance: "VORHERIGER SALDO",
   advanceCredit: "VORAUSZAHLUNG (GUTHABEN)",

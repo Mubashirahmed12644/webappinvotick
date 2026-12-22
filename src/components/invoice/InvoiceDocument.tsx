@@ -324,13 +324,13 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
                         received again here; AMOUNT PAID is left out when nothing new came in. */}
                     {advanceUsed > 0 && (
                       <div data-total-row="from-advance" className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.24), color: contrastText(blendOnWhite(color, 0.24)) }}>
-                        <span>{labels.advanceUsed || LABELS.advanceUsed}</span>
+                        <span>{labels.advanceUsed || LABELS.advanceUsed}{data.advanceReference ? <span data-receipt-ref className="ml-1 text-[11px] font-bold">{`\u2068(${data.advanceReference})\u2069`}</span> : null}</span>
                         <span>{iso(formatMoney(advanceUsed, cur, lang))}</span>
                       </div>
                     )}
                     {(advanceUsed === 0 || (data.amountPaid ?? 0) > 0) && (
                       <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.34), color: contrastText(blendOnWhite(color, 0.34)) }}>
-                        <span>{labels.amountPaid}</span>
+                        <span>{labels.amountPaid}{data.paidReference ? <span data-receipt-ref className="ml-1 text-[11px] font-bold">{`\u2068(${data.paidReference})\u2069`}</span> : null}</span>
                         <span>{iso(formatMoney(data.amountPaid ?? 0, cur, lang))}</span>
                       </div>
                     )}

@@ -39,7 +39,7 @@ export const MY_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "အခွန်",
   shipping: "ပို့ဆောင်ခ",
   total: "စုစုပေါင်း",
-  amountPaid: "ပေးချေပြီးငွေ",
+  amountPaid: "လက်ခံရရှိပြီး",
   balanceDue: "ပေးရန်ကျန်ငွေ",
   previousBalance: "ယခင်လက်ကျန်ငွေ",
   advanceCredit: "ကြိုတင်ငွေ (ခရက်ဒစ်)",

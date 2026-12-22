@@ -405,7 +405,9 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   // The one figure a design's header shows where it names what is due: BALANCE DUE, or ADVANCE (CREDIT) when the client has paid ahead.
   const dueLabelText = advanceCredit > 0 ? labels.advanceCredit || LABELS.advanceCredit : labels.balanceDue;
   const dueAmountText = advanceCredit > 0 ? money(advanceCredit) : formatBalanceDue(balance, cur, lang);
-  type TRow = { key: string; label: string; value: string; kind: "row" | "total" | "hero" | "paid" };
+  type TRow = { key: string; label: string; value: string; kind: "row" | "total" | "hero" | "paid"; note?: string };
+  // The receipt number beside RECEIVED and FROM ADVANCE, isolated so it reads left to right in a right-to-left invoice.
+  const slip = (v?: string | null) => (v ? `\u2068${v}\u2069` : undefined);
   const rows: TRow[] = [
     { key: "subtotal", label: labels.subTotal, value: money(data.subtotal), kind: "row" },
     ...(data.discountAmount ? [{ key: "discount", label: labels.discount, value: money(data.discountAmount), kind: "row" as const }] : []),
@@ -415,8 +417,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     ...(previousBalance > 0 ? [{ key: "previous", label: labels.previousBalance || LABELS.previousBalance, value: money(previousBalance), kind: "row" as const }] : []),
     ...(showPaid
       ? [
-          ...(advanceUsed > 0 ? [{ key: "from-advance", label: labels.advanceUsed || LABELS.advanceUsed, value: money(advanceUsed), kind: "paid" as const }] : []),
-          ...(advanceUsed === 0 || paid > 0 ? [{ key: "paid", label: labels.amountPaid, value: money(paid), kind: "paid" as const }] : []),
+          ...(advanceUsed > 0 ? [{ key: "from-advance", label: labels.advanceUsed || LABELS.advanceUsed, value: money(advanceUsed), kind: "paid" as const, note: slip(data.advanceReference) }] : []),
+          ...(advanceUsed === 0 || paid > 0 ? [{ key: "paid", label: labels.amountPaid, value: money(paid), kind: "paid" as const, note: slip(data.paidReference) }] : []),
           advanceCredit > 0
             ? { key: "advance", label: dueLabelText, value: dueAmountText, kind: "hero" as const }
             : { key: "balance", label: labels.balanceDue, value: formatBalanceDue(balance, cur, lang), kind: "hero" as const },
@@ -457,7 +459,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
             paddingInline: tk.totals === "lines" ? 0 : s(14), paddingBlock: hero ? s(9) : s(4), background: bg, color,
             borderTop: tk.totals === "lines" && hero ? `2px solid ${accent}` : tk.totals === "lines" && i > 0 && layout !== "receipt" ? `1px solid ${line}` : undefined,
             marginTop: tk.totals === "lines" && hero ? s(4) : undefined }}>
-            <span data-total-label data-stamp-anchor={r.key === "subtotal" ? "" : undefined} style={{ fontSize: hero ? f(12) : f(11), fontWeight: hero || total ? 800 : 700, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"), flex: "none", maxWidth: "52%", overflowWrap: "anywhere", lineHeight: 1.3 }}>{r.label}</span>
+            <span data-total-label data-stamp-anchor={r.key === "subtotal" ? "" : undefined} style={{ fontSize: hero ? f(12) : f(11), fontWeight: hero || total ? 800 : 700, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"), flex: "none", maxWidth: "52%", overflowWrap: "anywhere", lineHeight: 1.3 }}>{r.label}{r.note ? <span data-receipt-ref style={{ display: "block", fontSize: f(9.5), fontWeight: 700, letterSpacing: 0, textTransform: "none" }}>{r.note}</span> : null}</span>
             {leader && <span aria-hidden data-layer style={{ flex: 1, borderBottom: `1px dotted ${tint(ink, 0.5, paper)}`, transform: "translateY(-3px)" }} />}
             <span data-money style={{ fontSize: valuePx, fontWeight: hero || total ? 800 : 600, fontFamily: numberFont, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", lineHeight: 1.2 }}>{iso(r.value)}</span>
           </div>

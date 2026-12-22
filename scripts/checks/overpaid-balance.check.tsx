@@ -64,7 +64,7 @@ for (const [view, render] of Object.entries(views)) {
   check(`en ${view}: BALANCE DUE reads Rs(1,500.00)`, /BALANCE DUE\n+Rs\(1,500\.00\)/.test(t), t.slice(t.indexOf("BALANCE DUE"), t.indexOf("BALANCE DUE") + 60));
   check(`en ${view}: no Rs0.00 under BALANCE DUE`, !/BALANCE DUE\n+Rs0\.00/.test(t));
   check(`en ${view}: no minus sign on the balance`, !t.includes("Rs-1,500.00"));
-  check(`en ${view}: AMOUNT PAID is still Rs2,158.00`, /AMOUNT PAID\n+Rs2,158\.00/.test(t));
+  check(`en ${view}: RECEIVED is still Rs2,158.00`, /RECEIVED\n+Rs2,158\.00/.test(t));
   check(`en ${view}: TOTAL is still Rs658.00`, /TOTAL\n+Rs658\.00/.test(t));
 }
 check("paged: the PAID stamp is still drawn", /alt="Payment stamp"/.test(views.paged(overpaid(null))));

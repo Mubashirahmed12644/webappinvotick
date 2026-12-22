@@ -499,6 +499,9 @@ export interface InvoiceRenderData {
   advanceCredit?: number | null;
   /** Paid out of money the client had paid before. More than zero prints FROM ADVANCE; it is not part of amountPaid. */
   advanceUsed?: number | null;
+  /** Receipt numbers printed beside RECEIVED and FROM ADVANCE, when the money came with a receipt that is more than this invoice's. */
+  paidReference?: string | null;
+  advanceReference?: string | null;
   paymentStatus?: string | null;
   /** An invoice's Remarks: drawn near the top. */
   notes?: string | null;

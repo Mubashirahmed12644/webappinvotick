@@ -40,7 +40,7 @@ export const ID_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "PAJAK",
   shipping: "ONGKOS KIRIM",
   total: "TOTAL",
-  amountPaid: "DIBAYAR",
+  amountPaid: "DITERIMA",
   balanceDue: "SISA TAGIHAN",
   previousBalance: "SALDO SEBELUMNYA",
   advanceCredit: "UANG MUKA (KREDIT)",

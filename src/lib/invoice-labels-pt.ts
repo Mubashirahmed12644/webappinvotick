@@ -40,7 +40,7 @@ export const PT_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "IVA",
   shipping: "ENVIO",
   total: "TOTAL",
-  amountPaid: "VALOR PAGO",
+  amountPaid: "RECEBIDO",
   balanceDue: "VALOR EM DÍVIDA",
   previousBalance: "SALDO ANTERIOR",
   advanceCredit: "ADIANTAMENTO (CRÉDITO)",

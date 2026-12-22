@@ -39,7 +39,7 @@ export const HI_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   tax: "टैक्स",
   shipping: "शिपिंग",
   total: "कुल",
-  amountPaid: "भुगतान की गई राशि",
+  amountPaid: "प्राप्त राशि",
   balanceDue: "बकाया राशि",
   previousBalance: "पिछला बकाया",
   advanceCredit: "अग्रिम (क्रेडिट)",

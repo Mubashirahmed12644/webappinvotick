@@ -41,7 +41,7 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   shipping: "FRAKT",
   total: "TOTALT",
   totalWithTax: "TOTALT INKL. MOMS",
-  amountPaid: "BETALT",
+  amountPaid: "MOTTAGET",
   balanceDue: "ATT BETALA",
   previousBalance: "TIDIGARE SALDO",
   advanceCredit: "FÖRSKOTT (TILLGODOHAVANDE)",
