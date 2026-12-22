@@ -222,3 +222,16 @@ Cost: about 48 dp of height under the picture (the sheet scrolls a little earlie
 - **Tests.** `LedgerDesignStampTest` (core:analytics common: 5), `ShellScreenAnnouncerTest` (+2: a ledger row carries it and the next screen's row does not; a waiting `received_invoice` never gets the next ledger screen's design),
   `TheLedgerDesignRidesOnTheLedgerScreensTest` (core:analytics iosTest: the gateway stamps a screen view and a tap, nothing off the ledger screens, a caller's own value is kept).
 - **Panel.** Every ratio in the measurement plan can now be split by `design` (v1 vs v3b) without joining on the presence of the new ids. Not built here (rule 10 still open): the panel's section.
+
+## Addendum 2026-12-23: the list says what it is
+
+Owner, 2026-12-23: a reader could not tell what the screen listed. Built on the bundle m branch, local only, not released.
+
+| Before | Now |
+|:--|:--|
+| The business name was the title | "Ledgers" is the title; business and currency sit under it |
+| The list had no heading | A tinted band: "Clients (n)" and, opposite, "Balance" |
+| `24,345 − 0` under a row, no words (his choice of 2026-12-04) | `Billed 24,345 − Received 0` |
+| An empty list had only the small `+` | It has an "Add client" button (auto tap id `ledger_empty_add_client`) |
+
+It reverses the two earlier choices above it in this table. Left out: a word beside the date, a row arrow, an overdue legend.
