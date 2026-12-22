@@ -44,6 +44,7 @@ export const PL_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "DO ZAPŁATY",
   previousBalance: "POPRZEDNIE SALDO",
   advanceCredit: "ZALICZKA (NADPŁATA)",
+  advanceUsed: "Z ZALICZKI",
   notes: "Uwagi",
   terms: "Warunki",
   paymentInstructions: "Informacje o płatności",

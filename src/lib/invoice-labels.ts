@@ -39,6 +39,8 @@ export type InvoiceLabels = {
   previousBalance: string;
   /** Money received over what the client owed: replaces BALANCE DUE on the document. */
   advanceCredit: string;
+  /** Paid out of money received before this invoice: its own row, above AMOUNT PAID. */
+  advanceUsed: string;
   notes: string;
   terms: string;
   paymentInstructions: string;
@@ -79,6 +81,7 @@ export const LABELS: InvoiceLabels = {
   balanceDue: "BALANCE DUE",
   previousBalance: "PREVIOUS BALANCE",
   advanceCredit: "ADVANCE (CREDIT)",
+  advanceUsed: "FROM ADVANCE",
   notes: "Notes",
   terms: "Terms and Conditions",
   paymentInstructions: "Payment Instructions",

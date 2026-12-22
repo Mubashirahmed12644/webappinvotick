@@ -43,6 +43,7 @@ export const FA_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "مانده قابل پرداخت",
   previousBalance: "مانده قبلی",
   advanceCredit: "پیش‌پرداخت (بستانکار)",
+  advanceUsed: "از پیش‌پرداخت",
   notes: "یادداشت‌ها",
   terms: "شرایط و ضوابط",
   paymentInstructions: "دستورالعمل پرداخت",

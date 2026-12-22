@@ -40,6 +40,7 @@ export const TR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "KALAN TUTAR",
   previousBalance: "ÖNCEKİ BAKİYE",
   advanceCredit: "AVANS (ALACAK)",
+  advanceUsed: "AVANSTAN",
   notes: "Notlar",
   terms: "Şartlar ve koşullar",
   paymentInstructions: "Ödeme bilgileri",

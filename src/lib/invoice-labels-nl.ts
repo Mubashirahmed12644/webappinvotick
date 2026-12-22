@@ -44,6 +44,7 @@ export const NL_LABELS: Required<InvoiceLabels> = {
   balanceDue: "TE BETALEN",
   previousBalance: "VORIG SALDO",
   advanceCredit: "VOORUITBETAALD (TEGOED)",
+  advanceUsed: "UIT VOORUITBETALING",
   notes: "Opmerkingen",
   terms: "Voorwaarden",
   paymentInstructions: "Betaalinstructies",

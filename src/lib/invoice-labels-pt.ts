@@ -44,6 +44,7 @@ export const PT_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "VALOR EM DÍVIDA",
   previousBalance: "SALDO ANTERIOR",
   advanceCredit: "ADIANTAMENTO (CRÉDITO)",
+  advanceUsed: "DO ADIANTAMENTO",
   notes: "Observações",
   terms: "Termos e condições",
   paymentInstructions: "Instruções de pagamento",

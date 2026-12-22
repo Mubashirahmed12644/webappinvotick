@@ -70,6 +70,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
   // Printed balances (owner, 2026-12-22). Absent or not more than zero = nothing is added, byte for byte as before.
   const previousBalance = data.previousBalance != null && data.previousBalance > 0 ? data.previousBalance : 0;
   const advanceCredit = data.advanceCredit != null && data.advanceCredit > 0 ? data.advanceCredit : 0;
+  const advanceUsed = data.advanceUsed != null && data.advanceUsed > 0 ? data.advanceUsed : 0;
   const color = data.color || "#0D4DC0";
   const onColor = contrastText(color);
   const cur = data.currency;
@@ -319,10 +320,20 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
                         <span className="font-bold text-[#1c1b1f]">{iso(formatMoney(previousBalance, cur, lang))}</span>
                       </div>
                     )}
-                    <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.34), color: contrastText(blendOnWhite(color, 0.34)) }}>
-                      <span>{labels.amountPaid}</span>
-                      <span>{iso(formatMoney(data.amountPaid ?? 0, cur, lang))}</span>
-                    </div>
+                    {/* FROM ADVANCE: money the client had paid before. It is on the paper of its own receipt, so it is not said to be
+                        received again here; AMOUNT PAID is left out when nothing new came in. */}
+                    {advanceUsed > 0 && (
+                      <div data-total-row="from-advance" className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.24), color: contrastText(blendOnWhite(color, 0.24)) }}>
+                        <span>{labels.advanceUsed || LABELS.advanceUsed}</span>
+                        <span>{iso(formatMoney(advanceUsed, cur, lang))}</span>
+                      </div>
+                    )}
+                    {(advanceUsed === 0 || (data.amountPaid ?? 0) > 0) && (
+                      <div className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: hexToRgba(color, 0.34), color: contrastText(blendOnWhite(color, 0.34)) }}>
+                        <span>{labels.amountPaid}</span>
+                        <span>{iso(formatMoney(data.amountPaid ?? 0, cur, lang))}</span>
+                      </div>
+                    )}
                     {/* ADVANCE (CREDIT): money received over what the client owed takes the place of BALANCE DUE, in green. */}
                     {advanceCredit > 0 ? (
                       <div data-total-row="advance" className="flex items-center justify-between px-3 py-2 text-[15px] font-extrabold" style={{ backgroundColor: "#e3f7e8", color: "#0a6b2b" }}>

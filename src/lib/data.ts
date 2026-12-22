@@ -497,6 +497,8 @@ export interface InvoiceRenderData {
    * `balanceDue` is then 0. Absent prints BALANCE DUE as ever (a negative `balanceDue` of an older snapshot still prints in brackets).
    */
   advanceCredit?: number | null;
+  /** Paid out of money the client had paid before. More than zero prints FROM ADVANCE; it is not part of amountPaid. */
+  advanceUsed?: number | null;
   paymentStatus?: string | null;
   /** An invoice's Remarks: drawn near the top. */
   notes?: string | null;

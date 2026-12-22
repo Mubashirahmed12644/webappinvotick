@@ -40,6 +40,7 @@ export const AR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "المبلغ المستحق",
   previousBalance: "الرصيد السابق",
   advanceCredit: "دفعة مقدمة (رصيد دائن)",
+  advanceUsed: "من الدفعة المقدمة",
   notes: "ملاحظات",
   terms: "الشروط والأحكام",
   paymentInstructions: "تعليمات الدفع",

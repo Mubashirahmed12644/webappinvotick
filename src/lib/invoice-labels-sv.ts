@@ -45,6 +45,7 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   balanceDue: "ATT BETALA",
   previousBalance: "TIDIGARE SALDO",
   advanceCredit: "FÖRSKOTT (TILLGODOHAVANDE)",
+  advanceUsed: "FRÅN FÖRSKOTT",
   notes: "Anteckningar",
   terms: "Villkor",
   paymentInstructions: "Betalningsinformation",

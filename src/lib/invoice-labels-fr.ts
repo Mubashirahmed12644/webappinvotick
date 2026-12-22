@@ -61,6 +61,7 @@ export const FR_LABELS: FrenchLabels = {
   balanceDue: "RESTE À PAYER",
   previousBalance: "SOLDE PRÉCÉDENT",
   advanceCredit: "AVANCE (CRÉDIT)",
+  advanceUsed: "DÉDUIT DE L'AVANCE",
   notes: "Notes",
   terms: "Conditions générales",
   paymentInstructions: "Instructions de paiement",

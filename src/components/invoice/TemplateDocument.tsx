@@ -400,7 +400,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   // owed replaces BALANCE DUE with ADVANCE (CREDIT). Absent or not more than zero = the rows and the header figure as ever.
   const previousBalance = !isEstimate && data.previousBalance != null && data.previousBalance > 0 ? data.previousBalance : 0;
   const advanceCredit = !isEstimate && data.advanceCredit != null && data.advanceCredit > 0 ? data.advanceCredit : 0;
-  const showPaid = !isEstimate && (paid !== 0 || balance !== data.total || previousBalance > 0 || advanceCredit > 0);
+  const advanceUsed = !isEstimate && data.advanceUsed != null && data.advanceUsed > 0 ? data.advanceUsed : 0;
+  const showPaid = !isEstimate && (paid !== 0 || balance !== data.total || previousBalance > 0 || advanceCredit > 0 || advanceUsed > 0);
   // The one figure a design's header shows where it names what is due: BALANCE DUE, or ADVANCE (CREDIT) when the client has paid ahead.
   const dueLabelText = advanceCredit > 0 ? labels.advanceCredit || LABELS.advanceCredit : labels.balanceDue;
   const dueAmountText = advanceCredit > 0 ? money(advanceCredit) : formatBalanceDue(balance, cur, lang);
@@ -414,7 +415,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     ...(previousBalance > 0 ? [{ key: "previous", label: labels.previousBalance || LABELS.previousBalance, value: money(previousBalance), kind: "row" as const }] : []),
     ...(showPaid
       ? [
-          { key: "paid", label: labels.amountPaid, value: money(paid), kind: "paid" as const },
+          ...(advanceUsed > 0 ? [{ key: "from-advance", label: labels.advanceUsed || LABELS.advanceUsed, value: money(advanceUsed), kind: "paid" as const }] : []),
+          ...(advanceUsed === 0 || paid > 0 ? [{ key: "paid", label: labels.amountPaid, value: money(paid), kind: "paid" as const }] : []),
           advanceCredit > 0
             ? { key: "advance", label: dueLabelText, value: dueAmountText, kind: "hero" as const }
             : { key: "balance", label: labels.balanceDue, value: formatBalanceDue(balance, cur, lang), kind: "hero" as const },
