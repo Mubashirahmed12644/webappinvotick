@@ -202,3 +202,22 @@ Why the print rule: two invoices both showing the money as received read as paid
 
 Not done: removing the line on the EDIT screen of an already saved invoice deletes that share as any payment delete does; iOS and the
 old native look are not covered for the new row; not behind a Remote Config switch; no event of its own.
+
+## Addendum 2026-12-23: nothing in an invoice is kept without Save
+
+Owner, 2026-12-23. Built on the bundle m branch, local only, not released.
+
+| Where | Rule |
+|:--|:--|
+| Payment form opened inside an invoice | Its Save AND Delete are provisional. The invoice's Save writes them; Discard drops them |
+| Payment form opened outside an invoice | Writes at once, as before |
+| Edit Invoice | No write without Save, lines included. The 1 s line autosave is removed |
+| Back with changes on Edit Invoice | Asks: Save or Discard (touching outside stays) |
+| Printed money received | The word is RECEIVED; a share of a bigger receipt, or money received earlier, names the receipt number |
+| The receipt's own invoice | Still prints the whole amount received |
+| Stamps | A PAID design of the user's takes the automatic stamp's place; any other stamp stands beside it |
+
+What was given up: the autosave was protection against losing an edit when the app is killed (crash, system kill). From this change such
+an edit is lost. A hidden draft could bring the protection back without writing to the invoice; not built.
+
+Not covered: the native legacy-look PDF does not print receipt numbers. A PAID stamp saved before designs were tagged counts as "other".
