@@ -229,9 +229,12 @@ Owner, 2026-12-23: a reader could not tell what the screen listed. Built on the 
 
 | Before | Now |
 |:--|:--|
-| The business name was the title | "Ledgers" is the title; business and currency sit under it |
+| The business name was the title | "Client Balances" is the title (not "Accounts Receivable": settled and advance clients are listed too); business and currency sit under it. The tab stays "Ledgers" |
 | The list had no heading | A tinted band: "Clients (n)" and, opposite, "Balance" |
 | `24,345 − 0` under a row, no words (his choice of 2026-12-04) | `Billed 24,345 − Received 0` |
 | An empty list had only the small `+` | It has an "Add client" button (auto tap id `ledger_empty_add_client`) |
 
 It reverses the two earlier choices above it in this table. Left out: a word beside the date, a row arrow, an overdue legend.
+
+Receive payment's client sheet, same day: it has a title ("Select client"); "Add client" is offered only when nothing matches or there is
+no client, never above the list; "3 open" reads "Open invoices: 3".
