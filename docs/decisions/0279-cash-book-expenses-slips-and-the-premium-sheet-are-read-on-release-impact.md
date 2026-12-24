@@ -54,7 +54,7 @@ door shows, against the old builds, the share of invoice makers who saw the payw
 
 | Fact | Event | Sent by (read 2026-12-25; the branches were still being written) |
 |:--|:--|:--|
-| Tools, Cash Book, expense form, expense list, Payments, paywall | `screen_view` `tools_scr`, `cash_book`, `create_expense`, `expense_list`, `receipt_list` / `customer_list`, `premium_scr` | app |
+| Tools, Cash Book, expense form, expense list, Payments, paywall | `screen_view` `tools_scr`, `cash_book`, `create_expense`, `expense_list`, `receipt_list` / `customer_list` / `receive_entry` (not when opened from the Cash Book; 0265 addendum), `premium_scr` | app |
 | Payables | `screen_view` `payables_list`, `payables_supplier` | `feat/payables` (not committed) |
 | Cash Book presses | `tap:cash_book:CashBook.*` | `feat/cash-book` |
 | Expense form | Save: `tap:create_expense:Save` (old) and `new_expense_save` (new). Left: `create_expense_leave_discard` and `new_expense_discard`. Photo: `tap:create_expense:ReceiptImageCard.add_image[_empty]` (both) | app today; the new ids from `feat/payables` |

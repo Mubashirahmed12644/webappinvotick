@@ -75,3 +75,41 @@ rows are opened, for `params`.
 - Excluding direct rows in each query by hand: one forgotten reader would disagree with the others.
 - A page of its own for receipts or items: they are sections of Release Impact.
 - Arms from the switch values: no event stamps them, and nothing is split by percent.
+
+## Addendum 2026-12-25: Receive payment opens the form first (app branch `feat/missing-field-attention`, build 130 assumed)
+
+From that build, Tools > Receive payment (and the receipts list's button, and the Cash Book's) opens the form itself,
+screen `receive_entry`; the client is chosen on it and no `receive_payment` screen follows. The list is behind the
+form's history button. `ReceiveForm.client_pick_21` and the `receive_entry_client_sheet` view do not fire on the first
+choice (no released build ever sent them). `receive_form_first_enabled` off gives the old road back.
+
+**How the receipt reads changed, so that old and new builds are both read correctly.**
+
+| Read | Builds up to 129 | Build 130 and later |
+|:--|:--|:--|
+| Opened Payments | `receipt_list` (up to 123: `customer_list`) | `receipt_list` or `receive_entry` |
+| Got to choosing a client | `receive_client_picker` | the picker or `receive_entry` |
+| Got to a client's form | `receive_payment` | also a tap on `ReceivePicker.client_2` on `receive_entry`, or a saved receipt |
+| The list's own controls, Deleted slips | over those who saw `receipt_list` (all openers) | over those who saw `receipt_list` (a smaller set) |
+| Time on the form (`ms_on_form`) | in the median | left out: it also counts choosing the client |
+| Cash Book guard "Payments reach" (0279) | the list | the list, or the form opened other than from the Cash Book |
+
+**New card "Receive payment: the form opens first"** (`receive_form`, first on the page's section).
+Both sides are the same press: Tools > Receive payment, told apart from other doors by `prev_screen=tools_scr` on the
+screen it opens (`receive_entry` from 130; `receipt_list` on 124 to 129). Only what happens within 30 minutes of the
+press is read.
+
+- **The one number:** phones that saved a receipt, of phones that pressed. Expectation: not lower by more than 5 points
+  (red); higher is what the redesign is for.
+- Shown beside it: got to a client's form; saved, of those who got there; pressed Add client; opened the history from
+  the new form; median seconds from the press to the save.
+- Guardrails: undo (the wrong client picked on the form) +5 points; save failed 2 %; receipt errors +2 points.
+- Switch named when red: `receive_form_first_enabled`.
+
+**Limits, said out loud.** The app sends nothing for a press on the dim Save, so what the missing-field pointing changes
+cannot be read; a parameter or event for that press (with the field it pointed at) is missing in the app. A client put
+back from a kept draft sends no tap, so "got to a client's form" counts such a phone only if it saves. The Cash Book and
+list-button doors are not in the card. The sides are different builds at different times, not a random split.
+
+Tested with invented numbers: unit tests, and harness round 15 (`ops/harness/release-impact/seed_and_check_r15.py`).
+
