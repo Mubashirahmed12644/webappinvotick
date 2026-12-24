@@ -20,8 +20,9 @@
 
 ### `supplier_payments` — new, flat, one row per (voucher, expense)
 
-`id, userId, businessId, merchantId, expenseId, voucherId, voucherNumber, date (day), mode, amount, currency,
-note` plus the usual sync and soft-delete columns. A voucher is the rows that share `voucherId`; its amount is
+`id, userId, businessId, merchantId, expenseId (NULL = advance on no expense), voucherId, voucherNumber, date (day),
+mode, amount, currency, note` plus the usual sync and soft-delete columns, and on the phone only `status`
+(NULL, `CANCELLED` = in the Deleted list, `PURGED` = deleted for good; section 9). A voucher is the rows that share `voucherId`; its amount is
 their sum. Paying a supplier balance writes one row for each expense it settles, oldest first (expense date, then
 id), all with one `voucherId`, number, date and mode. No foreign keys on either side: a money record is never
 refused because a parent has not arrived yet.
@@ -31,10 +32,13 @@ refused because a parent has not arrived yet.
 ## 2. Money rules (one place in the app reads them)
 
 - Old expense (`tracksPayment` not true): paid = total.
-- Tracked expense: paid = sum of its live payment rows; due = total − paid. A negative due is shown as an advance,
-  never clamped away.
-- Supplier balance, per currency = totals of live tracked expenses − amounts of live payment rows of that supplier.
-  "Cash purchase" is not a supplier in Payables.
+- Tracked expense: paid = sum of its live payment rows, plus its share of the supplier's **spare money**;
+  due = total − paid, never below zero.
+- Spare money, per supplier and currency = live payment rows with no expense, rows of an expense that is deleted, and
+  whatever rows exceed an expense's total. It is applied to that supplier's unpaid tracked expenses oldest first
+  (date, then id) when reading; nothing is written. What is left over is an advance with the supplier.
+- Supplier balance, per currency = totals of live tracked expenses − amounts of live payment rows of that supplier
+  (negative = advance). "Cash purchase" is not a supplier in Payables.
 - **Cash Book "Out"** = live old expenses (their date, mode unknown) + live payment rows (their date and mode).
   A tracked expense itself never counts. So no number that exists today changes.
 - Supplier statement: Billed = every live expense of the supplier, old ones included; Paid = payment rows, plus each
@@ -54,7 +58,9 @@ refused because a parent has not arrived yet.
 ## 4. Numbers
 
 - `EXP-NNNN` per business: one above the highest `EXP-` number the phone holds, deleted rows included. No year.
-- `PV-yy-NNN` per business and year, the same rule, over `supplier_payments`.
+- `PV-yy-NNN` per business and year over `supplier_payments`, with the receipts' rule (0266): a voucher in the
+  Deleted list or deleted for good holds no number, so the last number comes straight back and a middle number is not
+  handed out again.
 - Two phones offline can produce the same number. Accepted, as for receipts: ids are unique, numbers are labels.
   Nothing is renumbered.
 
@@ -96,15 +102,29 @@ expense update and drop the new fields; the phone keeps its own copy, but do not
   repair tables all list `supplier_payments`.
 - Server: `GuestWorkClaim.MOVED_TABLES` and `ClosedAccountEraser.STEPS` list it.
 
-## 9. Deletion
+## 9. Deletion and restore
 
-- Deleting an expense soft-deletes its payment rows, on the phone (queued as deletes) and on the server (also when
-  the delete comes from an old app). The confirm dialog says that recorded payments go with it. The money then
-  leaves the Cash Book, as deleting an expense does today.
+**One payment (a voucher)**, the way a receipt is deleted today (0266):
+
+- Delete: every live row of the voucher is soft-deleted and marked `CANCELLED`; the deletes are queued. The expense's
+  balance, the statement, the Cash Book and the numbering follow, because all of them read live rows only.
+- It is listed under "Deleted" with Restore and Delete for good. Delete for good only marks the rows `PURGED`; nothing
+  is sent again.
+- Restore writes **new rows** with new ids (the server refuses to revive a deleted record), under the old number if it
+  is free, else the next one, and says so in one line. Each expense takes back at most what it owes now; what it
+  cannot take (paid meanwhile, or deleted) goes into one advance row with no expense. The voucher's total never
+  changes.
+- The Deleted list is per phone, as for receipts: the mark is not sent to the server.
+
+**An expense:**
+
+- Soft-deletes its payment rows, on the phone (queued as deletes) and on the server (also when the delete comes from
+  an old app). The confirm dialog says that recorded payments go with it. The money then leaves the Cash Book, as
+  deleting an expense does today. These rows are not marked, so they are not in the Deleted list and keep holding
+  their numbers.
 - A voucher that paid several expenses keeps its other rows; its amount drops by the deleted row.
-- A payment that arrives for an already deleted expense is stored: it is money someone recorded. It shows as an
-  advance with that supplier.
-- There is no "delete one payment" in the approved design. Not built.
+- A payment that arrives for an already deleted expense is stored: it is money someone recorded. It is spare money
+  of that supplier (section 2).
 
 ## 10. Editing
 
