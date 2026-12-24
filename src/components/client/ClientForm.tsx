@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { apiSend, newId } from "@/lib/client-api";
 import type { ClientDetail } from "@/lib/data";
+import { CURRENCY_SIGNS } from "@/lib/currency-table.generated";
+import { currencyCode } from "@/lib/currency";
+import { startingCurrency } from "@/lib/party-currency";
 
 interface Props {
   primaryBusinessId: string | null;
   client?: ClientDetail;
-  /** The business's currency, where a NEW client starts. A saved client shows its own, or nothing. */
+  /** The business's currency: where a NEW client starts when the address country names none. */
   defaultCurrency?: string | null;
 }
 
@@ -20,6 +23,12 @@ export function ClientForm({ primaryBusinessId, client, defaultCurrency }: Props
   const isEdit = Boolean(client);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Once a client has a currency it never changes (owner, 2026-12-25): another currency is another client.
+  const fixed = currencyCode(client?.currencyCode) ? client?.currencyCode ?? null : null;
+  const [country, setCountry] = useState(client?.country ?? "");
+  // What was typed in the currency field; until then a new client follows its country.
+  const [typed, setTyped] = useState<string | null>(null);
+  const currency = fixed ?? typed ?? (isEdit ? "" : startingCurrency(country, defaultCurrency));
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,11 +41,27 @@ export function ClientForm({ primaryBusinessId, client, defaultCurrency }: Props
     if (!businessId) return setError("No business found on your account. Create a business first in Settings.");
 
     const id = client?.id ?? newId();
+    let sentCurrency = fixed;
+    if (!sentCurrency && isEdit) {
+      // The app may have fixed one since this page was opened, and this save replaces the whole client.
+      setSaving(true);
+      const now = await apiSend<ClientDetail>(`/v1/clients/${id}`, "GET");
+      setSaving(false);
+      if (!now.success || !now.data) return setError(now.message || "Could not save the client.");
+      sentCurrency = currencyCode(now.data.currencyCode) ? now.data.currencyCode! : null;
+    }
+    if (!sentCurrency) {
+      sentCurrency = currencyCode(currency);
+      // It cannot be changed afterwards, so a typing mistake must not be saved.
+      if (sentCurrency && !Object.hasOwn(CURRENCY_SIGNS, sentCurrency)) {
+        return setError(`"${currency}" is not a currency code. Use the three-letter code.`);
+      }
+    }
     const payload = {
       id,
       businessId,
       name,
-      currencyCode: String(f.get("currencyCode") || "") || null,
+      currencyCode: sentCurrency,
       emailAddress: String(f.get("emailAddress") || "") || null,
       phone: String(f.get("phone") || "") || null,
       companyName: String(f.get("companyName") || "") || null,
@@ -73,13 +98,23 @@ export function ClientForm({ primaryBusinessId, client, defaultCurrency }: Props
         <TextField name="companyName" label="Company" defaultValue={client?.companyName ?? ""} />
         <TextField name="emailAddress" type="email" label="Email" defaultValue={client?.emailAddress ?? ""} />
         <TextField name="phone" label="Phone" defaultValue={client?.phone ?? ""} />
-        <TextField name="currencyCode" label="Currency" defaultValue={(client ? client.currencyCode : defaultCurrency) ?? ""} maxLength={3} />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <TextField
+            name="currencyCode"
+            label="Currency"
+            value={currency}
+            onChange={(e) => setTyped(e.target.value.toUpperCase())}
+            readOnly={Boolean(fixed)}
+            maxLength={3}
+          />
+          <span className="text-xs text-[var(--color-on-surface-variant)]">{fixed ? "Fixed for this client." : "Cannot be changed after saving."}</span>
+        </div>
         <TextField name="openingBalance" label="Opening balance" inputMode="decimal" defaultValue={client?.openingBalance ?? ""} />
         <TextField name="addressLine1" label="Address" defaultValue={client?.addressLine1 ?? ""} className="sm:col-span-2" />
         <TextField name="city" label="City" defaultValue={client?.city ?? ""} />
         <TextField name="state" label="State" defaultValue={client?.state ?? ""} />
         <TextField name="zipcode" label="Zip code" defaultValue={client?.zipcode ?? ""} />
-        <TextField name="country" label="Country" defaultValue={client?.country ?? ""} />
+        <TextField name="country" label="Country" value={country} onChange={(e) => setCountry(e.target.value)} />
         <TextField name="additionalNotes" label="Notes" defaultValue={client?.additionalNotes ?? ""} className="sm:col-span-2" />
       </Card>
     </form>

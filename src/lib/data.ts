@@ -12,7 +12,8 @@ import { localDate, summarizeInvoices } from "./invoice-status";
 import { sortByOrder } from "./givens";
 import { savedItemsOf, type SavedInvoiceItem } from "./invoice-preview";
 import { computeLineItem, discountTypeOf } from "./invoice-calc";
-import { clientCurrencyOf, documentCurrency } from "./currency";
+import { clientCurrencyOf, currencyCode, documentCurrency } from "./currency";
+import { cashPurchaseSupplierId, supplierCurrency } from "./party-currency";
 import type { Client, InvoiceStatus, InvoiceSummary } from "./types";
 
 interface RawInvoice {
@@ -140,7 +141,10 @@ interface RawAsset {
 
 interface RawMerchant {
   id: string;
+  businessId?: string | null;
   name: string;
+  country?: string | null;
+  currencyCode?: string | null;
   isDeleted?: boolean;
 }
 
@@ -152,6 +156,10 @@ interface RawExpense {
   category?: string | null;
   total: string;
   description?: string | null;
+  // Decision 0278's fields the web shows or reads. An older server sends none of them.
+  currency?: string | null;
+  customCategory?: string | null;
+  createdAt?: string | null;
   isDeleted?: boolean;
 }
 
@@ -247,6 +255,13 @@ export interface Template {
 export interface Merchant {
   id: string;
   name: string;
+  country?: string | null;
+  /** The business's "Cash purchase": nobody, so never fixed to a currency. */
+  cashPurchase: boolean;
+  /** What the server writes on an expense the web saves: the supplier's business's currency. "" when not known. */
+  businessCurrency: string;
+  /** The currency the supplier is fixed to (supplierCurrency); null while they have none. */
+  currency: string | null;
 }
 export interface Expense {
   id: string;
@@ -255,7 +270,7 @@ export interface Expense {
   category?: string | null;
   total: string;
   description?: string | null;
-  /** An expense records none of its own: its business's, as the app writes it. "" when not known. */
+  /** Its own, stored when it was saved; an older one records none and is in its supplier's business's. "" when not known. */
   currency: string;
 }
 export interface Payment {
@@ -673,6 +688,50 @@ export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderDat
   };
 }
 
+// Suppliers and expenses, each in its own currency. An expense's stored currency is read before anything else, so
+// a later change of the business's currency relabels nothing.
+function suppliersAndExpenses(data: SyncPullData): { merchants: Merchant[]; expenses: Expense[] } {
+  const businessCurrency = new Map((data.businesses ?? []).map((b) => [b.id, currencyCode(b.currencyCode)]));
+  const merchantBusiness = new Map((data.merchants ?? []).map((m) => [m.id, m.businessId]));
+  const currencyOfBusiness = (id?: string | null) => (id ? businessCurrency.get(id) : null) ?? null;
+
+  const live = (data.expenses ?? [])
+    .filter((e) => !e.isDeleted)
+    .map((e) => {
+      const supplierBusiness = e.merchantId ? merchantBusiness.get(e.merchantId) : null;
+      return {
+        id: e.id,
+        merchantId: e.merchantId,
+        date: e.date,
+        // A category the user made travels as "Other" plus its name.
+        category: e.category === "Other" && e.customCategory ? e.customCategory : e.category,
+        total: e.total,
+        description: e.description,
+        createdAt: e.createdAt,
+        currency: currencyCode(e.currency) ?? currencyOfBusiness(supplierBusiness) ?? currencyOfBusiness(e.businessId) ?? "",
+      };
+    });
+
+  const merchants: Merchant[] = (data.merchants ?? [])
+    .filter((m) => !m.isDeleted)
+    .map((m) => {
+      const cashPurchase = m.id === cashPurchaseSupplierId(m.businessId);
+      return {
+        id: m.id,
+        name: m.name,
+        country: m.country,
+        cashPurchase,
+        businessCurrency: currencyOfBusiness(m.businessId) ?? "",
+        currency: cashPurchase ? null : supplierCurrency(m.currencyCode, live.filter((e) => e.merchantId === m.id)),
+      };
+    });
+
+  const expenses: Expense[] = live
+    .map((e) => ({ id: e.id, merchantId: e.merchantId, date: e.date, category: e.category, total: e.total, description: e.description, currency: e.currency }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  return { merchants, expenses };
+}
+
 // One sync pull per render, shared across the page tree.
 const getRawSync = cache(async (): Promise<SyncPullData> => {
   if (config.mockMode) return {};
@@ -734,20 +793,13 @@ export const getWorkspace = cache(async (): Promise<WorkspaceData> => {
       showTotal: t.showTotal ?? true,
       showItemsTable: t.showItemsTable ?? true,
     }));
-  const merchants: Merchant[] = (data.merchants ?? [])
-    .filter((m) => !m.isDeleted)
-    .map((m) => ({ id: m.id, name: m.name }));
   // What each client's and business's own currency is, for the documents and rows that record none.
   const clientCurrency = new Map(rawClients.map((c) => [c.id, c.currencyCode]));
-  const businessCurrency = new Map(businesses.map((b) => [b.id, b.currencyCode]));
   const currencyOfClient = (id?: string | null) => (id ? clientCurrency.get(id) : null);
   const invoiceCurrencies = (clientId?: string | null) =>
     rawInvoices.filter((i) => clientId && i.clientId === clientId).map((i) => documentCurrency(i.currency, currencyOfClient(i.clientId)));
 
-  const expenses: Expense[] = (data.expenses ?? [])
-    .filter((e) => !e.isDeleted)
-    .map((e) => ({ id: e.id, merchantId: e.merchantId, date: e.date, category: e.category, total: e.total, description: e.description, currency: documentCurrency(e.businessId ? businessCurrency.get(e.businessId) : null, null) }))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const { merchants, expenses } = suppliersAndExpenses(data);
   const payments: Payment[] = (data.payments ?? [])
     .filter((p) => !p.isDeleted)
     .map((p) => ({ id: p.id, clientId: p.clientId, paymentNumber: p.paymentNumber, amount: p.amount, paymentDate: p.paymentDate, status: p.status, currency: clientCurrencyOf(invoiceCurrencies(p.clientId), currencyOfClient(p.clientId)) }))

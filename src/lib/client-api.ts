@@ -3,7 +3,7 @@
 // Small helper for client components to call the authenticated backend proxy.
 export async function apiSend<T = unknown>(
   path: string,
-  method: "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "DELETE",
   body?: unknown,
 ): Promise<{ success: boolean; message: string; data: T | null }> {
   try {

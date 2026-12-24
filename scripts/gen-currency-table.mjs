@@ -17,17 +17,21 @@ export const TABLE_PATH = resolve(HERE, "../src/lib/currency-table.generated.ts"
 
 export function readAppCurrencySource() {
   const named = process.env.INVOTICK_APP_CURRENCY_KT;
-  if (named) return readFileSync(named, "utf8");
+  return named ? readFileSync(named, "utf8") : readAppFile(KT_PATH);
+}
+
+/** The newest committed copy of one of the app's files, on any branch of the app repo found beside this one. */
+export function readAppFile(ktPath) {
   for (let dir = HERE; ; dir = dirname(dir)) {
     const repo = join(dir, "invoice-kmp-app");
     if (existsSync(join(repo, ".git"))) {
       const git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" });
-      const commit = git("log", "--all", "-1", "--format=%H", "--", KT_PATH).trim();
-      return git("show", `${commit}:${KT_PATH}`);
+      const commit = git("log", "--all", "-1", "--format=%H", "--", ktPath).trim();
+      return git("show", `${commit}:${ktPath}`);
     }
     if (dirname(dir) === dir) break;
   }
-  throw new Error("The app's Currency.kt was not found. Point INVOTICK_APP_CURRENCY_KT at it.");
+  throw new Error(`The app's ${ktPath} was not found (for Currency.kt, INVOTICK_APP_CURRENCY_KT can point at it).`);
 }
 
 /** `[code, sign]` for every currency the app offers (getAllCurrencies), in the app's order. */

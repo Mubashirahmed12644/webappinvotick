@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { formatMoney, formatDate } from "@/lib/format";
 import { currencySign } from "@/lib/currency";
-import { dashboardMetrics, invoiceBadge } from "@/lib/dashboard-figures";
+import { dashboardMetricsIn, invoiceBadge, type DashboardMetrics } from "@/lib/dashboard-figures";
 import { statusNow } from "@/lib/invoice-status";
 import { useViewerToday } from "@/lib/viewer-today";
-import type { DashboardModel, DashboardActivity, MonthlyPoint } from "@/lib/dashboard";
+import type { CurrencyFigures, DashboardModel, DashboardActivity, MonthlyPoint } from "@/lib/dashboard";
 
 // Exact palette from the mobile app (DashboardColors).
 const C = {
@@ -111,7 +112,27 @@ function KpiCard({ title, value, icon, color, light }: { title: string; value: s
   );
 }
 
-function KeyMetrics({ m, currency }: { m: DashboardModel["metrics"]; currency: string }) {
+/** Shown only when the money is in more than one currency. It changes the summaries, never a row. */
+function CurrencyChooser({ currencies, value, onChange }: { currencies: string[]; value: string; onChange: (c: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Currency of the totals">
+      {currencies.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={c === value}
+          onClick={() => onChange(c)}
+          className="rounded-full px-3 py-1 text-[12px] font-semibold"
+          style={c === value ? { background: C.primary, color: "#fff" } : { background: C.card, color: C.grey }}
+        >
+          {c || "No currency"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function KeyMetrics({ m, currency }: { m: DashboardMetrics; currency: string }) {
   return (
     <div className="space-y-2">
       <h2 className="text-[13px] font-bold" style={{ color: C.ink }}>Key Metrics</h2>
@@ -134,7 +155,7 @@ function StatusItem({ label, count, color }: { label: string; count: number; col
   );
 }
 
-function InvoiceStatus({ m }: { m: DashboardModel["metrics"] }) {
+function InvoiceStatus({ m }: { m: DashboardMetrics }) {
   return (
     <div className="rounded-[16px] p-3" style={{ background: C.card, boxShadow: "0 2px 10px rgba(15,23,42,0.05)" }}>
       <h2 className="mb-2.5 text-[13px] font-bold" style={{ color: C.ink }}>Invoice Status</h2>
@@ -147,7 +168,7 @@ function InvoiceStatus({ m }: { m: DashboardModel["metrics"] }) {
   );
 }
 
-function TopCustomers({ customers }: { customers: DashboardModel["topCustomers"] }) {
+function TopCustomers({ customers }: { customers: CurrencyFigures["topCustomers"] }) {
   const medal = (rank: number) => {
     switch (rank) {
       case 1: return { emoji: "🥇", color: "#FFD700", bg: "#FFF9E6" };
@@ -387,21 +408,21 @@ function IncomeExpenseCard({ monthly, currency }: { monthly: MonthlyPoint[]; cur
 
 /* ============================ Root ============================ */
 
-// The server worked the figures out on its own date. When the viewer's calendar is on another day,
-// the ones that depend on the date are worked out again here, by the same functions: Overdue, the
-// Unpaid and Overdue counts, and an invoice's badge. So the dashboard says what the invoice list
-// says (decision 0084).
-function onViewersDay(model: DashboardModel, today: string): Pick<DashboardModel, "metrics" | "activities"> {
-  if (today === model.today) return model;
-  return {
-    metrics: dashboardMetrics(model.invoices, today, model.metrics.totalExpenses),
-    activities: model.activities.map((a) => (a.invoice ? { ...a, status: invoiceBadge(statusNow(a.invoice, today)) } : a)),
-  };
+// The server worked the badges out on its own date. When the viewer's calendar is on another day, they are
+// worked out again here, and the money and the counts are always worked out on the viewer's date, by the same
+// functions. So the dashboard says what the invoice list says (decision 0084).
+function onViewersDay(model: DashboardModel, today: string): DashboardModel["activities"] {
+  if (today === model.today) return model.activities;
+  return model.activities.map((a) => (a.invoice ? { ...a, status: invoiceBadge(statusNow(a.invoice, today)) } : a));
 }
 
 export function DashboardView({ model }: { model: DashboardModel }) {
   const today = useViewerToday(model.today);
-  const { metrics, activities } = onViewersDay(model, today);
+  const [picked, setPicked] = useState<string | null>(null);
+  const currency = picked !== null && model.currencies.includes(picked) ? picked : model.currencies[0];
+  const figures = model.byCurrency[currency];
+  const metrics = dashboardMetricsIn(model.invoices, today, currency, figures.totalExpenses);
+  const activities = onViewersDay(model, today);
   return (
     <div className="-mx-4 -my-6 px-3 py-3 sm:-mx-6 sm:-my-8 lg:-mx-8" style={{ background: C.background }}>
       <div className="mx-auto max-w-6xl space-y-2.5">
@@ -413,15 +434,16 @@ export function DashboardView({ model }: { model: DashboardModel }) {
             <DateRangePill />
           </div>
         </div>
-        <KeyMetrics m={metrics} currency={model.currency} />
+        {model.currencies.length > 1 && <CurrencyChooser currencies={model.currencies} value={currency} onChange={setPicked} />}
+        <KeyMetrics m={metrics} currency={currency} />
         <div className="grid gap-2.5 md:grid-cols-2">
-          <RevenueTrendCard monthly={model.monthly} currency={model.currency} />
-          <IncomeExpenseCard monthly={model.monthly} currency={model.currency} />
+          <RevenueTrendCard monthly={figures.monthly} currency={currency} />
+          <IncomeExpenseCard monthly={figures.monthly} currency={currency} />
         </div>
         <div className="grid gap-2.5 md:grid-cols-2 md:items-start">
           <div className="space-y-2.5">
             <InvoiceStatus m={metrics} />
-            <TopCustomers customers={model.topCustomers} />
+            <TopCustomers customers={figures.topCustomers} />
           </div>
           <RecentActivity activities={activities} />
         </div>

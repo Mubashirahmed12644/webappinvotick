@@ -1,4 +1,4 @@
-import { countsAsMoney, summarizeInvoices, type MoneyRow, type StatusNow } from "./invoice-status";
+import { countsAsMoney, summarizeInvoices, type MoneyRow, type StatusNow } from "./invoice-status.ts";
 
 /**
  * The dashboard's figures, by the invoice list's rule (invoice-status.ts, decision 0084). A DRAFT or a
@@ -41,6 +41,19 @@ export function dashboardMetrics(invoices: readonly MoneyRow[], today: string, t
     totalExpenses,
     netIncome: s.revenue - totalExpenses,
   };
+}
+
+/** An invoice row with the currency bucket it belongs to (currencyBuckets). */
+export type CurrencyRow = MoneyRow & { currency: string };
+
+/**
+ * The same figures when the invoices are in several currencies: the counts are of all of them, the money is of one
+ * currency alone, because amounts of different currencies are never added.
+ */
+export function dashboardMetricsIn(invoices: readonly CurrencyRow[], today: string, currency: string, totalExpenses: number): DashboardMetrics {
+  const own = dashboardMetrics(invoices.filter((i) => i.currency === currency), today, totalExpenses);
+  const { totalRevenue, outstanding, overdueAmount, netIncome } = own;
+  return { ...dashboardMetrics(invoices, today, totalExpenses), totalRevenue, outstanding, overdueAmount, netIncome };
 }
 
 /** A Recent Activity invoice's badge. A draft or a cancelled invoice has none, so it is never "Overdue". */
