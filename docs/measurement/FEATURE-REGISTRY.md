@@ -220,6 +220,19 @@ app-shaped batches through the track endpoint, expected values worked out in Pyt
 390 px: 198 of 198; `FeatureSectionsOnARealDatabaseTest` with deliberate SQL breaks, and every G1 reader leaves a direct
 receipt out. Full backend suite: 2,346 tests, 0 failed, 1 skipped.
 
+## The release after 1.6.5 (assumed build 130; not released): Cash Book, expenses, Payables, slips, one Premium sheet (decision 0279)
+
+Bars below are proposals written before release (the owner has set none). Measurement: branches `feat/measure-hisaab`
+(backend, panel), local only. Harness `ops/harness/release-impact/seed_and_check_hisaab.py`.
+
+| # | What changed | The ONE number (denominator) | Expectation | Guardrails | Comparison | DoD 1-7 | Verdict |
+|--:|:--|:--|:--|:--|:--|:--|:--|
+| 195 | **Cash Book under Tools** (0277; `cash_book_enabled`) | opened it again on a later day within 7 days (openers 7 days old) | proposed: at least 20 % | errors 2 %; crash/ANR +2 pt; expense list -5 pt; Payments -5 pt | builds below 130, same range | 1 Y, 2 Y (app branch), 3 Y, 4 Y, 5 Y, 6 Y, 7 Y | not released |
+| 196 | **New expense form** (0278; `expense_payables_enabled`) | pressed Save (phones that opened the form) | proposed: not lower by more than 5 pt | left without saving +5 pt; errors 2 %; crash/ANR +2 pt | the old form on older builds | 1 Y, 2 P (`expense_saved` not sent), 3 Y, 4 Y, 5 Y, 6 Y, 7 Y | not released |
+| 197 | **Payables and supplier payments** (0278; `expense_payables_enabled`) | recorded a supplier payment (phones that saved an expense on credit) | proposed: at least 30 % | errors 2 % | none (new) | 1 Y, 2 P (`expense_saved` not sent: the number cannot be read without it; mode needs `supplier_payment_saved`), 3 Y, 4 Y, 5 Y, 6 P, 7 Y | cannot be read until the app sends `expense_saved` |
+| 198 | **Slip photos, 10 free then Premium** (server `SLIPS_FREE_PER_ACCOUNT`) | pressed Continue (phones shown the paywall at the limit); photo pressed per form opener beside it | proposed: at least 5 % | none; buying shown with n | photo: the old form | 1 Y, 2 Y, 3 Y, 4 Y, 5 Y, 6 P, 7 Y; a slip upload that fails sends nothing | not released |
+| 199 | **One Premium sheet in front of the paywall** (look, stamp, second business, footer, PDF; no switch) | bought through a sheet door (phones that made an invoice) | proposed: not lower than the older builds; each door at least 5 % press Get Premium | any door -0.5 pt; invoice makers who shared -5 pt | older builds, by the paywall's `entry` | 1 Y, 2 Y (app branch), 3 Y, 4 Y, 5 Y, 6 Y, 7 Y; counts only, no money | not released |
+
 ## Debt list (read first)
 
 0. **2026-10-19, round 1 built (153-00):** the Release Impact page and endpoint exist on feature branches with the definition of done items 1-7 (harness 44/44 and page check 14/14, see the row); not deployed. Items 1-3 below stay true until it is live.
