@@ -39,3 +39,9 @@ Har qadam ke number aur expectation; Tools se bahar laana hai ya nahi.
 - **Tools mein Payables** Cash Book ke saath. Alag Receivables screen nahi (Ledgers dikhata hai).
 - Is se oopar ka "Udhaar is mein shamil nahi" aur qadam 2 aur 3 ki alag tarteeb badalti hai: paid/udhaar, mode aur Payables ek saath, cash book ke baad. Naya data: sirf additive migration; purane kharche "ada shuda" gine jate hain (cash book bhi abhi yahi karti hai).
 - **Wazan:** default udhaar hone se "Paid" bhoolne par kharcha "dena" mein chala jayega; Save button saaf likhega ke kya save ho raha hai.
+
+## Badlao 2026-12-24 raat (owner, voice): slip ki photo aur had
+
+- Abhi: slip ki photo attach ho kar server par, alag folder, pakki had; user ke record ke liye. **Scan/OCR baad mein** (UI badlegi), Premium ke saath, ek do dafa muft.
+- **Muft user (guest samet) 10 slips tak**, is se zyada Premium. Ginti configuration se badlegi (10 se 15). Pehle se chadhi hui slip kabhi nahi hategi.
+- Slips se "seekhna" (model behtar karna) tabhi jab user ki ijazat aur privacy policy mein line ho; abhi koi learning nahi.
