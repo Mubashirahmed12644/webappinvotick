@@ -14,7 +14,7 @@ dashboard par aamdani banam kharcha, server sync, web par expenses, customer led
 | # | Kaam | Kahan haath lagega | Note |
 |--|--|--|--|
 | 1 | Entry aasaan: supplier marzi par, apni category | app (web baad mein) | server supplier laazmi mangta hai, is liye khali ho to app "General" supplier khud laga de; server nahi badalta. Purani app anjaan category ko "Other" dikhati hai aur edit kare to naam mit sakta hai |
-| 2 | Cash aur Bank: shuru ki raqam, har payment aur kharche par "kahan se / kahan" | app + server + web | naya data, sirf additive migration; purana data "nahi bataya" rahega |
+| 2 | Cash aur Bank: shuru ki raqam, har payment aur kharche par "kahan se / kahan" | app + server + web | naya data, sirf additive migration; purana data "nahi bataya" rahega. Cash book ke liye apna paisa dalna, nikalna aur cash se bank jama bhi chahiye, warna balance asal se nahi milega |
 | 3 | Udhaar kharcha (Paid / Udhaar), supplier ledger | app + server + web | customer ledger jaisa |
 | 4 | Ek screen: Lene, Dene, Cash, Bank | app + web | |
 
