@@ -23,3 +23,11 @@ Pehle mobile tasveer (owner dekhe), phir code; naapne ka hisaab panel par (const
 
 ## Abhi khula
 Har qadam ke number aur expectation; Tools se bahar laana hai ya nahi.
+
+## Badlao 2026-12-24 (owner, voice): pehle cash book, mojooda data se
+- **Aaya:** customer se mili payments (receipts, advance samet; delete ki hui nahi). **Gaya:** kharche. Purchase invoice app mein nahi, abhi woh bhi kharcha hi likha jayega.
+- Koi nayi entry, naya table ya server badlao nahi: sirf ek screen jo mojooda data padhti hai.
+- Udhaar (lena/dena qarz) alag nauiyat ka hai, is mein shamil nahi.
+- Shuru ki raqam aur apna paisa abhi nahi, is liye screen "aaya / gaya / bacha" kahegi, "cash in hand" nahi.
+- Har currency ka jama alag.
+- Ab tarteeb: **cash book → entry aasaan → Cash/Bank → udhaar → ek screen.**
