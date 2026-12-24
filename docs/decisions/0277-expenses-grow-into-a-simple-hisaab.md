@@ -31,3 +31,11 @@ Har qadam ke number aur expectation; Tools se bahar laana hai ya nahi.
 - Shuru ki raqam aur apna paisa abhi nahi, is liye screen "aaya / gaya / bacha" kahegi, "cash in hand" nahi.
 - Har currency ka jama alag.
 - Ab tarteeb: **cash book → entry aasaan → Cash/Bank → udhaar → ek screen.**
+
+## Badlao 2026-12-24 raat (owner, voice): expense form aur Payables
+
+- **Pehle design, manzoori, phir code.** Playable mockup par owner haan kare to app, server, web.
+- Expense form **invoice banane wale pattern** par: business (badal sakte hain), tareekh, expense number (khud), slip/reference number; category; supplier; raqam; neeche **Udhaar (default)** ya **Paid**. Paid par mode of payment, poori ya kuch raqam. Udhaar ke liye asli supplier naam; "Cash purchase" sirf poori ada par.
+- **Tools mein Payables** Cash Book ke saath. Alag Receivables screen nahi (Ledgers dikhata hai).
+- Is se oopar ka "Udhaar is mein shamil nahi" aur qadam 2 aur 3 ki alag tarteeb badalti hai: paid/udhaar, mode aur Payables ek saath, cash book ke baad. Naya data: sirf additive migration; purane kharche "ada shuda" gine jate hain (cash book bhi abhi yahi karti hai).
+- **Wazan:** default udhaar hone se "Paid" bhoolne par kharcha "dena" mein chala jayega; Save button saaf likhega ke kya save ho raha hai.
