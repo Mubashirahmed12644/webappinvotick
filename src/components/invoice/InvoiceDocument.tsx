@@ -485,7 +485,7 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
             <div style={{ textAlign: "end" }}>
               <p style={{ fontSize: 11.4, color: "#666666", lineHeight: 1.3 }}>{labels.footerScan}</p>
               <div style={{ height: 1, margin: "3px 0", background: "linear-gradient(to right, transparent, #DDDDDD 20%, #DDDDDD 80%, transparent)" }} />
-              <p style={{ fontSize: 13.3, fontWeight: 700, color: "#0D4DC0", lineHeight: 1.3 }}>https://gw.invotick.com/r/2/RefCode</p>
+              <p style={{ fontSize: 13.3, fontWeight: 700, color: "#0D4DC0", lineHeight: 1.3 }}>https://gw.invotick.com/r/2/inv</p>
             </div>
           ) : own.contactLine ? (
             <div style={{ textAlign: "end", minWidth: 0, maxWidth: 360 }}>

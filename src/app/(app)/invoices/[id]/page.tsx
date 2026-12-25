@@ -13,7 +13,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const data = await getInvoiceRenderData(id);
   if (!data) notFound();
 
-  const qrDataUrl = await QRCode.toDataURL("https://gw.invotick.com/r/2/RefCode", {
+  const qrDataUrl = await QRCode.toDataURL("https://gw.invotick.com/r/2/inv", {
     margin: 1,
     width: 120,
   }).catch(() => null);
