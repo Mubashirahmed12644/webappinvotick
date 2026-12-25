@@ -9,6 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
 import { currencyCode, documentCurrency } from "@/lib/currency";
+import { startingCurrency } from "@/lib/party-currency";
 import { computeLineItem, discountTypeOf, typeWord, type DiscountType } from "@/lib/invoice-calc";
 import { nextBusinessInvoiceNumber } from "@/lib/invoice-number";
 import {
@@ -136,25 +137,34 @@ export function InvoiceForm({
   const totals = prepared.totals;
   const sentFields = new Map(prepared.sent.map((s) => [s.row.id, s.fields] as const));
 
+  // What a NEW invoice starts in for a client with no currency: their address country's, else the business's.
+  // "" with no client. A saved invoice is never given one.
+  function startingFor(id: string, business: string) {
+    const c = clients.find((x) => x.id === id);
+    if (!c) return "";
+    return currencyCode(c.currencyCode) ?? startingCurrency(c.country, businesses.find((b) => b.id === business)?.currencyCode);
+  }
+
   function chooseBusiness(id: string) {
     setBusinessId(id);
     const clientBusiness = clientId ? businessOfClient(clientId) : null;
     const keepsClient = Boolean(clientId) && (!clientBusiness || clientBusiness === id);
     if (clientId && !keepsClient) setClientId("");
     if (!isEdit && !numberTyped) setInvoiceNumber(numberFor(id));
-    if (clientId && !keepsClient && !isEdit && !currencyTyped) setCurrency("");
+    if (clientId && !isEdit && !currencyTyped) setCurrency(startingFor(keepsClient ? clientId : "", id));
   }
 
   function chooseClient(id: string) {
     setClientId(id);
     const c = clients.find((x) => x.id === id);
-    const stored = invoice && id === invoice.clientId ? currencyCode(invoice.currency) : null;
-    const own = stored ?? currencyCode(c?.currencyCode);
-    if (own) {
+    const cb = knownBusiness(c?.businessId);
+    // Back to a saved invoice's own client: its currency is put back as it was.
+    const saved = invoice && id === invoice.clientId ? documentCurrency(invoice.currency, c?.currencyCode) : null;
+    const own = saved ?? currencyCode(c?.currencyCode);
+    if (own !== null) {
       setCurrency(own);
       setCurrencyTyped(false);
-    } else if (!isEdit && !currencyTyped) setCurrency("");
-    const cb = knownBusiness(c?.businessId);
+    } else if (!isEdit && !currencyTyped) setCurrency(startingFor(id, cb || businessId));
     if (cb && cb !== businessId) {
       setBusinessId(cb);
       if (!isEdit && !numberTyped) setInvoiceNumber(numberFor(cb));
