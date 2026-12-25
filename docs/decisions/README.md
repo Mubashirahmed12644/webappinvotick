@@ -123,3 +123,4 @@ Numbering: next free number, zero-padded to 4.
 - [0209 — Meta hears the first confirmed invoice share, once per install, and nothing else about it](0209-meta-hears-the-first-confirmed-share-once.md)
 - [0210 — Production moved to the new KVM 4 (72.61.95.120); the old VPS is not renewed](0210-production-moved-to-the-new-kvm-4.md)
 - [0211 — An estimate stores its own currency, and every screen reads it from one place](0211-an-estimate-stores-its-own-currency.md)
+- [0280 — Web money: totals per currency, and an expense the web cannot store is refused](0280-web-money-never-mixes-currencies-and-refuses-what-it-cannot-store.md)

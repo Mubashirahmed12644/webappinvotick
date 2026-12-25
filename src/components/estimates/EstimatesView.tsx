@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { formatMoney, formatDate } from "@/lib/format";
 import type { Estimate } from "@/lib/data";
+import { totalsByCurrency } from "@/lib/party-currency";
 
 const C = {
   primary: "#0D4DC0",
@@ -18,11 +19,6 @@ const C = {
   ink: "#0F172A",
   bg: "#F6F7FB",
 } as const;
-
-const n = (v: string | number | null | undefined) => {
-  const x = typeof v === "string" ? parseFloat(v) : v ?? 0;
-  return Number.isFinite(x) ? (x as number) : 0;
-};
 
 function statusStyle(s: string): { label: string; color: string; light: string } {
   switch (s.toUpperCase()) {
@@ -47,23 +43,24 @@ function statusStyle(s: string): { label: string; color: string; light: string }
 export function EstimatesView({
   estimates,
   names,
-  currency,
+  businessCurrency,
 }: {
   estimates: Estimate[];
   names: Record<string, string>;
-  currency: string;
+  businessCurrency?: string | null;
 }) {
   const [filter, setFilter] = useState("ALL");
 
-  const { total, counts } = useMemo(() => {
-    let total = 0;
+  // One value for each currency: different currencies are never added.
+  const totals = totalsByCurrency(estimates.map((e) => ({ amount: e.totalAmount, currency: e.currency })), businessCurrency);
+
+  const counts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const e of estimates) {
-      total += n(e.totalAmount);
       const st = (e.status || "DRAFT").toUpperCase();
       counts[st] = (counts[st] ?? 0) + 1;
     }
-    return { total, counts };
+    return counts;
   }, [estimates]);
 
   const filters = useMemo(() => ["ALL", ...Object.keys(counts).sort()], [counts]);
@@ -75,7 +72,7 @@ export function EstimatesView({
         {/* Header */}
         <h1 className="text-[26px] font-extrabold tracking-tight" style={{ color: C.ink }}>Estimates</h1>
         <p className="mt-0.5 text-sm" style={{ color: C.grey }}>
-          {estimates.length} {estimates.length === 1 ? "estimate" : "estimates"} · worth {formatMoney(total, currency)}
+          {estimates.length} {estimates.length === 1 ? "estimate" : "estimates"} · worth {totals.map((t) => formatMoney(t.total, t.currency)).join(" · ")}
         </p>
 
         {/* Summary tiles */}
@@ -86,7 +83,9 @@ export function EstimatesView({
           </div>
           <div className="rounded-[24px] p-4" style={{ background: "#fff", boxShadow: "0 4px 16px rgba(15,23,42,0.06)" }}>
             <p className="text-[12px]" style={{ color: C.grey }}>Total Value</p>
-            <p className="mt-1 text-[22px] font-extrabold leading-none" style={{ color: C.ink }}>{formatMoney(total, currency)}</p>
+            {totals.map((t) => (
+              <p key={t.currency} className="mt-1 break-words text-[22px] font-extrabold leading-tight" style={{ color: C.ink }}>{formatMoney(t.total, t.currency)}</p>
+            ))}
           </div>
         </div>
 

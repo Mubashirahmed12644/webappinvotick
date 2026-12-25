@@ -123,6 +123,8 @@ export function InvoiceForm({
   const [showRowProblems, setShowRowProblems] = useState(false);
 
   const selectedTax = taxes.find((t) => t.id === taxId);
+  // A client with a set currency locks the invoice's, as in the app. A saved invoice keeps its stored one.
+  const currencyLocked = Boolean(currencyCode(clients.find((c) => c.id === clientId)?.currencyCode));
   const shownClients = businessId ? clients.filter((c) => !c.businessId || c.businessId === businessId) : clients;
 
   // What Save sends, and what the Summary and the Preview show: the rows read once, the totals over
@@ -146,9 +148,12 @@ export function InvoiceForm({
   function chooseClient(id: string) {
     setClientId(id);
     const c = clients.find((x) => x.id === id);
-    const own = currencyCode(c?.currencyCode);
-    if (own) setCurrency(own);
-    else if (!isEdit && !currencyTyped) setCurrency("");
+    const stored = invoice && id === invoice.clientId ? currencyCode(invoice.currency) : null;
+    const own = stored ?? currencyCode(c?.currencyCode);
+    if (own) {
+      setCurrency(own);
+      setCurrencyTyped(false);
+    } else if (!isEdit && !currencyTyped) setCurrency("");
     const cb = knownBusiness(c?.businessId);
     if (cb && cb !== businessId) {
       setBusinessId(cb);
@@ -282,7 +287,17 @@ export function InvoiceForm({
               {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
-          <TextField label="Currency" value={currency} onChange={(e) => { setCurrency(e.target.value.toUpperCase()); setCurrencyTyped(true); }} maxLength={3} />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <TextField
+              label="Currency"
+              name="currency"
+              value={currency}
+              onChange={(e) => { setCurrency(e.target.value.toUpperCase()); setCurrencyTyped(true); }}
+              readOnly={currencyLocked}
+              maxLength={3}
+            />
+            {currencyLocked && <span className="text-xs text-[var(--color-on-surface-variant)]">Fixed for this client.</span>}
+          </div>
         </div>
       </Card>
 

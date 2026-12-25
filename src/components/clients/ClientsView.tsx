@@ -36,9 +36,8 @@ function initials(name: string): string {
 
 export interface ClientStat {
   count: number;
-  total: number;
-  /** The sign of that total (clientCurrencyOf). */
-  currency: string;
+  /** What those invoices come to, one total for each currency. */
+  totals: { currency: string; total: number }[];
 }
 
 export function ClientsView({ clients, stats }: { clients: Client[]; stats: Record<string, ClientStat> }) {
@@ -119,7 +118,11 @@ export function ClientsView({ clients, stats }: { clients: Client[]; stats: Reco
                   {st && st.count > 0 && (
                     <div className="mt-2.5 flex items-center justify-between border-t pt-2.5 text-[12.5px]" style={{ borderColor: "#F1F1F4" }}>
                       <span style={{ color: C.grey }}>{st.count} {st.count === 1 ? "invoice" : "invoices"}</span>
-                      <span className="font-extrabold" style={{ color: C.primary }}>{formatMoney(st.total, st.currency)}</span>
+                      <span className="text-right font-extrabold" style={{ color: C.primary }}>
+                        {st.totals.map((t) => (
+                          <span key={t.currency} className="block">{formatMoney(t.total, t.currency)}</span>
+                        ))}
+                      </span>
                     </div>
                   )}
 

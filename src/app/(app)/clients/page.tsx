@@ -1,27 +1,16 @@
 import { getWorkspace } from "@/lib/data";
 import { ClientsView, type ClientStat } from "@/components/clients/ClientsView";
-import { clientCurrencyOf } from "@/lib/currency";
-
-const num = (v: string | number | null | undefined) => {
-  const x = typeof v === "string" ? parseFloat(v) : v ?? 0;
-  return Number.isFinite(x) ? (x as number) : 0;
-};
+import { totalsByCurrency } from "@/lib/party-currency";
 
 export default async function ClientsPage() {
   const { clients, invoices } = await getWorkspace();
 
-  // Per-client business summary (invoice count + total) from synced invoices.
+  // Per-client business summary (invoice count + totals) from synced invoices, one total for each currency.
   const stats: Record<string, ClientStat> = {};
-  for (const inv of invoices) {
-    if (!inv.clientId) continue;
-    const s = stats[inv.clientId] ?? { count: 0, total: 0, currency: "" };
-    s.count += 1;
-    s.total += num(inv.totalAmount);
-    stats[inv.clientId] = s;
-  }
   for (const c of clients) {
-    const s = stats[c.id];
-    if (s) s.currency = clientCurrencyOf(invoices.filter((i) => i.clientId === c.id).map((i) => i.currency), c.currencyCode);
+    const own = invoices.filter((i) => i.clientId === c.id);
+    if (!own.length) continue;
+    stats[c.id] = { count: own.length, totals: totalsByCurrency(own.map((i) => ({ amount: i.totalAmount, currency: i.currency })), c.currencyCode) };
   }
 
   return <ClientsView clients={clients} stats={stats} />;

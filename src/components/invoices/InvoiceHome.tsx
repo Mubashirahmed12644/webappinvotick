@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { formatMoney, formatDate } from "@/lib/format";
-import { currencySign, summaryCurrency } from "@/lib/currency";
+import { currencySign } from "@/lib/currency";
+import { currencyBuckets } from "@/lib/party-currency";
 import { ALL_BUSINESSES, businessViewName, resolveBusinessView, saveBusinessView, useStoredBusinessView } from "@/lib/business-view";
 import { countsAsMoney, statusNow, summarizeInvoices, type StatusNow } from "@/lib/invoice-status";
 import { useViewerToday } from "@/lib/viewer-today";
@@ -283,6 +284,7 @@ export function InvoiceHome({
 }) {
   const [filter, setFilter] = useState<string>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pickedCurrency, setPickedCurrency] = useState<string | null>(null);
   // null = every invoice, combined. With more than one business, the latest choice — All, or one
   // business — is remembered in this browser and restored on every open; a business that no longer
   // exists falls back to All (decision 0052). Read after hydration: the server render and the first
@@ -314,17 +316,19 @@ export function InvoiceHome({
   );
   const statusOf = (inv: InvoiceSummary): StatusNow => statusById.get(inv.id) ?? statusNow(inv, today);
 
-  // The sign of the summary card's figures: the one currency of the invoices counted, else the business's.
-  const activeCurrency = summaryCurrency(
+  // Different currencies are never added (decision 0264): the card's money is of one currency, the one on the
+  // most invoices unless another is chosen; the counts stay those of every invoice.
+  const { currencies, bucketOf } = currencyBuckets(
     businessInvoices.filter(countsAsMoney).map((i) => i.currency),
+    [],
     (activeBusiness ?? businesses[0])?.currencyCode,
   );
+  const activeCurrency = pickedCurrency !== null && currencies.includes(pickedCurrency) ? pickedCurrency : currencies[0];
   const sym = currencySign(activeCurrency);
 
-  const totals = useMemo(() => {
-    const s = summarizeInvoices(businessInvoices, today);
-    return { ...s, sent: s.counts.SENT ?? 0 };
-  }, [businessInvoices, today]);
+  const counts = summarizeInvoices(businessInvoices, today).counts;
+  const money = summarizeInvoices(businessInvoices.filter((i) => bucketOf(i.currency) === activeCurrency), today);
+  const totals = { ...money, counts, sent: counts.SENT ?? 0 };
 
   const filters = useMemo(() => {
     const present = new Set<string>(statusById.values());
@@ -370,9 +374,24 @@ export function InvoiceHome({
                   ) : (
                     <p className="truncate text-[16px] font-bold leading-tight">{activeName}</p>
                   )}
-                  {activeCurrency && (
+                  {currencies.length > 1 ? (
+                    <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Currency of the totals">
+                      {currencies.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          aria-pressed={c === activeCurrency}
+                          onClick={() => setPickedCurrency(c)}
+                          className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                          style={c === activeCurrency ? { background: "#fff", color: C.primary } : { background: "rgba(255,255,255,0.18)" }}
+                        >
+                          {c || "No currency"}
+                        </button>
+                      ))}
+                    </div>
+                  ) : activeCurrency ? (
                     <span className="mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: "rgba(255,255,255,0.18)" }}>{sym === activeCurrency ? activeCurrency : `${activeCurrency} (${sym})`}</span>
-                  )}
+                  ) : null}
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-4 text-[12.5px]" style={{ color: "rgba(255,255,255,0.9)" }}>

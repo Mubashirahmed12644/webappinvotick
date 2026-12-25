@@ -3,12 +3,13 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { getWorkspace } from "@/lib/data";
 import { formatMoney, formatDate } from "@/lib/format";
-import { summaryCurrency } from "@/lib/currency";
+import { totalsByCurrency } from "@/lib/party-currency";
 
 export default async function PaymentsPage() {
   const { payments, clients, businesses } = await getWorkspace();
   const clientName = new Map(clients.map((c) => [c.id, c.name]));
-  const total = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+  // One total for each currency: different currencies are never added.
+  const totals = totalsByCurrency(payments.map((p) => ({ amount: p.amount, currency: p.currency })), businesses[0]?.currencyCode);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -21,7 +22,9 @@ export default async function PaymentsPage() {
 
       <Card className="p-5">
         <p className="text-sm font-semibold text-[var(--color-on-surface-variant)]">Total received</p>
-        <p className="mt-1 text-2xl font-extrabold text-[var(--color-on-surface)]">{formatMoney(total, summaryCurrency(payments.map((p) => p.currency), businesses[0]?.currencyCode))}</p>
+        {totals.map((t) => (
+          <p key={t.currency} className="mt-1 break-words text-2xl font-extrabold text-[var(--color-on-surface)]">{formatMoney(t.total, t.currency)}</p>
+        ))}
       </Card>
 
       {payments.length === 0 ? (
