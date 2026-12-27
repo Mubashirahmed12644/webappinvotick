@@ -47,7 +47,7 @@ export const DE_LABELS: Required<InvoiceLabels> = {
   balanceDue: "OFFENER BETRAG",
   previousBalance: "VORHERIGER SALDO",
   advanceCredit: "VORAUSZAHLUNG (GUTHABEN)",
-  advanceUsed: "AUS VORAUSZAHLUNG",
+  advanceUsed: "ALS VORAUSZAHLUNG ERHALTEN",
   notes: "Anmerkungen",
   terms: "Geschäftsbedingungen",
   paymentInstructions: "Zahlungshinweise",

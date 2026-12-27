@@ -81,7 +81,7 @@ export const LABELS: InvoiceLabels = {
   balanceDue: "BALANCE DUE",
   previousBalance: "PREVIOUS BALANCE",
   advanceCredit: "ADVANCE (CREDIT)",
-  advanceUsed: "FROM ADVANCE",
+  advanceUsed: "RECEIVED AS ADVANCE",
   notes: "Notes",
   terms: "Terms and Conditions",
   paymentInstructions: "Payment Instructions",

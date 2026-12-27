@@ -52,7 +52,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "ja": {
     previousBalance: "前回残高",
     advanceCredit: "前受金（クレジット）",
-    advanceUsed: "前受金より充当",
+    advanceUsed: "前受金として受領",
     from: "請求元",
     billTo: "請求先",
     dueDate: "支払期限",
@@ -129,7 +129,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "ru": {
     previousBalance: "ПРЕДЫДУЩИЙ ОСТАТОК",
     advanceCredit: "АВАНС (КРЕДИТ)",
-    advanceUsed: "ИЗ АВАНСА",
+    advanceUsed: "ПОЛУЧЕНО АВАНСОМ",
     from: "Поставщик",
     billTo: "Покупатель",
     invoiceDetails: "Сведения о счете",
@@ -169,7 +169,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "bn": {
     previousBalance: "পূর্ববর্তী বকেয়া",
     advanceCredit: "অগ্রিম (ক্রেডিট)",
-    advanceUsed: "অগ্রিম থেকে",
+    advanceUsed: "অগ্রিম হিসেবে প্রাপ্ত",
     billTo: "বিল প্রাপক",
     issueDate: "ইস্যুর তারিখ",
     dueDate: "পরিশোধের শেষ তারিখ",
@@ -202,7 +202,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "ms": {
     previousBalance: "BAKI TERDAHULU",
     advanceCredit: "BAYARAN AWAL (KREDIT)",
-    advanceUsed: "DARIPADA BAYARAN AWAL",
+    advanceUsed: "DITERIMA SEBAGAI BAYARAN AWAL",
     from: "Daripada",
     billTo: "Bil Kepada",
     invoiceNo: "No. Invois",
@@ -240,7 +240,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "km": {
     previousBalance: "សមតុល្យមុន",
     advanceCredit: "ប្រាក់កក់មុន (ឥណទាន)",
-    advanceUsed: "ពីប្រាក់កក់មុន",
+    advanceUsed: "បានទទួលជាប្រាក់កក់មុន",
     from: "អ្នកលក់",
     billTo: "អ្នកទិញ",
     invoiceDetails: "ព័ត៌មានលម្អិតវិក្កយបត្រ",
@@ -276,7 +276,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "lo": {
     previousBalance: "ຍອດຄ້າງກ່ອນໜ້າ",
     advanceCredit: "ເງິນລ່ວງໜ້າ (ເຄຣດິດ)",
-    advanceUsed: "ຈາກເງິນລ່ວງໜ້າ",
+    advanceUsed: "ໄດ້ຮັບເປັນເງິນລ່ວງໜ້າ",
     billTo: "ລູກຄ້າ",
     invoiceNo: "ເລກທີໃບເກັບເງິນ",
     poNo: "ເລກທີໃບສັ່ງຊື້",
@@ -298,7 +298,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "sw": {
     previousBalance: "SALIO LA AWALI",
     advanceCredit: "MALIPO YA MBELE (KREDITI)",
-    advanceUsed: "KUTOKA MALIPO YA MBELE",
+    advanceUsed: "IMEPOKELEWA KAMA MALIPO YA MBELE",
     billTo: "Kwa Mteja",
     dueDate: "Tarehe ya Kulipa",
     colSn: "Na.",
@@ -313,7 +313,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "am": {
     previousBalance: "ቀዳሚ ቀሪ ሂሳብ",
     advanceCredit: "ቅድመ ክፍያ (ክሬዲት)",
-    advanceUsed: "ከቅድመ ክፍያ",
+    advanceUsed: "እንደ ቅድመ ክፍያ የተቀበለ",
     invoice: "የክፍያ መጠየቂያ",
     billTo: "ለደንበኛ",
     dueDate: "የመክፈያ ቀን",
@@ -339,7 +339,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "et": {
     previousBalance: "VARASEM JÄÄK",
     advanceCredit: "EELMAKSE (KREEDIT)",
-    advanceUsed: "EELMAKSEST",
+    advanceUsed: "LAEKUNUD ETTEMAKSUNA",
     from: "Müüja",
     billTo: "Ostja",
     invoiceDetails: "Arve andmed",
@@ -357,7 +357,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "gu": {
     previousBalance: "અગાઉનું બાકી",
     advanceCredit: "એડવાન્સ (ક્રેડિટ)",
-    advanceUsed: "એડવાન્સમાંથી",
+    advanceUsed: "એડવાન્સ તરીકે મળેલ",
     invoice: "ઇન્વોઇસ",
     billTo: "બિલ મેળવનાર",
     issueDate: "જારી તારીખ",
@@ -374,7 +374,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
   "ne": {
     previousBalance: "अघिल्लो बाँकी",
     advanceCredit: "अग्रिम (क्रेडिट)",
-    advanceUsed: "अग्रिमबाट",
+    advanceUsed: "अग्रिमको रूपमा प्राप्त",
     billTo: "ग्राहक",
     invoiceDetails: "बीजक विवरण",
     invoiceNo: "बीजक नं.",

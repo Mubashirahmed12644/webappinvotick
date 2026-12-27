@@ -43,7 +43,7 @@ export const TH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   balanceDue: "ยอดค้างชำระ",
   previousBalance: "ยอดค้างชำระก่อนหน้า",
   advanceCredit: "เงินล่วงหน้า (เครดิต)",
-  advanceUsed: "หักจากเงินล่วงหน้า",
+  advanceUsed: "ได้รับเป็นเงินล่วงหน้า",
   notes: "หมายเหตุ",
   terms: "ข้อกำหนดและเงื่อนไข",
   paymentInstructions: "วิธีการชำระเงิน",
