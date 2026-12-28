@@ -70,7 +70,7 @@ With `banner_premium_promo_enabled` = false the strip's silence turns that check
 ## Verified / not verified
 
 Verified on a throwaway database with invented phones (`ops/harness/release-impact/seed_and_check_r17.py`): batches
-through `POST /v2/analytics/track`, 37 checks against figures written by hand (`--drop-arm` makes 2 fail), and the panel
+through `POST /v2/analytics/track`, 36 checks against figures written by hand (`--drop-arm` makes 2 fail), and the panel
 page in Chrome on a desktop and at 390 px (`tools/banner-slot-page-check.mjs`, 44 checks). **Not verified:** any
 production row, and the read's time on production's volume. No phone had Remote Config `banner_shared_percent` or
 `banner_shared_gap_seconds` set in the console when this was written, so the app's defaults (50 %, 5 s) apply.
