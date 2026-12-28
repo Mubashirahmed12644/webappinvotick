@@ -239,6 +239,13 @@ Bars below are proposals written before release (the owner has set none). Measur
 | 198 | **Slip photos, 10 free then Premium** (server `SLIPS_FREE_PER_ACCOUNT`) | pressed Continue (phones shown the paywall at the limit); photo pressed per form opener beside it | proposed: at least 5 % | none; buying shown with n | photo: the old form | 1 Y, 2 Y, 3 Y, 4 Y, 5 Y, 6 P, 7 Y; a slip upload that fails sends nothing | not released |
 | 199 | **One Premium sheet in front of the paywall** (look, stamp, second business, footer, PDF; no switch) | bought through a sheet door (phones that made an invoice) | proposed: not lower than the older builds; each door at least 5 % press Get Premium | any door -0.5 pt; invoice makers who shared -5 pt | older builds, by the paywall's `entry` | 1 Y, 2 Y (app branch), 3 Y, 4 Y, 5 Y, 6 Y, 7 Y; counts only, no money | not released |
 
+## 1.6.7 (build 133, at Play 99 % from 2026-12-28): the banner's place (decision 0282)
+
+| # | Change | THE number (denominator) | Expectation | Guardrails | Section | DoD / verdict |
+|:--|:--|:--|:--|:--|:--|:--|
+| 206 | **Banner A/B: one shared banner with a least gap between requests** (0282; Android; `banner_shared_percent`, default 50; `banner_shared_gap_seconds`, default 5; `banner_arm`, `banner_gap_s`) | banner ad money per banner phone-day, `shared` against `control` (randomised) | proposed: fewer requests per impression, money not more than 5 % lower | invoice makers who shared -5 pt; crash/ANR +2 pt; premium bought shown beside | Banner ki jagah | DoD 1-5 Y, 6 Y, 7 Y (100 phones a side); built 2026-12-28, not deployed; not read |
+| 207 | **Premium strip where a banner slot has no ad** (0282; Android; `banner_premium_promo_enabled`, default on; `banner_promo_shown`, tap `BannerPremiumPromo.open_premium`, `entry=banner_promo`) | buyers per 1,000 strip showings, beside ad USD per 1,000 impressions (counted, not a test) | none: it fills empty space | none | Banner ki jagah | DoD 1-5 Y, 6 Y, 7 Y (100 phones, 5 buyers); not read |
+
 ## Debt list (read first)
 
 0. **2026-10-19, round 1 built (153-00):** the Release Impact page and endpoint exist on feature branches with the definition of done items 1-7 (harness 44/44 and page check 14/14, see the row); not deployed. Items 1-3 below stay true until it is live.
