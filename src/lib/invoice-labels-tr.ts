@@ -44,6 +44,7 @@ export const TR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "Notlar",
   terms: "Şartlar ve koşullar",
   paymentInstructions: "Ödeme bilgileri",
+  scanToPay: "Ödemek için tarayın",
   authorizedSignature: "İmza",
   footerGenerated: "Fatura Invotick ile oluşturuldu",
   footerTagline: "Profesyonel faturaları saniyeler içinde oluşturun",

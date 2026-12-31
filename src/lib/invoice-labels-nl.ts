@@ -48,6 +48,7 @@ export const NL_LABELS: Required<InvoiceLabels> = {
   notes: "Opmerkingen",
   terms: "Voorwaarden",
   paymentInstructions: "Betaalinstructies",
+  scanToPay: "Scan om te betalen",
   authorizedSignature: "Handtekening",
   footerGenerated: "Factuur gemaakt met Invotick",
   footerTagline: "Maak professionele facturen in enkele seconden",

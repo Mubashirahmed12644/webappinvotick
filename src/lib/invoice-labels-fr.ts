@@ -65,6 +65,7 @@ export const FR_LABELS: FrenchLabels = {
   notes: "Notes",
   terms: "Conditions générales",
   paymentInstructions: "Instructions de paiement",
+  scanToPay: "Scannez pour payer",
   authorizedSignature: "Signature",
   footerGenerated: "Facture créée avec Invotick",
   footerTagline: "Créez des factures professionnelles en quelques secondes",

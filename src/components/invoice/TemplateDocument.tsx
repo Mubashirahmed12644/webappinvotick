@@ -16,6 +16,7 @@ import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
 import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
 import { userLayersOf } from "@/lib/invoice-templates/userLayers";
+import { paymentQrOf } from "@/lib/payment-qr";
 
 /**
  * The catalogue's layout engines (src/lib/invoice-templates). One component, eleven arrangements of the same
@@ -487,9 +488,9 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     </div>
   );
 
-  const summary = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms)) && !hideSummary && (
+  const summary = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !hideSummary && (
     <div data-block style={{ marginTop: s(layout === "receipt" ? 10 : 18), display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
-      <SummaryLeftFitted data={data} labels={labels} moved={p.movedText} onMoved={p.onMovedText} headingColor={accentText} textColor={ink} headingFont={headingFont} room={Math.round(230 * D.space)} minFit={0.68} />
+      <SummaryLeftFitted data={data} labels={labels} moved={p.movedText} onMoved={p.onMovedText} headingColor={accentText} textColor={ink} headingFont={headingFont} room={Math.round(230 * D.space)} minFit={0.68} stackQr={layout === "sidebar"} />
       {totalsBox}
     </div>
   );

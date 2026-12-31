@@ -1,12 +1,18 @@
 "use client";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { InvoiceRenderData } from "@/lib/data";
-import type { InvoiceLabels } from "@/lib/invoice-labels";
+import { LABELS, type InvoiceLabels } from "@/lib/invoice-labels";
+import { paymentQrOf } from "@/lib/payment-qr";
+import { PaymentQrBlock } from "./PaymentQr";
 
 /** The smallest the text beside the totals is drawn: half size. Past this it moves, it is never cut. */
 const MIN_FIT = 0.5;
 /** With no totals box to sit beside, the tallest the block may be on the summary page, in sheet px. */
 const MAX_WITHOUT_TOTALS = 300;
+/** Above the block, in sheet px: its own top padding at full size. */
+const PAD_TOP = 12;
+/** How far the text may shrink to keep an account number on one line: 14px becomes 10px, still read on paper. */
+const ACCOUNT_FIT = 0.72;
 
 /** Which of the two texts cannot be shown whole beside the totals. */
 export type MovedText = { payment: boolean; terms: boolean };
@@ -25,11 +31,15 @@ export type MovedText = { payment: boolean; terms: boolean };
  *    (see A4PagedFrame);
  *  - a plain unpaged document passes neither, and the block grows to hold all of it.
  *
+ * A "Scan to pay" code (`data.paymentQr`) stands here too: beside the text, next to the totals — or under it where the
+ * page is too narrow for both (`stackQr`). It is never shrunk: the text is fitted round it, and the block is as tall
+ * as the code needs even when the totals box is shorter.
+ *
  * Isolated as a "use client" component because InvoiceDocument is also rendered in server components
  * (invoices/[id], i/[token]); the measure-and-fit runs on the client (offline WebView + web) and is a
  * no-op on the server (renders at natural size, then fits on hydration).
  */
-export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number }) {
+export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean }) {
   // The catalogue templates (TemplateDocument) colour the headings and text with their own tokens. Today's
   // renderer passes none of these, so its markup is exactly what it was.
   const headStyle = headingColor || headingFont ? { color: headingColor, fontFamily: headingFont } : null;
@@ -38,11 +48,13 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
   const showPayment = !!(t.payment && data.paymentInstructions) && !moved?.payment;
   const showTerms = !!(t.terms && data.terms) && !moved?.terms;
   const paged = !!(moved || onMoved);
+  const qr = paymentQrOf(data);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const paymentRef = useRef<HTMLDivElement>(null);
   const termsRef = useRef<HTMLDivElement>(null);
+  const qrRef = useRef<HTMLDivElement>(null);
   const [targetH, setTargetH] = useState<number | undefined>(undefined);
   const [scale, setScale] = useState(1);
   // A web font arriving changes how the text wraps without changing the totals box, so fit again then.
@@ -65,6 +77,10 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     const fit = () => {
       const totals = root.parentElement?.querySelector("[data-totals]") as HTMLElement | null;
       const totalsH = totals ? totals.offsetHeight : 0;
+      // The code's own height, which nothing scales. Under the text it adds to the block; beside it, it is a floor.
+      const qrH = qrRef.current?.offsetHeight ?? 0;
+      const fixed = stackQr ? qrH : 0;
+      const qrMin = qrH ? qrH + PAD_TOP : 0;
       // `room` (catalogue templates only): the block may be taller than the totals, up to this, when its text
       // needs it — so a few clauses of terms stay on the page beside the totals instead of moving or shrinking.
       let h = totalsH;
@@ -72,24 +88,42 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
         content.style.setProperty("--fit", "1");
         const prevH = root.style.height;
         root.style.height = "auto";
-        h = Math.max(totalsH, Math.min(room, content.scrollHeight));
+        h = Math.max(totalsH, Math.min(room + fixed, content.scrollHeight));
         root.style.height = prevH;
       }
+      // The block is never shorter than its code: the room for it is kept, the text is what gives way.
+      if (totals && totalsH > 0) h = Math.max(h, qrMin);
       const lowest = minFit ?? MIN_FIT;
       // A totals box that is there but not laid out (print hides the measuring copies) says nothing.
       if (totals && h <= 0) return;
+      // Beside a code the column is narrow, and an account number must not be split across two lines: the text
+      // shrinks until the longest word of the payment instructions fits (identifiers shrink, never truncate).
+      // While it fits, wrapping inside a word stays off: Chrome's `break-word` can split off a last character
+      // that had room. Below the floor the word wraps as before. Sets `--fit` and returns it.
+      const fitAccount = (s: number) => {
+        content.style.setProperty("--fit", String(s));
+        const account = qrH && !stackQr ? (paymentRef.current?.lastElementChild as HTMLElement | null) : null;
+        if (!account) return s;
+        const overflows = () => account.scrollWidth > account.clientWidth;
+        account.style.overflowWrap = "normal";
+        if (!overflows()) return s;
+        const narrower = Math.max(Math.min(s, ACCOUNT_FIT), (s * account.clientWidth) / account.scrollWidth - 0.01);
+        content.style.setProperty("--fit", String(narrower));
+        if (overflows()) account.style.overflowWrap = "";
+        return narrower;
+      };
       // Measure the natural (unscaled) content height, then compute the largest scale that fits the
       // totals height. Clamp so text never becomes unreadably small; `fits` says whether it all shows.
       const measure = (room: number) => {
         content.style.setProperty("--fit", "1");
         const natural = content.scrollHeight;
-        const s = natural > room ? Math.max(lowest, room / natural) : 1;
-        content.style.setProperty("--fit", String(s));
+        const s = fitAccount(natural > room ? Math.max(lowest, (room - fixed) / Math.max(natural - fixed, 1)) : 1);
         return { s, fits: content.scrollHeight <= room + 1 };
       };
       if (!totals) {
         if (content.offsetWidth <= 0) return;
-        const all = content.offsetHeight <= MAX_WITHOUT_TOTALS;
+        if (qrH) setScale(fitAccount(1));
+        const all = content.offsetHeight <= Math.max(MAX_WITHOUT_TOTALS + fixed, qrMin);
         onMoved?.({ payment: !all && showPayment, terms: !all && showTerms });
         return;
       }
@@ -112,7 +146,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
       }
       // Unpaged and too long: let the block be as tall as its text, at its normal size.
       const grow = !both.fits && !paged;
-      const s = grow ? 1 : both.s;
+      const s = grow ? fitAccount(1) : both.s;
       const height = grow ? undefined : h;
       content.style.setProperty("--fit", String(s));
       setScale((prev) => (Math.abs(prev - s) > 0.001 ? s : prev));
@@ -125,9 +159,34 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     const ro = new ResizeObserver(() => fit());
     if (totals) ro.observe(totals);
     return () => ro.disconnect();
-  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit]);
+  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr]);
 
-  if (!showPayment && !showTerms) return <div className="w-1/2" aria-hidden />;
+  if (!showPayment && !showTerms && !qr) return <div className="w-1/2" aria-hidden />;
+
+  const texts = (
+    <>
+      {showPayment && (
+        <div ref={paymentRef}>
+          <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
+            {labels.paymentInstructions}
+          </p>
+          <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
+            {data.paymentInstructions}
+          </p>
+        </div>
+      )}
+      {showTerms && (
+        <div ref={termsRef}>
+          <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
+            {labels.terms}
+          </p>
+          <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
+            {data.terms}
+          </p>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div ref={rootRef} className="w-1/2" style={{ height: targetH }}>
@@ -147,24 +206,19 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
           paddingTop: "calc(12px * var(--fit))",
         } as CSSProperties}
       >
-        {showPayment && (
-          <div ref={paymentRef}>
-            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
-              {labels.paymentInstructions}
-            </p>
-            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
-              {data.paymentInstructions}
-            </p>
-          </div>
-        )}
-        {showTerms && (
-          <div ref={termsRef}>
-            <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
-              {labels.terms}
-            </p>
-            <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
-              {data.terms}
-            </p>
+        {!qr ? (
+          texts
+        ) : (
+          // Its own gap: the text column and the code are one child of the block.
+          <div data-qr-row style={{ display: "flex", flexDirection: stackQr ? "column" : "row", alignItems: "flex-start", gap: stackQr ? 0 : 6 }}>
+            {(showPayment || showTerms) && (
+              <div style={{ flex: stackQr ? "none" : "1 1 0", width: stackQr ? "100%" : undefined, minWidth: 0, display: "flex", flexDirection: "column", gap: "calc(14px * var(--fit))" }}>
+                {texts}
+              </div>
+            )}
+            <div ref={qrRef} style={{ flex: "none" }}>
+              <PaymentQrBlock qr={qr} label={labels.scanToPay || LABELS.scanToPay} color={textColor} />
+            </div>
           </div>
         )}
       </div>

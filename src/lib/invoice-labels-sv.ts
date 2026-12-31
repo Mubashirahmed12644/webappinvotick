@@ -49,6 +49,7 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   notes: "Anteckningar",
   terms: "Villkor",
   paymentInstructions: "Betalningsinformation",
+  scanToPay: "Skanna för att betala",
   authorizedSignature: "Underskrift",
   footerGenerated: "Faktura skapad med Invotick",
   footerTagline: "Skapa professionella fakturor på några sekunder",

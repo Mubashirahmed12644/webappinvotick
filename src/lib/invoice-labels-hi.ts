@@ -47,6 +47,7 @@ export const HI_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "नोट्स",
   terms: "नियम और शर्तें",
   paymentInstructions: "भुगतान के निर्देश",
+  scanToPay: "भुगतान के लिए स्कैन करें",
   authorizedSignature: "हस्ताक्षर",
   footerGenerated: "Invotick से बनाया गया बिल",
   footerTagline: "सेकंडों में प्रोफ़ेशनल बिल बनाएं",

@@ -51,6 +51,7 @@ export const DE_LABELS: Required<InvoiceLabels> = {
   notes: "Anmerkungen",
   terms: "Geschäftsbedingungen",
   paymentInstructions: "Zahlungshinweise",
+  scanToPay: "Scannen und bezahlen",
   authorizedSignature: "Unterschrift",
   footerGenerated: "Rechnung erstellt mit Invotick",
   footerTagline: "Professionelle Rechnungen in Sekunden",

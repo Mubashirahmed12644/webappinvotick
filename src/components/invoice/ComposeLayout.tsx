@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/format";
 import { contrast, inkOn, isLight, mix, readableOn, rotate, tint } from "@/lib/invoice-templates/colors";
 import type { ComposeSpec, HeaderKind } from "@/lib/invoice-templates/types";
 import { SummaryLeftFitted } from "./SummaryLeftFitted";
+import { paymentQrOf } from "@/lib/payment-qr";
 import { Art } from "./art";
 
 /**
@@ -788,7 +789,7 @@ export function renderCompose(c: any): ReactNode {
   // rail stands beside the table only, and this row (text left, totals right) runs the full width UNDER both. It used to
   // sit inside the narrow column with the text stacked above the totals: 300px taller, and a three-line invoice was
   // pushed to a second page for it.
-  const summaryRow = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms)) && !c.hideSummary && (
+  const summaryRow = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !c.hideSummary && (
     <div data-block style={{ marginTop: s(14), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
       <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round(230 * c.D.space)} minFit={0.68} />
       {totalsNode}

@@ -44,6 +44,7 @@ export const AR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "ملاحظات",
   terms: "الشروط والأحكام",
   paymentInstructions: "تعليمات الدفع",
+  scanToPay: "امسح الرمز للدفع",
   authorizedSignature: "التوقيع",
   footerGenerated: "أُنشئت الفاتورة باستخدام Invotick",
   footerTagline: "أنشئ فواتير احترافية في ثوانٍ",

@@ -10,6 +10,7 @@ import { LABELS, type InvoiceLabels } from "@/lib/invoice-labels";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { QrSvg } from "./QrSvg";
+import { paymentQrOf } from "@/lib/payment-qr";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
 import { TemplateDocument } from "./TemplateDocument";
@@ -275,7 +276,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
             together, which keeps the block short so it fits without overflowing the page and
             flex-shrinking the fixed header (the old layout stacked payment/terms below the totals via
             mt-auto → on long text it overflowed → header image height "shrank"). */}
-        {((t.total) || (t.payment && data.paymentInstructions) || (t.terms && data.terms)) && !hideSummary && (
+        {((t.total) || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !hideSummary && (
           <div className="-mt-px flex items-start justify-between gap-6" data-block>
             {/* LEFT — Payment Instructions + Terms, bound to the totals box's height and auto-fitted. Text too
                 long for that is never cut: the paging frame draws it on pages of its own (see SummaryLeftFitted). */}
@@ -415,7 +416,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
 // "Contact us", contact line, QR tile. An empty slot keeps its space, so the band never reflows.
 // `control` is the app preview's Remove / Edit button; no other caller passes it, so the share page,
 // its print and every image of the document are drawn without it.
-export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, businessLogo, generatedLogoName, accent = "#0D4DC0", control }: { qrDataUrl?: string | null; pageLabel?: string; labels?: InvoiceLabels; own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string; control?: FooterControl | null }) {
+export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, businessLogo, generatedLogoName, accent = "#0D4DC0", control, hidePromoQr }: { hidePromoQr?: boolean; qrDataUrl?: string | null; pageLabel?: string; labels?: InvoiceLabels; own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string; control?: FooterControl | null }) {
   // Pixel-parity with the native promotional footer (SharedComponents.drawPromotionalFooter), whose
   // sizes are all fractions of the sheet width. On the 794px A4 sheet those resolve to:
   //   band height 0.12·W ≈ 95, icon/QR 0.65·band ≈ 62, inner pad 0.6·32 ≈ 19, line gap 0.35·32 ≈ 11.
@@ -483,8 +484,13 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
         <div className="flex items-center" style={own ? { gap: 12, minWidth: 0 } : { gap: 12 }}>
           {!own ? (
             <div style={{ textAlign: "end" }}>
-              <p style={{ fontSize: 11.4, color: "#666666", lineHeight: 1.3 }}>{labels.footerScan}</p>
-              <div style={{ height: 1, margin: "3px 0", background: "linear-gradient(to right, transparent, #DDDDDD 20%, #DDDDDD 80%, transparent)" }} />
+              {/* A document with a "Scan to pay" code carries no second one, so nothing here says "Scan". */}
+              {!hidePromoQr && (
+                <>
+                  <p style={{ fontSize: 11.4, color: "#666666", lineHeight: 1.3 }}>{labels.footerScan}</p>
+                  <div style={{ height: 1, margin: "3px 0", background: "linear-gradient(to right, transparent, #DDDDDD 20%, #DDDDDD 80%, transparent)" }} />
+                </>
+              )}
               <p style={{ fontSize: 13.3, fontWeight: 700, color: "#0D4DC0", lineHeight: 1.3 }}>https://gw.invotick.com/r/2/inv</p>
             </div>
           ) : own.contactLine ? (
@@ -495,7 +501,7 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
             </div>
           ) : null}
           {!own ? (
-            qrDataUrl && (
+            qrDataUrl && !hidePromoQr && (
               <div style={qrTileStyle}>
                 <img src={qrDataUrl} alt="QR" style={{ width: qrInner, height: qrInner, objectFit: "contain" }} />
               </div>
@@ -632,8 +638,9 @@ export function FooterControlButton({ control }: { control: FooterControl }) {
 }
 
 /** The props that switch [InvoiceFooter] to the business's own footer, when the document carries one. */
-export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string } {
-  if (footerMode(data) !== "own") return {};
+export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string; hidePromoQr?: boolean } {
+  // Two codes on one page get the wrong one scanned: beside a "Scan to pay" code, Invotick's own is not drawn.
+  if (footerMode(data) !== "own") return paymentQrOf(data) ? { hidePromoQr: true } : {};
   return {
     own: data.ownFooter,
     businessLogo: data.business?.logo,

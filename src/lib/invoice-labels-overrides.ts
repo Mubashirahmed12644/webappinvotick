@@ -50,6 +50,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "扫描下载 Invotick",
   },
   "ja": {
+    scanToPay: "読み取ってお支払い",
     previousBalance: "前回残高",
     advanceCredit: "前受金（クレジット）",
     advanceUsed: "前受金として受領",
@@ -127,6 +128,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "Escaneie para baixar o Invotick",
   },
   "ru": {
+    scanToPay: "Сканируйте для оплаты",
     previousBalance: "ПРЕДЫДУЩИЙ ОСТАТОК",
     advanceCredit: "АВАНС (КРЕДИТ)",
     advanceUsed: "ПОЛУЧЕНО АВАНСОМ",
@@ -167,6 +169,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "Invotick डाउनलोड करने के लिए स्कैन करें",
   },
   "bn": {
+    scanToPay: "পেমেন্ট করতে স্ক্যান করুন",
     previousBalance: "পূর্ববর্তী বকেয়া",
     advanceCredit: "অগ্রিম (ক্রেডিট)",
     advanceUsed: "অগ্রিম হিসেবে প্রাপ্ত",
@@ -200,6 +203,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "Tanda Tangan Berwenang",
   },
   "ms": {
+    scanToPay: "Imbas untuk bayar",
     previousBalance: "BAKI TERDAHULU",
     advanceCredit: "BAYARAN AWAL (KREDIT)",
     advanceUsed: "DITERIMA SEBAGAI BAYARAN AWAL",
@@ -238,6 +242,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     footerScan: "สแกนเพื่อดาวน์โหลด Invotick",
   },
   "km": {
+    scanToPay: "ស្កេនដើម្បីបង់ប្រាក់",
     previousBalance: "សមតុល្យមុន",
     advanceCredit: "ប្រាក់កក់មុន (ឥណទាន)",
     advanceUsed: "បានទទួលជាប្រាក់កក់មុន",
@@ -274,6 +279,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "အခွင့်အာဏာရှိသူ၏ လက်မှတ်",
   },
   "lo": {
+    scanToPay: "ສະແກນເພື່ອຊຳລະເງິນ",
     previousBalance: "ຍອດຄ້າງກ່ອນໜ້າ",
     advanceCredit: "ເງິນລ່ວງໜ້າ (ເຄຣດິດ)",
     advanceUsed: "ໄດ້ຮັບເປັນເງິນລ່ວງໜ້າ",
@@ -296,6 +302,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "ໝາຍເຫດ",
   },
   "sw": {
+    scanToPay: "Changanua ili ulipe",
     previousBalance: "SALIO LA AWALI",
     advanceCredit: "MALIPO YA MBELE (KREDITI)",
     advanceUsed: "IMEPOKELEWA KAMA MALIPO YA MBELE",
@@ -311,6 +318,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "Maelezo",
   },
   "am": {
+    scanToPay: "ለመክፈል ይቃኙ",
     previousBalance: "ቀዳሚ ቀሪ ሂሳብ",
     advanceCredit: "ቅድመ ክፍያ (ክሬዲት)",
     advanceUsed: "እንደ ቅድመ ክፍያ የተቀበለ",
@@ -337,6 +345,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     authorizedSignature: "Behörig underskrift",
   },
   "et": {
+    scanToPay: "Maksmiseks skannige",
     previousBalance: "VARASEM JÄÄK",
     advanceCredit: "EELMAKSE (KREEDIT)",
     advanceUsed: "LAEKUNUD ETTEMAKSUNA",
@@ -355,6 +364,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "Märkused",
   },
   "gu": {
+    scanToPay: "ચુકવણી કરવા સ્કેન કરો",
     previousBalance: "અગાઉનું બાકી",
     advanceCredit: "એડવાન્સ (ક્રેડિટ)",
     advanceUsed: "એડવાન્સ તરીકે મળેલ",
@@ -372,6 +382,7 @@ export const LABEL_TRANSLATION_OVERRIDES: Record<string, Partial<InvoiceLabels>>
     remarks: "ટિપ્પણી",
   },
   "ne": {
+    scanToPay: "भुक्तानी गर्न स्क्यान गर्नुहोस्",
     previousBalance: "अघिल्लो बाँकी",
     advanceCredit: "अग्रिम (क्रेडिट)",
     advanceUsed: "अग्रिमको रूपमा प्राप्त",

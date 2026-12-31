@@ -47,6 +47,7 @@ export const FA_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "یادداشت‌ها",
   terms: "شرایط و ضوابط",
   paymentInstructions: "دستورالعمل پرداخت",
+  scanToPay: "برای پرداخت اسکن کنید",
   authorizedSignature: "امضا",
   footerGenerated: "فاکتور با Invotick ساخته شده است",
   footerTagline: "فاکتورهای حرفه‌ای را در چند ثانیه بسازید",

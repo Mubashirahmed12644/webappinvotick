@@ -7,6 +7,7 @@
 @source "../src/components/invoice/A4PagedFrame.tsx";
 @source "../src/components/invoice/GeneratedLogo.tsx";
 @source "../src/components/invoice/InvoiceDocument.tsx";
+@source "../src/components/invoice/PaymentQr.tsx";
 @source "../src/components/invoice/QrSvg.tsx";
 @source "../src/components/invoice/SummaryLeftFitted.tsx";
 @source "../src/components/invoice/TemplateDocument.tsx";

@@ -534,6 +534,13 @@ export interface InvoiceRenderData {
   // rendered when present + toggled on. Column alignment mirrors the native item-table config.
   terms?: string | null;
   paymentInstructions?: string | null;
+  /**
+   * The business's own "Scan to pay" code: the text the app read from the QR it imported, and the chosen look
+   * (classic | rounded | dots | framed). The renderer draws a new code from it beside the totals and then leaves the
+   * Invotick footer QR off. Present only when it is to be printed (Premium, the chosen payment method has a QR, the
+   * invoice's switch is on). Kotlin InvoiceSnapshot: `paymentQr: PaymentQr? = null`. Never logged, never in an event.
+   */
+  paymentQr?: { data: string; style: string } | null;
   itemTableHeaderAlignment?: string | null;
   itemTableBodyAlignment?: string | null;
   color: string;

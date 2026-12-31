@@ -44,6 +44,7 @@ export const ZH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "备注",
   terms: "条款和条件",
   paymentInstructions: "付款说明",
+  scanToPay: "扫码付款",
   authorizedSignature: "授权签名",
   footerGenerated: "本发票由 Invotick 生成",
   footerTagline: "几秒钟即可创建专业发票",

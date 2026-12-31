@@ -44,6 +44,8 @@ export type InvoiceLabels = {
   notes: string;
   terms: string;
   paymentInstructions: string;
+  /** Under the business's own payment QR (and on the framed style's band). */
+  scanToPay: string;
   authorizedSignature: string;
   footerGenerated: string;
   footerTagline: string;
@@ -85,6 +87,7 @@ export const LABELS: InvoiceLabels = {
   notes: "Notes",
   terms: "Terms and Conditions",
   paymentInstructions: "Payment Instructions",
+  scanToPay: "Scan to pay",
   authorizedSignature: "Authorized signature",
   footerGenerated: "Invoice generated using Invotick",
   footerTagline: "Create professional invoices in seconds",

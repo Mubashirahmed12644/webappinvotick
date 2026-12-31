@@ -754,12 +754,13 @@ export function A4PagedFrame({
       const T = { l: toSheetX(tr0.left), t: toSheetY(tr0.top), r: toSheetX(tr0.right), b: toSheetY(tr0.bottom) };
       // The table, the totals and the summary blocks count whole, gaps included: a signature between a total's
       // label and its figure covers no letter, but it is still sitting inside the totals.
-      for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block]")) {
+      for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block], [data-payment-qr]")) {
         const r = el.getBoundingClientRect();
         if (r.width <= 0) continue;
         const bx = { l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) };
         obstacles.push(bx);
-        if (el.matches("[data-items], [data-totals]")) textOnly.push(bx);
+        // A "Scan to pay" code is never free space, not even in the loose pass: a stamp on it stops it reading.
+        if (el.matches("[data-items], [data-totals], [data-payment-qr]")) textOnly.push(bx);
       }
       // Candidates are written for a left-to-right page and mirrored for a right-to-left one.
       const M = dir === "rtl" ? { l: SHEET_W - T.r, r: SHEET_W - T.l, t: T.t, b: T.b } : T;
@@ -829,6 +830,9 @@ export function A4PagedFrame({
       let top = footerTop - SIG_V_PADDING_RATIO * SHEET_W - stampSizePx;
       const tr = totals?.getBoundingClientRect();
       if (tr) top = Math.max(top, toSheetY(tr.bottom) + STAMP_LABEL_GAP);
+      // This slot is over the left of the summary, where a "Scan to pay" code can be taller than the totals.
+      const code = sheet.querySelector("[data-payment-qr]")?.getBoundingClientRect();
+      if (code) top = Math.max(top, toSheetY(code.bottom) + STAMP_LABEL_GAP);
       const y = Math.min(Math.max(top, 0), SHEET_H - stampSizePx) / SHEET_H;
       setStampFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
     } else if (stampUrl && needStamp && !stampIsUsers.current && totals) {

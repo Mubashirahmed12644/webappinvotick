@@ -47,6 +47,7 @@ export const TH_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   notes: "หมายเหตุ",
   terms: "ข้อกำหนดและเงื่อนไข",
   paymentInstructions: "วิธีการชำระเงิน",
+  scanToPay: "สแกนเพื่อชำระเงิน",
   authorizedSignature: "ลายเซ็น",
   footerGenerated: "ใบแจ้งหนี้นี้สร้างด้วย Invotick",
   footerTagline: "สร้างใบแจ้งหนี้แบบมืออาชีพในไม่กี่วินาที",
