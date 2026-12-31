@@ -12,9 +12,12 @@ import { SharedInvoiceViewer } from "@/components/shared-invoice/SharedInvoiceVi
 import { ViewBeacon } from "@/components/shared-invoice/ViewBeacon";
 import { SharedInvoicePageView } from "@/components/shared-invoice/SharedInvoicePageView";
 import { PdfButton } from "@/components/shared-invoice/PdfButton";
+import { SaveQrButton } from "@/components/shared-invoice/SaveQrButton";
 import { GetYourOwnCta, IosAfterInstallNote } from "@/components/shared-invoice/GetYourOwnCta";
 import { platformFromUserAgent, type ViewerPlatform } from "@/lib/analytics/platform";
 import { smartAppBanner } from "@/lib/shared-invoice-cta";
+import { paymentQrOf } from "@/lib/payment-qr";
+import { documentLabelsFor } from "@/lib/document-language";
 
 const SITE = "https://www.invotick.com";
 
@@ -156,6 +159,8 @@ export default async function SharedInvoicePage({
   // Renamed off `status`: the HTTP status of the read now lives in this scope too, and one word for
   // two different things is how a wrong branch gets written and reads correctly.
   const approvalStatus = shared.approvalStatus ?? "PENDING";
+  const renderData = renderDataOf(shared);
+  const paymentQr = paymentQrOf(renderData);
   const decided = approvalStatus === "APPROVED" || approvalStatus === "REJECTED";
   // Desktop can't install directly → offer a QR that carries the deferred deep link.
   const qrDataUrl =
@@ -183,7 +188,7 @@ export default async function SharedInvoicePage({
           and free tool use (multi-page, fits width, scrolls). No image upload/wait. */}
       <div className="min-h-0 flex-1 px-3">
         <div className="print-area relative mx-auto h-full overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-          <SharedInvoiceViewer data={renderDataOf(shared)} qrDataUrl="/qr_code.jpg" />
+          <SharedInvoiceViewer data={renderData} qrDataUrl="/qr_code.jpg" />
         </div>
       </div>
 
@@ -210,6 +215,16 @@ export default async function SharedInvoicePage({
           </div>
         ) : (
           <ApprovalActions token={token} compact />
+        )}
+
+        {/* The sender's "Scan to pay" code as a picture, only when the document carries one. A row of its own: three
+            buttons side by side do not fit a phone. */}
+        {paymentQr && (
+          <SaveQrButton
+            qr={paymentQr}
+            label={documentLabelsFor(renderData).scanToPay}
+            fileName={`scan-to-pay-${(shared.invoiceNumber ?? "").replace(/[^\w-]+/g, "-") || "qr"}.png`}
+          />
         )}
 
         {/* Decision 0017: everyone is offered the PDF. Android reaches it through the app, which

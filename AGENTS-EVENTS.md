@@ -994,6 +994,16 @@ preview-first road keep the sheet, so both roads send rows in the same build.
 A **bottom sheet is `intent.screen`**, not a new "sheet" layer: for the funnel it is a place the user
 arrived at and can leave. A separate layer would split "where did they drop" across two values.
 
+### 1.46 A payment code is data: its events say what happened to it, never what is in it. *(decided 2026-12-31, "Scan to pay")*
+
+The text inside a business's bank or wallet QR is payment data. No event, parameter or log carries it, whole or cut.
+
+- App, coded `payment_qr_import`: `source` = `gallery|camera`, `outcome` = `added|no_qr|fixed_amount|failed`.
+- App, `invoice_shared_success` gains `has_payment_qr=true` only when the shared document carries the code. Absent is
+  "no code" from the build that ships it, and unknown before it (§1.7).
+- App, `premium_sheet` with `entry=payment_qr`.
+- Web, `shared_invoice_qr_save_click` (share page "Save QR"): no parameters; the press, not a saved file (§1.14).
+
 ---
 
 ## 2. Verification — how to know it works

@@ -19,6 +19,12 @@ test("the share page keeps its own surface", () => {
   assert.equal(surfaceForEvent("shared_invoice_create_own_click"), "web_share_link");
 });
 
+test("Save QR is a share-page event that can carry nothing, the code's text least of all", () => {
+  assert.ok(isWebEventName("shared_invoice_qr_save_click"));
+  assert.equal(surfaceForEvent("shared_invoice_qr_save_click"), "web_share_link");
+  assert.deepEqual(sanitiseParams("shared_invoice_qr_save_click", { data: "anything", style: "dots" }), {});
+});
+
 test("an event name we do not send is refused", () => {
   assert.equal(isWebEventName("invoice_shared_success"), false);
   assert.equal(isWebEventName("free_invoice_downloaded"), false);

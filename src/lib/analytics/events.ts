@@ -50,6 +50,9 @@ export const SHARE_LINK_EVENT_NAMES = [
   "shared_invoice_create_own_click",
   // New. Getting the document is not the same action as wanting your own copy of the product.
   "shared_invoice_pdf_click",
+  // "Save QR": the sender's "Scan to pay" code saved as a picture. Its own action, not the PDF's: it is what a
+  // receiver does to PAY from the same phone. No parameters, and never the code's text.
+  "shared_invoice_qr_save_click",
 ] as const;
 
 /**
@@ -126,6 +129,7 @@ const EVENT_SURFACE: Record<WebEventName, WebSurface> = {
   shared_invoice_decision_failed: WEB_SURFACE,
   shared_invoice_create_own_click: WEB_SURFACE,
   shared_invoice_pdf_click: WEB_SURFACE,
+  shared_invoice_qr_save_click: WEB_SURFACE,
   free_invoice_page_view: FREE_TOOL_SURFACE,
   free_invoice_tool_opened: FREE_TOOL_SURFACE,
   free_invoice_step_reached: FREE_TOOL_SURFACE,
@@ -419,6 +423,7 @@ const PARAM_SCHEMA: Record<WebEventName, Record<string, ParamRule>> = {
   shared_invoice_create_own_click: {
     destination: { kind: "enum", values: ["play_store", "app_store", "web_app"], required: true },
   },
+  shared_invoice_qr_save_click: {},
   shared_invoice_pdf_click: {
     destination: { kind: "enum", values: ["play_store", "print_dialog"], required: true },
   },

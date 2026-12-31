@@ -460,6 +460,8 @@ the list is wrong, not the app.**
   `shared_invoice_rejected` on the backend's confirmation, `shared_invoice_decision_failed`
   (`decision`, `http_status`) and `shared_invoice_create_own_click` (`destination` =
   `play_store|web_app`) on the click.
+  A seventh from "Scan to pay" (**not deployed**): **`shared_invoice_qr_save_click`**, the press of "Save QR", shown
+  only when the document carries the sender's payment code. No parameters (`AGENTS-EVENTS.md` §1.46).
   Every web event carries **`surface=web_share_link`** and **`viewer_platform`**
   (`android|ios|desktop`, from the User-Agent — deliberately **not** named `platform`, which is
   already the batch-level `Android|iOS|Web` code space). The app sends no `surface`, so that facet
