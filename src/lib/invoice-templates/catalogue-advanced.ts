@@ -2,7 +2,7 @@ import type { ArtId } from "@/components/invoice/art";
 import type { BodyKind, ComposeSpec, Family, Furniture, HeaderKind, Palette, TemplateEntry, TemplateTokens, Tier, TotalsKind, ZoneTone } from "./types";
 
 /**
- * The advanced set: 51 templates, each a different composition of header x body x totals x art.
+ * The advanced set: 59 templates, each a different composition of header x body x totals x art.
  *
  * Colour is NOT a design variable here. Every entry carries one default accent (so the picker has something to
  * show); the user's own accent colour replaces it (`templateTokens.accent`) and the engine derives the rest

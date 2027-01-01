@@ -52,7 +52,7 @@ export function posterColors(accent: string) {
 export function railColors(accent: string) {
   const rail = deep(accent, 10);
   const [h, s] = hs(accent);
-  const second = fromHsl(h + 146, s < GREY ? s : 1, 0.65);
+  const second = solid(fromHsl(h + 146, s < GREY ? s : 1, 0.65), rail);
   return {
     rail, second,
     onRail: mix(rail, WHITE, 0.78),
@@ -83,7 +83,7 @@ export function blueprintColors(accent: string) {
   const blue = deep(accent, 6.5);
   const dark = mix(blue, "#000000", 0.5);
   const [h, s] = hs(accent);
-  const orange = fromHsl(h + 168, s < GREY ? s : 1, 0.55);
+  const orange = solid(fromHsl(h + 168, s < GREY ? s : 1, 0.55), dark);
   return {
     blue, dark, orange,
     onOrange: on(orange, dark),
@@ -105,7 +105,7 @@ export function tearoffColors(accent: string) {
     headInk: readableOn(mix(main, "#000000", 0.2), head, 4.6),
     rule: tint(main, 0.3),
     pinkOnStub: readableOn(tint(main, 0.45), stub, 4.6),
-    onMain: tint(main, 0.08),
+    onMain: readableOn(tint(main, 0.08), main, 4.6),
   };
 }
 
@@ -121,12 +121,12 @@ export function auroraColors(accent: string) {
   const base = fromHsl(h, sat, 0.11);
   const teal = fromHsl(h - 19, sat, 0.49);
   const blue = fromHsl(h + 28, sat, 0.59);
-  const lime = fromHsl(h - 118, s < GREY ? s : 0.9, 0.58);
+  const lime = solid(fromHsl(h - 118, s < GREY ? s : 0.9, 0.58), base);
   return {
     base, teal, blue, lime,
     onLime: on(lime, base),
     limeOnBase: readableOn(lime, base, 4.6),
-    tealInk: readableOn(teal, WHITE, 4.6),
+    tealInk: readableOn(teal, tint(teal, 0.13), 4.6),
     blueInk: readableOn(blue, WHITE, 4.6),
     stripe: tint(teal, 0.09),
     cardFrom: tint(teal, 0.13),

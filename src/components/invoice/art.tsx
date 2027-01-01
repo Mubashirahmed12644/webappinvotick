@@ -509,9 +509,11 @@ let maskSeq = 0;
 export function Art({ id, w, h, a, b, c, fade = "none", rtl = false, style, seed = 7, gain = 1.9 }: ArtProps) {
   const r = seeded(seed + id.length * 31);
   // Motifs are drawn at a polite opacity; the gain lifts every stroke and fill together so a zone's art reads.
-  const uid = `art-u${(maskSeq = (maskSeq + 1) % 100000)}`;
+  // One number a drawing, so the ids of the designs that were here before stay what they were.
+  const seq = (maskSeq = (maskSeq + 1) % 100000);
+  const uid = `art-u${seq}`;
   const body = D[id](w, h, { a, b, c: c ?? b }, r, uid).replace(/(fill|stroke)-opacity="([\d.]+)"/g, (_m, k: string, v: string) => `${k}-opacity="${Math.min(1, Number(v) * gain).toFixed(2)}"`);
-  const mid = `art-m${(maskSeq = (maskSeq + 1) % 100000)}`;
+  const mid = `art-m${seq}`;
   // The whole drawing is mirrored for a right-to-left page, so the fade is written for left-to-right.
   const startIsLeft = true;
   const grad =
