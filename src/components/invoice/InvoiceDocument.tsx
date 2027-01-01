@@ -12,6 +12,7 @@ import type { FlowPiece } from "@/lib/paginate-text";
 import { QrSvg } from "./QrSvg";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { GeneratedLogo } from "./GeneratedLogo";
+import { deepenAccent } from "@/lib/invoice-templates/colors";
 import { UploadedLogo } from "./UploadedLogo";
 import { TemplateDocument } from "./TemplateDocument";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
@@ -416,7 +417,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
 // "Contact us", contact line, QR tile. An empty slot keeps its space, so the band never reflows.
 // `control` is the app preview's Remove / Edit button; no other caller passes it, so the share page,
 // its print and every image of the document are drawn without it.
-export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, businessLogo, generatedLogoName, accent = "#0D4DC0", control, hidePromoQr }: { hidePromoQr?: boolean; qrDataUrl?: string | null; pageLabel?: string; labels?: InvoiceLabels; own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string; control?: FooterControl | null }) {
+export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, businessLogo, generatedLogoName, logoSquare, accent = "#0D4DC0", control, hidePromoQr }: { hidePromoQr?: boolean; qrDataUrl?: string | null; pageLabel?: string; labels?: InvoiceLabels; own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; logoSquare?: boolean; accent?: string; control?: FooterControl | null }) {
   // Pixel-parity with the native promotional footer (SharedComponents.drawPromotionalFooter), whose
   // sizes are all fractions of the sheet width. On the 794px A4 sheet those resolve to:
   //   band height 0.12·W ≈ 95, icon/QR 0.65·band ≈ 62, inner pad 0.6·32 ≈ 19, line gap 0.35·32 ≈ 11.
@@ -431,8 +432,8 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
   const qrTileStyle = { ...tileStyle, padding: qrPad, boxSizing: "border-box" } as const;
   const qrInner = tile - 2 * qrPad;
   const logoUrl = own && own.showLogo !== false ? imageProxyUrl(businessLogo) : null;
-  // The app's generated logo is drawn in the invoice colour here too, so the footer's tile and the
-  // header's are the same mark (decision 0181).
+  // The logo is drawn as the header draws it (owner, 2027-01-01): the app's generated one in the document's colour
+  // (decision 0181), an uploaded picture in its own colours, round unless the business's logo is square.
   const generatedLogo = logoUrl && generatedLogoName ? generatedLogoName : null;
   const initials = own && own.showLogo !== false && !logoUrl ? own.initials?.trim() || null : null;
   // Two lines at most for what the business typed: the band's height is fixed (it is the layout).
@@ -452,13 +453,10 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
               <img src={BRAND_LOGO} alt="Invotick" style={{ width: tile, height: tile, objectFit: "contain" }} />
             </div>
           ) : generatedLogo ? (
-            <div style={tileStyle}>
-              <GeneratedLogo name={generatedLogo} accent={accent} size={tile} />
-            </div>
+            // The band is light, so the outline is the one the header uses over a light ground.
+            <GeneratedLogo name={generatedLogo} accent={accent} headerLight size={tile} round />
           ) : logoUrl ? (
-            <div style={tileStyle}>
-              <img src={logoUrl} alt="" style={{ width: tile, height: tile, objectFit: "contain" }} />
-            </div>
+            <UploadedLogo url={logoUrl} size={tile} square={logoSquare} />
           ) : initials ? (
             <div style={{ ...tileStyle, display: "flex", alignItems: "center", justifyContent: "center", color: accent, fontSize: 22, fontWeight: 800, letterSpacing: 0.5 }}>
               {initials}
@@ -638,14 +636,17 @@ export function FooterControlButton({ control }: { control: FooterControl }) {
 }
 
 /** The props that switch [InvoiceFooter] to the business's own footer, when the document carries one. */
-export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; accent?: string; hidePromoQr?: boolean } {
+export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | null; businessLogo?: string | null; generatedLogoName?: string | null; logoSquare?: boolean; accent?: string; hidePromoQr?: boolean } {
   // Two codes on one page get the wrong one scanned: beside a "Scan to pay" code, Invotick's own is not drawn.
   if (footerMode(data) !== "own") return paymentQrOf(data) ? { hidePromoQr: true } : {};
+  // The header's colour: a catalogue template draws in its own accent, not in the document's `color`.
+  const tpl = resolveTemplate(data);
   return {
     own: data.ownFooter,
     businessLogo: data.business?.logo,
     generatedLogoName: data.business?.logoGenerated ? data.business.name : null,
-    accent: data.color || "#0D4DC0",
+    logoSquare: !!data.business?.logoSquare,
+    accent: tpl ? deepenAccent(tpl.tokens.accent, tpl.tokens.ink) : data.color || "#0D4DC0",
   };
 }
 

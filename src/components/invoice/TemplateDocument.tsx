@@ -10,7 +10,7 @@ import { footerMode } from "@/lib/invotick-footer";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { DENSITY } from "@/lib/invoice-templates/resolve";
 import type { FontKey, ResolvedTemplate, TemplateTokens } from "@/lib/invoice-templates/types";
-import { contrast, inkOn, isLight, readableOn, tint } from "@/lib/invoice-templates/colors";
+import { contrast, deepenAccent, inkOn, isLight, readableOn, tint } from "@/lib/invoice-templates/colors";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
@@ -132,9 +132,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const paper = tk.paper;
   const ink = tk.ink;
   // A colour that carries white text must carry it at 4.5:1 — a bright brand colour is deepened just enough.
-  // A colour that carries text (a band, a table head) must clear 4.6:1 with the ink or with white. A mid-tone (sky blue,
-  // orange) clears neither, so it is deepened until white does; light colours keep the ink.
-  const deepen = (c: string) => (inkOn(c, ink) === "#ffffff" || contrast(ink, c) < 4.6 ? readableOn(c, "#ffffff", 4.6) : c);
+  // See deepenAccent.
+  const deepen = (c: string) => deepenAccent(c, ink);
   const accent = deepen(tk.accent);
   const accent2 = tk.accent2 ?? accent;
   // Accent text also sits on the accent's own tints (cards, totals), so it is judged against the deepest one.

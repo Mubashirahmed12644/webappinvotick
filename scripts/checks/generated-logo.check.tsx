@@ -10,6 +10,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { InvoiceDocument, InvoiceFooter, ownFooterProps } from "@/components/invoice/InvoiceDocument";
 import type { InvoiceRenderData } from "@/lib/data";
+import { TEMPLATE_BY_ID } from "@/lib/invoice-templates/catalogue";
+import { resolveTemplate } from "@/lib/invoice-templates/resolve";
 
 let failed = 0;
 function check(name: string, ok: boolean, detail?: string) {
@@ -93,6 +95,23 @@ const html = (d: InvoiceRenderData) => renderToStaticMarkup(<InvoiceDocument dat
   const d = { ...base, hideInvotickFooter: true, ownFooter: { showLogo: true, message: "Thanks" } } as unknown as InvoiceRenderData;
   const out = renderToStaticMarkup(<InvoiceFooter {...ownFooterProps(d)} />);
   check("the own footer's tile draws the generated logo too", out.includes("data-generated-logo") && out.includes('fill="#714840"') && !out.includes(BAKED), out.slice(0, 300));
+}
+
+// 9. A catalogue design: the footer's mark is the header's, in the design's colour, not the document's `color`.
+{
+  const key = Object.values(TEMPLATE_BY_ID).find((t) => !t.reserved && t.tokens && resolveTemplate({ templateKey: t.id }))!.id;
+  const d = { ...base, templateKey: key, hideInvotickFooter: true, ownFooter: { showLogo: true, message: "Thanks" } } as unknown as InvoiceRenderData;
+  const page = renderToStaticMarkup(<InvoiceDocument data={d} />);
+  const marks: string[] = page.match(/<svg data-generated-logo[\s\S]*?<\/svg>/g) ?? [];
+  const colours = (m: string) => [...new Set(m.match(/fill="#[0-9a-fA-F]{6}"/g) ?? [])].sort().join(",");
+  check("header and footer draw the mark in one colour", marks.length === 2 && colours(marks[0]) === colours(marks[1]), `${key}: ${marks.map(colours).join(" | ")}`);
+}
+
+// 10. An uploaded logo in the footer: the picture itself, held round as the header holds it.
+{
+  const d = { ...base, business: { name: "Acme", logo: BAKED }, hideInvotickFooter: true, ownFooter: { showLogo: true, message: "Thanks" } } as unknown as InvoiceRenderData;
+  const out = renderToStaticMarkup(<InvoiceFooter {...ownFooterProps(d)} />);
+  check("the footer keeps an uploaded logo's own picture, round", out.includes(`src="${BAKED}"`) && out.includes("border-radius:50%") && !out.includes("data-generated-logo"), out.slice(0, 300));
 }
 
 if (failed) {

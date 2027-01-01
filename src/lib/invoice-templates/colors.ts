@@ -75,3 +75,12 @@ export function mix(a: string, b: string, t: number): string {
   const x = parse(a), y = parse(b);
   return hex(x.map((v, i) => v * (1 - t) + y[i] * t));
 }
+
+/**
+ * A template's accent as the page draws it: one that carries text (a band, a table head) must clear 4.6:1 with the ink
+ * or with white. A mid-tone (sky blue, orange) clears neither, so it is deepened until white does; light colours keep
+ * the ink. One place, so the footer's logo is the header's colour.
+ */
+export function deepenAccent(c: string, ink: string): string {
+  return inkOn(c, ink) === "#ffffff" || contrast(ink, c) < 4.6 ? readableOn(c, "#ffffff", 4.6) : c;
+}
