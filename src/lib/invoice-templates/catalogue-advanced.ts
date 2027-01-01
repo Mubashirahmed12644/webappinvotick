@@ -2,14 +2,14 @@ import type { ArtId } from "@/components/invoice/art";
 import type { BodyKind, ComposeSpec, Family, Furniture, HeaderKind, Palette, TemplateEntry, TemplateTokens, Tier, TotalsKind, ZoneTone } from "./types";
 
 /**
- * The advanced set: 50 templates, each a different composition of header x body x totals x art.
+ * The advanced set: 51 templates, each a different composition of header x body x totals x art.
  *
  * Colour is NOT a design variable here. Every entry carries one default accent (so the picker has something to
  * show); the user's own accent colour replaces it (`templateTokens.accent`) and the engine derives the rest
  * (zone, second colour, art colours). No two entries share header + body + totals, and every one has its own art
  * motif: `scripts/template-audit/structure.mjs` prints the table and fails if that stops being true.
  *
- * All fifty are Premium (owner, 2026-12-21). `scoreOf` (below) only ranks them, best first, for the app's strip.
+ * All of them are Premium (owner, 2026-12-21). `scoreOf` (below) only ranks them, best first, for the app's strip.
  */
 
 export const BASE_TOKENS: TemplateTokens = {
@@ -46,7 +46,7 @@ export function scoreOf(c: ComposeSpec, t: TemplateTokens): number {
   return Math.min(9, n);
 }
 
-/** Owner, 2026-12-21: all fifty advanced designs are Premium (the free looks are the four plainest legacy ones). */
+/** Owner, 2026-12-21: all the advanced designs are Premium (the free looks are the four plainest legacy ones). */
 function tierOf(_c: ComposeSpec, _score: number): Tier {
   return "premium";
 }
@@ -155,4 +155,8 @@ export const ADVANCED: TemplateEntry[] = [
     "split-rule", "centred", "ink", "helix", { accent: "#7A1F2B", zone: "paper", palette: "gold", font: "serif", headingFont: "serif", table: "lines", tableHead: "ink", showSn: false }),
   adv("stationer", "Stationer", "editorial", "Small studios with a lot of contact detail.", "A confetti ribbon over a letterhead, a tinted client rail, a shaded panel total.",
     "split-rule", "railstart", "panel", "confetti", { accent: "#0F766E", zone: "soft", palette: "complement", table: "ticks", tableHead: "tint" }),
+  // Owner, 2027-01-01: the Premium sample he liked in the paywall mockup, made real. Its gold is fixed; the indigo and
+  // violet follow the accent (regal.ts).
+  adv("regalia", "Regalia", "statement", "Studios, consultants and anyone whose invoice should look special.", "A night-sky header with a gold wave and round badge, a gradient table head, a gold balance pill and a framed payment box.",
+    "regal", "three", "goldpill", "royal", { accent: "#6B27A8", palette: "gold", zone: "deep", table: "zebra", tableHead: "filled", radius: 14, showSn: false, titleSize: 52, titleTracking: 0.14, titleWeight: 900 }),
 ];

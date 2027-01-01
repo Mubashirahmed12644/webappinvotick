@@ -46,6 +46,9 @@ export type InvoiceLabels = {
   paymentInstructions: string;
   /** Under the business's own payment QR (and on the framed style's band). */
   scanToPay: string;
+  paymentMethod: string;
+  thankYou: string;
+  thankYouNote: string;
   authorizedSignature: string;
   footerGenerated: string;
   footerTagline: string;
@@ -88,6 +91,10 @@ export const LABELS: InvoiceLabels = {
   terms: "Terms and Conditions",
   paymentInstructions: "Payment Instructions",
   scanToPay: "Scan to pay",
+  // The Regalia design's own words: its payment box's heading and its sign-off.
+  paymentMethod: "Payment Method",
+  thankYou: "Thank you!",
+  thankYouNote: "It was a pleasure working with you.",
   authorizedSignature: "Authorized signature",
   footerGenerated: "Invoice generated using Invotick",
   footerTagline: "Create professional invoices in seconds",

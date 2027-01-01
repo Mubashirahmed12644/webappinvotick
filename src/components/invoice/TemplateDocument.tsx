@@ -10,13 +10,14 @@ import { footerMode } from "@/lib/invotick-footer";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { DENSITY } from "@/lib/invoice-templates/resolve";
 import type { FontKey, ResolvedTemplate, TemplateTokens } from "@/lib/invoice-templates/types";
-import { contrast, deepenAccent, inkOn, isLight, readableOn, tint } from "@/lib/invoice-templates/colors";
+import { contrast, deepenAccent, inkOn, isLight, mix, readableOn, tint } from "@/lib/invoice-templates/colors";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
 import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
 import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 import { paymentQrOf } from "@/lib/payment-qr";
+import { regalColors } from "@/lib/invoice-templates/regal";
 
 /**
  * The catalogue's layout engines (src/lib/invoice-templates). One component, eleven arrangements of the same
@@ -149,7 +150,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const font = FONTS[tk.font];
   const headingFont = FONTS[tk.headingFont ?? tk.font];
   const numberFont = FONTS[tk.numberFont ?? tk.font];
-  const padX = tpl.density === "compact" ? 34 : 40;
+  // Regalia keeps one margin for everything, and it is the footer's.
+  const padX = tpl.entry.compose?.header === "regal" ? 32 : tpl.density === "compact" ? 34 : 40;
 
   // ── Logo ──
   const logoUrl = t.logo ? imageProxyUrl(data.business?.logo) : null;
@@ -272,6 +274,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
 
   // ── The items table ──
   const compose = layout === "compose" ? tpl.entry.compose ?? null : null;
+  const regal = compose?.header === "regal" ? regalColors(accent, paper) : null;
   const composeInset = compose?.header === "spine" ? SPINE_W : 0;
   const contentW = SHEET_W - padX * 2 - composeInset;
   const sidebarW = 226;
@@ -339,15 +342,23 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const align = (v: string): CSSProperties["textAlign"] => (v === "right" ? "end" : v === "center" ? "center" : "start");
   const rowCount = Math.max(tk.padRows ? p.padRows ?? 9 : 0, data.items.length);
 
+  // Regalia's head is one gradient across the whole table, drawn cell by cell: each cell runs from the colour at its
+  // start to the colour at its end, because a gradient on the row itself starts again in every cell in some engines.
+  const gradientCell = (ci: number): CSSProperties => {
+    if (!regal) return {};
+    const before = widths.slice(0, ci).reduce((a, v) => a + v, 0);
+    const at = (x: number) => mix(regal.tableFrom, accent, Math.min(1, x / tableW));
+    return { backgroundImage: `linear-gradient(${rtl ? 270 : 90}deg,${at(before)},${at(before + widths[ci])})` };
+  };
   const table = t.items && !continuation && (
-    <div data-items style={{ marginTop: s(continued ? 10 : 22), border: tk.table === "boxed" || tk.table === "grid" ? `1px solid ${tk.table === "grid" ? gridLine : accent}` : undefined, borderRadius: tk.table === "boxed" ? tk.radius : 0, overflow: tk.table === "boxed" && tk.radius ? "hidden" : undefined }}>
+    <div data-items style={{ marginTop: s(continued ? 10 : 22), border: tk.table === "boxed" || tk.table === "grid" ? `1px solid ${tk.table === "grid" ? gridLine : accent}` : undefined, borderRadius: regal ? s(tk.radius) : tk.table === "boxed" ? tk.radius : 0, overflow: regal || (tk.table === "boxed" && tk.radius) ? "hidden" : undefined }}>
       <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontFamily: font }}>
         <colgroup>{widths.map((w, i) => <col key={cols[i].key} style={{ width: w }} />)}</colgroup>
         <thead>
           <tr style={{ background: headBg, color: headColor, borderBottom: tk.tableHead === "underline" ? `2px solid ${accent}` : tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, borderTop: tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined }}>
             {cols.map((col, ci) => (
               <th key={col.key} style={{ ...cellBase, ...(tk.table === "pills" ? (ci === 0 ? { borderStartStartRadius: 999, borderEndStartRadius: 999 } : ci === cols.length - 1 ? { borderStartEndRadius: 999, borderEndEndRadius: 999 } : {}) : {}), paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headFont(ci), fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
-                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "normal", wordBreak: "normal", hyphens: "none", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined }}>
+                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "normal", wordBreak: "normal", hyphens: "none", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined, ...gradientCell(ci) }}>
                 {col.head}
               </th>
             ))}
@@ -356,7 +367,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
         <tbody>
           {Array.from({ length: rowCount }).map((_, i) => {
             const it = data.items[i];
-            const zebra = tk.table === "zebra" && i % 2 === 1 ? softer : undefined;
+            const zebra = tk.table === "zebra" && i % 2 === 1 ? regal?.stripe ?? softer : undefined;
             const border = tk.table === "lines" || tk.table === "boxed" || tk.table === "pills" || tk.table === "ticks" ? `1px solid ${line}` : tk.table === "dotted" ? `1px dotted ${tint(ink, 0.5, paper)}` : undefined;
             const extra = (idx: number): CSSProperties => (tk.table === "ticks" && idx === 0 ? { boxShadow: `inset ${rtl ? -3 : 3}px 0 0 ${accent}` } : tk.table === "cols" && idx > 0 ? { borderInlineStart: `1px solid ${line}` } : {});
             if (!it) {
@@ -522,7 +533,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
       {continuation.map((pc, i) => (
         <div key={pc.key} data-block style={{ marginTop: i ? T_FLOW.sectionGap : 0 }}>
           <p style={{ fontWeight: 800, color: accentText, fontFamily: headingFont, fontSize: 15, lineHeight: `${T_FLOW.lineHeight}px`, marginBottom: T_FLOW.headingHeight - T_FLOW.lineHeight }}>
-            {pc.key === "payment" ? labels.paymentInstructions : labels.terms}
+            {pc.key === "payment" ? (regal ? labels.paymentMethod || LABELS.paymentMethod : labels.paymentInstructions) : labels.terms}
           </p>
           <p data-flow-text={pc.key} style={{ whiteSpace: "pre-line", overflowWrap: "break-word", fontSize: 13.5, lineHeight: `${T_FLOW.lineHeight}px`, color: ink }}>{pc.text}</p>
         </div>
@@ -848,7 +859,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
       cs: compose, tk, data, tpl, f, s, ink, paper, muted, line, labels, rtl, dir, padX, contentW, hasLogo, logo, isEstimate,
       titleText, accent, accentText, money, dueText: dueAmountText, dueLabelText, totalLabel, headingFont, numberFont,
       font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
-      hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, remarksBlock,
+      hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, signLine: !!(signatureUrl && hideSignature && data.signatureOffsetX == null), remarksBlock,
       remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation, paperless: !!p.paperless,
     });
   }

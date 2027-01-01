@@ -6,6 +6,9 @@ import type { ComposeSpec, HeaderKind } from "@/lib/invoice-templates/types";
 import { SummaryLeftFitted } from "./SummaryLeftFitted";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { Art } from "./art";
+import { FootBlock } from "./FootBlock";
+import { GOLD, regalColors } from "@/lib/invoice-templates/regal";
+import { LABELS } from "@/lib/invoice-labels";
 
 /**
  * The composing engine of the advanced templates. One function turns a ComposeSpec (header x body x totals x
@@ -34,10 +37,11 @@ export const HEADER_HAS: Record<HeaderKind, { contact: boolean; meta: boolean }>
   folder: { contact: true, meta: false }, ticker: { contact: true, meta: true }, modular: { contact: true, meta: false },
   layered: { contact: false, meta: true }, index: { contact: true, meta: true }, echo: { contact: true, meta: false },
   seal: { contact: true, meta: false }, "split-rule": { contact: true, meta: false },
+  regal: { contact: false, meta: false },
 };
 
 export function composeTotalsWidth(kind: string): number {
-  return kind === "giant" ? 300 : kind === "stub" || kind === "tab" ? 320 : kind === "donut" ? 340 : 330;
+  return kind === "giant" ? 300 : kind === "stub" || kind === "tab" ? 320 : kind === "donut" || kind === "goldpill" ? 340 : 330;
 }
 
 export function renderCompose(c: any): ReactNode {
@@ -115,7 +119,49 @@ export function renderCompose(c: any): ReactNode {
   let header: ReactNode = null;
   const zh = s(190);
 
+  const regal = cs.header === "regal" ? regalColors(accent, paper) : null;
+
   switch (cs.header) {
+    case "regal": {
+      const r = regal!;
+      const words = String(b?.name ?? "").trim().split(/\s+/).filter(Boolean);
+      const initials = words.slice(0, 2).map((w) => [...w][0] ?? "").join("").toUpperCase();
+      const badge = s(100);
+      header = H(
+        <>
+          {artBox(cs.art, W, s(214), { top: 0, insetInlineStart: 0 }, "none", [GOLD.light, "#ffffff"])}
+          <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: s(20), paddingInline: padX, paddingTop: s(28), paddingBottom: s(58), minHeight: s(212), boxSizing: "border-box" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: s(18), minWidth: 0 }}>
+              {data.toggles.logo !== false && (hasLogo || initials) && (
+                <div data-badge style={{ width: badge, height: badge, flex: "none", boxSizing: "border-box", borderRadius: "50%", border: "3px solid #FFF3C9", background: GOLD.badge, boxShadow: "0 5px 20px rgba(0,0,0,0.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {hasLogo ? (
+                    <div style={{ width: s(82), height: s(82), borderRadius: "50%", background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+                      {logo(s(72), "#ffffff")}
+                    </div>
+                  ) : (
+                    <span style={{ fontFamily: c.headingFont, fontSize: f(32), fontWeight: 900, color: r.onGold }}>{initials}</span>
+                  )}
+                </div>
+              )}
+              {data.toggles.sender && <p style={{ fontSize: f(25), fontWeight: 900, color: "#ffffff", fontFamily: c.headingFont, lineHeight: 1.22, ...c.wrap }}>{b?.name ?? "—"}</p>}
+            </div>
+            <div style={{ textAlign: "end", flex: "none", maxWidth: "52%" }}>
+              {data.toggles.title && c.title(GOLD.light, contentW * 0.5, "end")}
+              <p data-docno style={{ marginTop: s(6), fontSize: c.fit(data.invoiceNumber, 260, f(15)), fontWeight: 700, letterSpacing: `${c.tracking(0.04)}em`, color: r.lavender, whiteSpace: "nowrap" }}>{c.iso(data.invoiceNumber)}</p>
+            </div>
+          </div>
+          {/* The gold wave: the paper rises into the header, edged in gold. The colour stops short of the header's
+              own edge (backgroundSize below), or a fractional scale leaves a hairline of it under the wave. */}
+          <svg data-layer aria-hidden width="100%" height={s(52)} viewBox="0 0 300 20" preserveAspectRatio="none" style={{ position: "absolute", left: 0, bottom: -1, display: "block", transform: rtl ? "scaleX(-1)" : undefined }}>
+            <path d="M0 14C60 2 120 2 170 10s90 9 130-6v16H0z" fill={paper} />
+            <path d="M0 14C60 2 120 2 170 10s90 9 130-6" fill="none" stroke={GOLD.mid} strokeWidth="6" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </>,
+        { background: `radial-gradient(${s(250)}px ${s(190)}px at ${rtl ? "12%" : "88%"} 0, ${r.glow}aa, transparent), ${r.head}`, backgroundSize: "100% calc(100% - 3px)", backgroundRepeat: "no-repeat", overflow: "hidden" },
+      );
+      break;
+    }
+
     case "band":
       header = H(
         <>
@@ -651,6 +697,16 @@ export function renderCompose(c: any): ReactNode {
   );
   const inner = (kind: string) => {
     switch (kind) {
+      case "goldpill": {
+        const r0 = regal ?? regalColors(accent, paper);
+        return { wrap: {} as CSSProperties, row: (r: any) => r.kind === "hero" ? (
+          <div key={r.key} data-total-row={r.key} style={{ marginTop: s(8), background: GOLD.pill, color: r0.onGold, borderRadius: 999, paddingInline: s(20), paddingBlock: s(11), display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: s(10), boxShadow: "0 4px 14px rgba(217,164,52,0.4)" }}>
+            {lbl(r, r0.onGold, { fontSize: f(13.5), fontWeight: 900 })}{val(r, r0.onGold, tw - 40 - 130, f(19), { fontWeight: 900 })}
+          </div>) : (
+          <div key={r.key} data-total-row={r.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: s(10), paddingBlock: s(4), paddingInline: s(20) }}>
+            {lbl(r, r.kind === "total" ? ink : muted, r.kind === "total" ? { fontSize: f(14), fontWeight: 900 } : {})}{val(r, ink, tw - 40 - 100, r.kind === "total" ? f(15.5) : f(13), r.kind === "total" ? { fontWeight: 900 } : {})}
+          </div>) };
+      }
       case "ink": {
         const bg = deepZone, fg = inkOn(bg, ink), hl = readableOn(mix(raw, "#ffffff", 0.5), bg, 4.6);
         return { wrap: { background: bg, borderRadius: Math.max(tk.radius, 12), padding: s(16), color: fg } as CSSProperties,
@@ -789,12 +845,34 @@ export function renderCompose(c: any): ReactNode {
   // rail stands beside the table only, and this row (text left, totals right) runs the full width UNDER both. It used to
   // sit inside the narrow column with the text stacked above the totals: 300px taller, and a three-line invoice was
   // pushed to a second page for it.
+  // Regalia's payment box: a framed card beside the totals, with a clear gap between the two.
+  const payCard = regal ? { heading: labels.paymentMethod || LABELS.paymentMethod, width: contentW - tw - s(36), border: GOLD.cardLine, background: GOLD.cardFill, qrSize: 124 } : undefined;
   const summaryRow = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !c.hideSummary && (
-    <div data-block style={{ marginTop: s(14), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
-      <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round(230 * c.D.space)} minFit={0.68} />
+    <div data-block style={{ marginTop: s(regal ? 24 : 14), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(regal ? 36 : 24) }}>
+      <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={regal ? regal.onGold : onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round((regal ? 270 : 230) * c.D.space)} minFit={0.68} card={payCard} />
       {totalsNode}
     </div>
   );
+
+  // Regalia's foot of the summary page: the sign-off on one margin, the signature line on the other, level with each
+  // other. The signature itself is the person's own mark, placed over the line by the paging frame. An estimate has
+  // not been worked for yet, so its sign-off says nothing about having worked together.
+  const foot = regal && !c.hideSummary && !c.continuation ? (
+    <>
+      <FootBlock side="start" inset={padX} bottom={22}>
+        <div data-thankyou>
+          <p style={{ fontFamily: c.headingFont, fontSize: f(30), fontWeight: 900, fontStyle: "italic", lineHeight: 1.2, color: onPaper }}>{labels.thankYou || LABELS.thankYou}</p>
+          {!isEstimate && <p style={{ marginTop: 2, fontSize: f(12), fontWeight: 600, lineHeight: 1.3, color: muted }}>{labels.thankYouNote || LABELS.thankYouNote}</p>}
+        </div>
+      </FootBlock>
+      {c.signLine && (
+        <FootBlock side="end" inset={padX} bottom={22} width={260}>
+          <div data-sign-line style={{ borderTop: `1.5px solid ${GOLD.deep}` }} />
+          <p style={{ paddingTop: 5, textAlign: "end", fontSize: f(11.5), lineHeight: 1.25, color: muted }}>{labels.authorizedSignature}</p>
+        </FootBlock>
+      )}
+    </>
+  ) : null;
 
   // ── Furniture (behind everything) ──
   const furn = (continued: boolean): ReactNode => {
@@ -881,6 +959,7 @@ export function renderCompose(c: any): ReactNode {
           {c.notesBlock}
           {c.inlineMarks}
         </div>
+        {foot}
         {c.footer}
       </div>
     );
@@ -923,6 +1002,7 @@ export function renderCompose(c: any): ReactNode {
           </>
         )}
       </div>
+      {foot}
       {c.footer}
     </div>
   );

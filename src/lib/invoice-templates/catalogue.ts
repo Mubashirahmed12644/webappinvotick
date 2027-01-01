@@ -2,10 +2,10 @@ import type { TemplateEntry } from "./types";
 import { ADVANCED } from "./catalogue-advanced.ts";
 
 /**
- * The template catalogue: today's ten (legacy, drawn by InvoiceDocument exactly as now), the fifty advanced
+ * The template catalogue: today's ten (legacy, drawn by InvoiceDocument exactly as now), the fifty-one advanced
  * templates (catalogue-advanced.ts, drawn by the composing engine), and one reserved slot.
  *
- * Tier: today's ten stay free. For the fifty, `scoreOf` + low ink decide (see docs/templates-research.md).
+ * Tier: today's ten stay free. For the fifty-one, `scoreOf` + low ink decide (see docs/templates-research.md).
  *
  * The ids are stable forever: an invoice stores `templateKey`, a shared snapshot freezes it, and events
  * carry it as `template_id`. Rename a name, never an id. The 46 templates of the first attempt (branch
@@ -43,7 +43,7 @@ export const CATALOGUE: TemplateEntry[] = [
   legacy(9, "Warm Orange", "#AD4800", 7, "Food, events and retail: warm and friendly."),
   legacy(10, "Burgundy Red", "#702D3D", 9, "Legal, real estate and premium services."),
 
-  // ── The advanced set (catalogue-advanced.ts): fifty compositions, no two alike ─────────────────────
+  // ── The advanced set (catalogue-advanced.ts): fifty-one compositions, no two alike ─────────────────────
   ...ADVANCED,
 
   // ── Reserved: the customer's own design (he will send the logo and the invoice) ─────────────────────

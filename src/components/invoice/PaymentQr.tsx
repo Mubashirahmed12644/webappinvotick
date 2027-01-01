@@ -5,10 +5,11 @@ import { paymentQrArt, paymentQrModulePx, type PaymentQrStyle } from "@/lib/paym
  * whose frame says it. Sizes are fixed sheet px: the text beside it is fitted round it, the code is never shrunk
  * (under 3 cm on paper a phone struggles to read it).
  */
-export function PaymentQrBlock({ qr, label, color }: { qr: { data: string; style: PaymentQrStyle }; label: string; color?: string }) {
+export function PaymentQrBlock({ qr, label, color, min = 0 }: { qr: { data: string; style: PaymentQrStyle }; label: string; color?: string; min?: number }) {
   const art = paymentQrArt(qr, label);
   if (!art) return null;
-  const px = paymentQrModulePx(art.modules);
+  // `min`: a design with room for it draws the code larger than the usual size, never smaller.
+  const px = Math.max(paymentQrModulePx(art.modules), min / art.modules);
   const width = Math.round(art.width * px * 100) / 100;
   const height = Math.round(art.height * px * 100) / 100;
   return (

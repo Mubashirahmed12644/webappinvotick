@@ -39,7 +39,10 @@ export type MovedText = { payment: boolean; terms: boolean };
  * (invoices/[id], i/[token]); the measure-and-fit runs on the client (offline WebView + web) and is a
  * no-op on the server (renders at natural size, then fits on hydration).
  */
-export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr, spare }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean; spare?: number }) {
+/** The payment box as a framed card of its own (the Regalia design): its heading, width, frame and the code's size. */
+export type PayCard = { heading: string; width: number; border: string; background: string; qrSize: number };
+
+export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr, spare, card }: { card?: PayCard; data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean; spare?: number }) {
   // The catalogue templates (TemplateDocument) colour the headings and text with their own tokens. Today's
   // renderer passes none of these, so its markup is exactly what it was.
   const headStyle = headingColor || headingFont ? { color: headingColor, fontFamily: headingFont } : null;
@@ -80,7 +83,8 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
       // The code's own height, which nothing scales. Under the text it adds to the block; beside it, it is a floor.
       const qrH = qrRef.current?.offsetHeight ?? 0;
       const fixed = stackQr ? qrH : 0;
-      const qrMin = qrH ? qrH + PAD_TOP : 0;
+      // A card has no top padding of the block's, but its own padding and border round the code.
+      const qrMin = qrH ? qrH + (card ? 24 : PAD_TOP) : 0;
       // `room` (catalogue templates only): the block may be taller than the totals, up to this, when its text
       // needs it — so a few clauses of terms stay on the page beside the totals instead of moving or shrinking.
       // `spare` (beside a code only): the page has this much empty paper under the totals. The code takes width from
@@ -162,37 +166,44 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     const ro = new ResizeObserver(() => fit());
     if (totals) ro.observe(totals);
     return () => ro.disconnect();
-  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr, spare]);
+  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr, spare, card?.width, card?.qrSize]);
 
-  if (!showPayment && !showTerms && !qr) return <div className="w-1/2" aria-hidden />;
+  if (!showPayment && !showTerms && !qr) return <div className={card ? undefined : "w-1/2"} style={card ? { width: card.width, flex: "none" } : undefined} aria-hidden />;
 
+  const paymentText = showPayment && (
+    <div ref={paymentRef}>
+      <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
+        {card ? card.heading : labels.paymentInstructions}
+      </p>
+      <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
+        {data.paymentInstructions}
+      </p>
+    </div>
+  );
+  const termsText = showTerms && (
+    <div ref={termsRef}>
+      <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
+        {labels.terms}
+      </p>
+      <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
+        {data.terms}
+      </p>
+    </div>
+  );
   const texts = (
     <>
-      {showPayment && (
-        <div ref={paymentRef}>
-          <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
-            {labels.paymentInstructions}
-          </p>
-          <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
-            {data.paymentInstructions}
-          </p>
-        </div>
-      )}
-      {showTerms && (
-        <div ref={termsRef}>
-          <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
-            {labels.terms}
-          </p>
-          <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
-            {data.terms}
-          </p>
-        </div>
-      )}
+      {paymentText}
+      {termsText}
     </>
+  );
+  const code = qr && (
+    <div ref={qrRef} style={{ flex: "none" }}>
+      <PaymentQrBlock qr={qr} label={labels.scanToPay || LABELS.scanToPay} color={textColor} min={card?.qrSize} />
+    </div>
   );
 
   return (
-    <div ref={rootRef} className="w-1/2" style={{ height: targetH }}>
+    <div ref={rootRef} className={card ? undefined : "w-1/2"} style={card ? { height: targetH, width: card.width, flex: "none" } : { height: targetH }}>
       <div
         ref={contentRef}
         style={{
@@ -206,10 +217,21 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
           gap: "calc(14px * var(--fit))",
           // Breathing room so the "Payment Instructions" heading doesn't sit flush against the table
           // above it. Scales with --fit so the fit math stays exact (padding + content = totals height).
-          paddingTop: "calc(12px * var(--fit))",
+          // A card has its own frame and padding, and starts level with the totals.
+          paddingTop: card ? 0 : "calc(12px * var(--fit))",
         } as CSSProperties}
       >
-        {!qr ? (
+        {card ? (
+          <>
+            {(showPayment || qr) && (
+              <div data-paycard style={{ flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, border: `1.5px solid ${card.border}`, background: card.background, borderRadius: 18, padding: "10px 12px" }}>
+                {showPayment && <div style={{ flex: "1 1 0", minWidth: 0 }}>{paymentText}</div>}
+                {code}
+              </div>
+            )}
+            {termsText}
+          </>
+        ) : !qr ? (
           texts
         ) : (
           // Its own gap: the text column and the code are one child of the block.
@@ -219,9 +241,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
                 {texts}
               </div>
             )}
-            <div ref={qrRef} style={{ flex: "none" }}>
-              <PaymentQrBlock qr={qr} label={labels.scanToPay || LABELS.scanToPay} color={textColor} />
-            </div>
+            {code}
           </div>
         )}
       </div>

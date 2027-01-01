@@ -718,6 +718,15 @@ export function A4PagedFrame({
     for (const el of sheet.querySelectorAll("[data-block], [data-totals]")) ro.observe(el);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [pages, scale, data, tpl]);
+  // Regalia places a signature round its picture, so it needs the picture's shape (width over height).
+  const marksAtFoot = tpl?.entry.compose?.header === "regal";
+  const [sigRatio, setSigRatio] = useState(0);
+  useEffect(() => {
+    if (!marksAtFoot || !signatureUrl) return;
+    const image = new Image();
+    image.onload = () => { if (image.naturalHeight) setSigRatio(image.naturalWidth / image.naturalHeight); };
+    image.src = signatureUrl;
+  }, [marksAtFoot, signatureUrl]);
   useLayoutEffect(() => {
     if (placedFor.current !== data.id) {
       // A different document — nobody has moved anything on this one yet.
@@ -804,9 +813,52 @@ export function A4PagedFrame({
         const loose = search(size, near, extra, textOnly);
         return loose ?? strict;
       };
+      // Regalia signs at the foot of the page: the signature stands on its line, which ends on the page's margin (the
+      // footer's), and the stamp sits a little higher, over the signature's middle, touching it only lightly.
+      if (marksAtFoot) {
+        const rtlPage = dir === "rtl";
+        const line = (sheet.firstElementChild ?? sheet).querySelector("[data-sign-line]")?.getBoundingClientRect();
+        const lineY = line && line.width > 0 ? toSheetY(line.top) : footerTop - 44;
+        // Measured from the inline start, as every candidate here is; `place` mirrors it for a right-to-left page.
+        const edge = line && line.width > 0 ? (rtlPage ? SHEET_W - toSheetX(line.left) : toSheetX(line.right)) : SHEET_W - 32;
+        const ratio = sigRatio || 3;
+        const inkW = ratio >= 1 ? sigSizePx : sigSizePx * ratio;
+        const inkH = ratio >= 1 ? sigSizePx / ratio : sigSizePx;
+        const clear = (x: number, y: number, w: number, h: number) => {
+          const l = rtlPage ? SHEET_W - x - w : x;
+          return textOnly.every((o) => o.r <= l || o.l >= l + w || o.b <= y || o.t >= y + h);
+        };
+        const put = (set: typeof setSigFrac, at: { x: number; y: number }) => {
+          const f = { x: at.x / SHEET_W, y: at.y / SHEET_H };
+          set((o) => (Math.abs(o.x - f.x) < 0.0005 && Math.abs(o.y - f.y) < 0.0005 ? o : f));
+        };
+        let sigBox: Box[] = [];
+        if (signatureUrl && (data.signatureOffsetX == null || data.signatureOffsetY == null) && !sigIsUsers.current) {
+          const z = sigSizePx;
+          // The box is square and the picture sits in its middle, so the box is placed round the picture.
+          const home = { x: place(edge - (z + inkW) / 2, z), y: Math.max(0, lineY - (z + inkH) / 2) };
+          const at = clear(edge - inkW, lineY - inkH, inkW, inkH - 3) ? home : best(z, [home.x, home.y]);
+          if (at) {
+            tplSigDone = true;
+            sigBox = [{ l: at.x, t: at.y, r: at.x + z, b: at.y + z }];
+            put(setSigFrac, at);
+          }
+        }
+        if (stampUrl && (data.stampOffsetX == null || data.stampOffsetY == null) && !stampIsUsers.current) {
+          const z = stampSizePx;
+          const x = signatureUrl ? Math.min(edge - inkW / 2 - z / 2, edge - z) : edge - z;
+          const bottom = signatureUrl ? lineY - inkH * 0.6 : footerTop - 2;
+          const y = Math.max(0, bottom - z);
+          const at = clear(x, y, z, z) ? { x: place(x, z), y } : best(z, [place(x, z), y], sigBox);
+          if (at) {
+            tplStampDone = true;
+            put(setStampFrac, at);
+          }
+        }
+      }
       let stampBox: Box[] = [];
       const needStamp0 = data.stampOffsetX == null || data.stampOffsetY == null;
-      if (stampUrl && needStamp0 && !stampIsUsers.current) {
+      if (!marksAtFoot && stampUrl && needStamp0 && !stampIsUsers.current) {
         const z = stampSizePx;
         const at = best(z, [place(M.l - 18 - z, z), M.b - z]);
         if (at) {
@@ -817,7 +869,7 @@ export function A4PagedFrame({
         }
       }
       const needSig0 = data.signatureOffsetX == null || data.signatureOffsetY == null;
-      if (signatureUrl && needSig0 && !sigIsUsers.current) {
+      if (!marksAtFoot && signatureUrl && needSig0 && !sigIsUsers.current) {
         const z = sigSizePx;
         const at = best(z, [place(M.r - z, z), M.b + 14], stampBox);
         if (at) {
@@ -887,7 +939,7 @@ export function A4PagedFrame({
       const y = Math.min(Math.max(top, 0), SHEET_H - sigSizePx) / SHEET_H;
       setSigFrac((f) => (Math.abs(f.x - x) < 0.0005 && Math.abs(f.y - y) < 0.0005 ? f : { x, y }));
     }
-  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, paymentStampUrl, dir, tpl, placeTick]);
+  }, [pages, scale, data, branded, footerH, sigSizePx, stampSizePx, stampUrl, signatureUrl, paymentStampUrl, dir, tpl, placeTick, marksAtFoot, sigRatio]);
 
   // Keep the COMPANY stamp / signature at their saved positions when a new invoice snapshot arrives.
   // (Local drags update these too; the drag round-trips through the app and re-injects the same

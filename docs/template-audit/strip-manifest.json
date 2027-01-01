@@ -368,10 +368,18 @@
     "score": 4
   },
   {
+    "id": "regalia",
+    "name": "Regalia",
+    "premium": true,
+    "order": 47,
+    "group": "statement",
+    "score": 4
+  },
+  {
     "id": "aurora",
     "name": "Aurora",
     "premium": true,
-    "order": 47,
+    "order": 48,
     "group": "corporate",
     "score": 3
   },
@@ -379,7 +387,7 @@
     "id": "indextab",
     "name": "Index Tab",
     "premium": true,
-    "order": 48,
+    "order": 49,
     "group": "corporate",
     "score": 3
   },
@@ -387,7 +395,7 @@
     "id": "echoname",
     "name": "Echo",
     "premium": true,
-    "order": 49,
+    "order": 50,
     "group": "statement",
     "score": 3
   },
@@ -395,7 +403,7 @@
     "id": "letterhead",
     "name": "Letterhead",
     "premium": true,
-    "order": 50,
+    "order": 51,
     "group": "corporate",
     "score": 3
   }

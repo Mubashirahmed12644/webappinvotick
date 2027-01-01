@@ -27,7 +27,9 @@ export type LayoutId =
 /** How the top of page 1 is built (each is a different composition, not a different colour). */
 export type HeaderKind =
   | "band" | "cut" | "card" | "spine" | "crest" | "editorial" | "halves" | "arch" | "ribbon" | "strip"
-  | "darkhero" | "orb" | "folder" | "ticker" | "modular" | "layered" | "index" | "echo" | "seal" | "split-rule";
+  | "darkhero" | "orb" | "folder" | "ticker" | "modular" | "layered" | "index" | "echo" | "seal" | "split-rule"
+  /** The whole "Regalia" set (regal.ts): header, table head, payment card, sign-off, signature line and marks. */
+  | "regal";
 
 /** How the parties, the dates and the table are arranged under the header. */
 export type BodyKind =
@@ -35,7 +37,7 @@ export type BodyKind =
 
 /** How the totals are drawn. */
 export type TotalsKind =
-  | "ladder" | "ink" | "pill" | "stub" | "double" | "panel" | "giant" | "tab" | "split" | "chips" | "dash" | "donut" | "stack";
+  | "ladder" | "ink" | "pill" | "stub" | "double" | "panel" | "giant" | "tab" | "split" | "chips" | "dash" | "donut" | "stack" | "goldpill";
 
 /** Page-level extras, drawn behind everything (never over text). */
 export type Furniture =

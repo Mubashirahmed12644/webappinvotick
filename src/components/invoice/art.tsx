@@ -1,5 +1,5 @@
 /**
- * Header and page art for the composed templates: fifty motifs, each drawn as SVG from the template's own
+ * Header and page art for the composed templates: fifty-one motifs, each drawn as SVG from the template's own
  * colours (`a` strong, `b` second, `c` faint), never from a picture. No stock image, no download, no file in the
  * bundle beyond this code, and every motif takes whatever accent colour the user picks.
  *
@@ -16,14 +16,14 @@ export type ArtId =
   | "islamic" | "seigaiha" | "decofan" | "skyline" | "mountains" | "vines" | "hatch" | "plaid" | "bauhaus" | "graph"
   | "circuit" | "brush" | "pinstripe" | "zigzag" | "rainbow" | "sparkle" | "spiro" | "mosaic" | "barcode" | "flow"
   | "petals" | "mashrabiya" | "crosshatch" | "confetti" | "capsules" | "scales" | "swirl" | "blueprint" | "bars" | "weave"
-  | "truchet" | "starburst" | "risingsun" | "checker" | "bubbles" | "papercut" | "ribbons" | "stipple" | "sphere" | "helix";
+  | "truchet" | "starburst" | "risingsun" | "checker" | "bubbles" | "papercut" | "ribbons" | "stipple" | "sphere" | "helix" | "royal";
 
 export const ART_IDS: ArtId[] = [
   "waves", "topo", "halftone", "hexgrid", "chevrons", "rings", "sunburst", "cubes", "lowpoly", "guilloche",
   "islamic", "seigaiha", "decofan", "skyline", "mountains", "vines", "hatch", "plaid", "bauhaus", "graph",
   "circuit", "brush", "pinstripe", "zigzag", "rainbow", "sparkle", "spiro", "mosaic", "barcode", "flow",
   "petals", "mashrabiya", "crosshatch", "confetti", "capsules", "scales", "swirl", "blueprint", "bars", "weave",
-  "truchet", "starburst", "risingsun", "checker", "bubbles", "papercut", "ribbons", "stipple", "sphere", "helix",
+  "truchet", "starburst", "risingsun", "checker", "bubbles", "papercut", "ribbons", "stipple", "sphere", "helix", "royal",
 ];
 
 type K = { a: string; b: string; c: string };
@@ -45,6 +45,19 @@ const path = (d: string, fill: string, st = "none", sw = 1, o = 1) =>
 const poly = (pts: number[][], fill: string, o = 1) => `<polygon points="${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}" fill-opacity="${o}"/>`;
 
 const D: Record<ArtId, Draw> = {
+  // A night sky: small stars, a few of them four-pointed. `a` is the gold, `b` the white.
+  royal: (w, h, k, r) => {
+    let o = "";
+    for (let i = 0; i < 46; i++) {
+      const x = r() * w, y = r() * h * 0.82;
+      o += circ(x, y, 0.5 + r() * 0.9, i % 3 ? k.b : k.a, 0.18 + r() * 0.3);
+    }
+    for (const [fx, fy, q] of [[0.22, 0.14, 5], [0.55, 0.12, 4], [0.68, 0.56, 6], [0.4, 0.66, 3.5], [0.93, 0.62, 4]]) {
+      const x = w * fx, y = h * fy;
+      o += path(`M${n(x)} ${n(y - q)} Q${n(x)} ${n(y)} ${n(x + q)} ${n(y)} Q${n(x)} ${n(y)} ${n(x)} ${n(y + q)} Q${n(x)} ${n(y)} ${n(x - q)} ${n(y)} Q${n(x)} ${n(y)} ${n(x)} ${n(y - q)} Z`, k.a, "none", 0, 0.4);
+    }
+    return o;
+  },
   waves: (w, h, k) => {
     let o = "";
     for (let i = 0; i < 6; i++) {
