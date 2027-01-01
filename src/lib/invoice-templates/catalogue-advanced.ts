@@ -175,4 +175,6 @@ export const ADVANCED: TemplateEntry[] = [
     "tearoff", "timeline", "stub", "tearstripes", { accent: "#C01455", ink: "#2A0E1B", muted: "#6B505B", font: "sans", headingFont: "sans", palette: "analog", zone: "accent", table: "lines", tableHead: "filled", showSn: false, radius: 12 }),
   adv("frontpage", "Front Page", "editorial", "Writers, photographers and media.", "A newspaper masthead with your name, the amount set as the headline, a red halftone block and ruled columns.",
     "frontpage", "rule2", "giant", "halftonecorner", { accent: "#C7290F", paper: "#FFFCF6", ink: "#141210", muted: "#55504A", font: "book", headingFont: "book", palette: "mono", zone: "accent", table: "lines", tableHead: "underline", showSn: false, radius: 0 }),
+  adv("auroraglow", "Aurora Glow", "tech", "Apps, agencies and digital studios.", "A glowing night-sky header with the figures floating over its edge, rounded rows and a soft payment card.",
+    "auroraglow", "cards", "panel", "aurorawaves", { accent: "#0A6675", ink: "#062A2C", muted: "#476365", font: "geist", headingFont: "geist", numberFont: "geist", palette: "analog", zone: "deep", table: "plain", tableHead: "filled", showSn: false, radius: 14 }),
 ];
