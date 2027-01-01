@@ -246,6 +246,15 @@ Bars below are proposals written before release (the owner has set none). Measur
 | 206 | **Banner A/B: one shared banner with a least gap between requests** (0282; Android; `banner_shared_percent`, default 50; `banner_shared_gap_seconds`, default 5; `banner_arm`, `banner_gap_s`) | banner ad money per banner phone-day, `shared` against `control` (randomised) | proposed: fewer requests per impression, money not more than 5 % lower | invoice makers who shared -5 pt; crash/ANR +2 pt; premium bought shown beside | Banner ki jagah | DoD 1-5 Y, 6 Y, 7 Y (100 phones a side); built 2026-12-28, not deployed; not read |
 | 207 | **Premium strip where a banner slot has no ad** (0282; Android; `banner_premium_promo_enabled`, default on; `banner_promo_shown`, tap `BannerPremiumPromo.open_premium`, `entry=banner_promo`) | buyers per 1,000 strip showings, beside ad USD per 1,000 impressions (counted, not a test) | none: it fills empty space | none | Banner ki jagah | DoD 1-5 Y, 6 Y, 7 Y (100 phones, 5 buyers); not read |
 
+## 1.6.8 (build 134, at Play 99 % from 2026-12-31): paying (decision 0285)
+
+| # | Change | THE number (denominator) | Expectation | Guardrails | Section | DoD / verdict |
+|:--|:--|:--|:--|:--|:--|:--|
+| 208 | **Pricing screen: plans stacked with the saving** (0285; Android; shown only on a tall screen at a normal font; no switch) | bought or started a trial (phones that saw the paywall), 1.6.8 against 1.6.7 | proposed: not under 1.6.7 | invoice shared -5 pt; crash/ANR +2 pt | 1.6.8 | DoD 1-5 Y, 6 Y, 7 Y (100 phones a side); built 2027-01-01, not deployed; not read |
+| 209 | **Premium sheet button "Try N days free"** (0285; `premium_sheet`) | pressed Get Premium (phones that saw the sheet) | proposed: more than 1.6.7 | share within 30 min of a PDF sheet -5 pt | 1.6.8 | as above |
+| 210 | **Send sheet stays open under the paywall** (0285; `send_choice_enabled`) | share confirmed within 30 min (phones that saw the sheet) | proposed: not more than 5 pt under 1.6.7 | same -5 pt; left with nothing picked +5 pt | 1.6.8 | as above |
+| 211 | **Monthly 3-day free trial** (0285; Play offer `free-trial-3d`; both builds, read by date) | monthly started (phones that saw the paywall), after against before | proposed: up, starts of any plan not down | starts of any plan -0.5 pt | 1.6.8 | as above |
+
 ## Debt list (read first)
 
 0. **2026-10-19, round 1 built (153-00):** the Release Impact page and endpoint exist on feature branches with the definition of done items 1-7 (harness 44/44 and page check 14/14, see the row); not deployed. Items 1-3 below stay true until it is live.
