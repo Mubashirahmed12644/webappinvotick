@@ -52,6 +52,7 @@ export const NL_LABELS: Required<InvoiceLabels> = {
   paymentMethod: "Betaalwijze",
   thankYou: "Bedankt!",
   thankYouNote: "Het was een genoegen om met u te werken.",
+  paidInFull: "Volledig betaald",
   authorizedSignature: "Handtekening",
   footerGenerated: "Factuur gemaakt met Invotick",
   footerTagline: "Maak professionele facturen in enkele seconden",

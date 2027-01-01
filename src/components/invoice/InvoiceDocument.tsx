@@ -17,6 +17,7 @@ import { deepenAccent } from "@/lib/invoice-templates/colors";
 import { UploadedLogo } from "./UploadedLogo";
 import { TemplateDocument } from "./TemplateDocument";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
+import { PREMIUM } from "./premium";
 import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
 
 /**
@@ -411,7 +412,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
 }
 
 /** A design's own colours for the business's footer. Sizes and slots are the shared ones; only colour changes. */
-export type FooterSkin = { band: string; line: string; title: string; text: string; link: string };
+export type FooterSkin = { band: string; line: string; title: string; text: string; link: string; radius?: number };
 
 // Invotick branding footer — rendered at the bottom of every A4 page (see A4PagedFrame).
 // `pageLabel` ("Page 1 of 3") is the multi-page pagination line, shown centred under the band.
@@ -449,7 +450,7 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
       <div
         className="mb-1 flex items-center justify-between"
         style={skin
-          ? { background: skin.band, borderTop: `3px solid ${skin.line}`, borderRadius: 14, height: 95, boxSizing: "border-box", marginTop: 11, paddingLeft: 19, paddingRight: 19 }
+          ? { background: skin.band, borderTop: `3px solid ${skin.line}`, borderRadius: skin.radius ?? 14, height: 95, boxSizing: "border-box", marginTop: 11, paddingLeft: 19, paddingRight: 19 }
           : { backgroundColor: "#F5F5F5", height: 95, marginTop: 11, paddingLeft: 19, paddingRight: 19 }}
       >
         {/* LEFT — app icon on a white rounded tile (native draws a white round-rect then the icon), + text. */}
@@ -655,7 +656,7 @@ export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | nul
     accent: tpl ? deepenAccent(tpl.tokens.accent, tpl.tokens.ink) : data.color || "#0D4DC0",
     skin: tpl?.entry.compose?.header === "regal"
       ? { band: regalColors(deepenAccent(tpl.tokens.accent, tpl.tokens.ink)).footer, line: GOLD.mid, title: GOLD.light, text: "#D8D4EE", link: "#FFFFFF" }
-      : null,
+      : PREMIUM[tpl?.entry.compose?.header ?? ""]?.footerSkin(tpl!.tokens) ?? null,
   };
 }
 

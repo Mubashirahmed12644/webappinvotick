@@ -14,6 +14,9 @@
 @source "../src/components/invoice/ComposeLayout.tsx";
 @source "../src/components/invoice/UploadedLogo.tsx";
 @source "../src/components/invoice/art.tsx";
+@source "../src/components/invoice/FootBlock.tsx";
+@source "../src/components/invoice/premium/index.ts";
+@source "../src/components/invoice/premium/kit.tsx";
 
 /* Match the Android WebView's own background (#F7F7F7) on html/body/#root so there is NO white flash
    between page-load and the invoice being injected — the pre-render state is a seamless grey instead
@@ -78,6 +81,39 @@ html, body, #root { margin: 0; background: var(--invotick-mat, #f7f7f7); }
   font-weight: 100 900;
   font-style: normal;
   src: url("./fonts/geist-mono.woff2") format("woff2");
+}
+
+/* Invotick Serif is a Latin subset of Noto Serif, Invotick Poster a narrow heavy cut of Roboto Flex (both SIL Open Font
+   License 1.1, Google), used only by the Premium designs that name them. Other scripts fall back to system fonts. */
+@font-face {
+  font-family: "Invotick Serif";
+  font-weight: 400;
+  font-style: normal;
+  src: url("./fonts/invotick-serif-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Invotick Serif";
+  font-weight: 700 900;
+  font-style: normal;
+  src: url("./fonts/invotick-serif-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Invotick Serif";
+  font-weight: 400;
+  font-style: italic;
+  src: url("./fonts/invotick-serif-400i.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Invotick Serif";
+  font-weight: 700 900;
+  font-style: italic;
+  src: url("./fonts/invotick-serif-700i.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Invotick Poster";
+  font-weight: 100 900;
+  font-style: normal;
+  src: url("./fonts/invotick-poster.woff2") format("woff2");
 }
 
 /* Theme vars InvoiceDocument reads. Mirrors src/app/globals.css — hard invariant 1. */

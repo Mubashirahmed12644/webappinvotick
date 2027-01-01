@@ -51,6 +51,7 @@ export const FA_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "روش پرداخت",
   thankYou: "سپاسگزاریم!",
   thankYouNote: "همکاری با شما مایه خوشحالی ما بود.",
+  paidInFull: "به‌طور کامل پرداخت شد",
   authorizedSignature: "امضا",
   footerGenerated: "فاکتور با Invotick ساخته شده است",
   footerTagline: "فاکتورهای حرفه‌ای را در چند ثانیه بسازید",

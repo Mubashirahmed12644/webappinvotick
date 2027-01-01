@@ -53,6 +53,7 @@ export const SV_LABELS: Required<InvoiceLabels> = {
   paymentMethod: "Betalningssätt",
   thankYou: "Tack!",
   thankYouNote: "Det var ett nöje att arbeta med dig.",
+  paidInFull: "Betald i sin helhet",
   authorizedSignature: "Underskrift",
   footerGenerated: "Faktura skapad med Invotick",
   footerTagline: "Skapa professionella fakturor på några sekunder",

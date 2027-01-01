@@ -49,6 +49,8 @@ export type InvoiceLabels = {
   paymentMethod: string;
   thankYou: string;
   thankYouNote: string;
+  /** Beside the figure on a Premium design when nothing is left to pay. */
+  paidInFull: string;
   authorizedSignature: string;
   footerGenerated: string;
   footerTagline: string;
@@ -95,6 +97,7 @@ export const LABELS: InvoiceLabels = {
   paymentMethod: "Payment Method",
   thankYou: "Thank you!",
   thankYouNote: "It was a pleasure working with you.",
+  paidInFull: "Paid in full",
   authorizedSignature: "Authorized signature",
   footerGenerated: "Invoice generated using Invotick",
   footerTagline: "Create professional invoices in seconds",

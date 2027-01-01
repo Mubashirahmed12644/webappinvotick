@@ -52,6 +52,7 @@ export const PL_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "Metoda płatności",
   thankYou: "Dziękujemy!",
   thankYouNote: "Współpraca z Państwem to była przyjemność.",
+  paidInFull: "Zapłacono w całości",
   authorizedSignature: "Podpis",
   footerGenerated: "Faktura wystawiona w Invotick",
   footerTagline: "Twórz profesjonalne faktury w kilka sekund",

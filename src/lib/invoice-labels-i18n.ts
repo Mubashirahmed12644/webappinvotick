@@ -45,6 +45,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "付款方式",
     "thankYou": "谢谢！",
     "thankYouNote": "很高兴与您合作。",
+    "paidInFull": "已全额付款",
     "authorizedSignature": "授权签名",
     "footerGenerated": "本发票由 Invotick 生成",
     "footerTagline": "几秒钟即可创建专业发票",
@@ -88,6 +89,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Mode de paiement",
     "thankYou": "Merci !",
     "thankYouNote": "Ce fut un plaisir de travailler avec vous.",
+    "paidInFull": "Payée en totalité",
     "authorizedSignature": "Signature",
     "footerGenerated": "Facture créée avec Invotick",
     "footerTagline": "Créez des factures professionnelles en quelques secondes",
@@ -130,6 +132,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "طريقة الدفع",
     "thankYou": "شكرًا لك!",
     "thankYouNote": "سعدنا بالعمل معك.",
+    "paidInFull": "مدفوعة بالكامل",
     "authorizedSignature": "التوقيع",
     "footerGenerated": "أُنشئت الفاتورة باستخدام Invotick",
     "footerTagline": "أنشئ فواتير احترافية في ثوانٍ",
@@ -172,6 +175,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "روش پرداخت",
     "thankYou": "سپاسگزاریم!",
     "thankYouNote": "همکاری با شما مایه خوشحالی ما بود.",
+    "paidInFull": "به‌طور کامل پرداخت شد",
     "authorizedSignature": "امضا",
     "footerGenerated": "فاکتور با Invotick ساخته شده است",
     "footerTagline": "فاکتورهای حرفه‌ای را در چند ثانیه بسازید",
@@ -214,6 +218,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Forma de pago",
     "thankYou": "¡Gracias!",
     "thankYouNote": "Ha sido un placer trabajar con usted.",
+    "paidInFull": "Pagado en su totalidad",
     "authorizedSignature": "Firma",
     "footerGenerated": "Factura creada con Invotick",
     "footerTagline": "Cree facturas profesionales en segundos",
@@ -256,6 +261,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Forma de pagamento",
     "thankYou": "Obrigado!",
     "thankYouNote": "Foi um prazer trabalhar consigo.",
+    "paidInFull": "Pago na totalidade",
     "authorizedSignature": "Assinatura",
     "footerGenerated": "Fatura criada com a Invotick",
     "footerTagline": "Crie faturas profissionais em segundos",
@@ -298,6 +304,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Metode Pembayaran",
     "thankYou": "Terima kasih!",
     "thankYouNote": "Senang bekerja sama dengan Anda.",
+    "paidInFull": "Lunas",
     "authorizedSignature": "Tanda tangan",
     "footerGenerated": "Faktur dibuat dengan Invotick",
     "footerTagline": "Buat faktur profesional dalam hitungan detik",
@@ -345,7 +352,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "ស្កេនដើម្បីបង់ប្រាក់",
     "paymentMethod": "វិធីសាស្ត្របង់ប្រាក់",
     "thankYou": "សូមអរគុណ!",
-    "thankYouNote": "រីករាយដែលបានធ្វើការជាមួយអ្នក។"
+    "thankYouNote": "រីករាយដែលបានធ្វើការជាមួយអ្នក។",
+    "paidInFull": "បានបង់ពេញ",
   },
   "th": {
     "invoice": "ใบแจ้งหนี้",
@@ -382,6 +390,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "วิธีการชำระเงิน",
     "thankYou": "ขอบคุณ!",
     "thankYouNote": "ยินดีที่ได้ร่วมงานกับคุณ",
+    "paidInFull": "ชำระครบแล้ว",
     "authorizedSignature": "ลายเซ็น",
     "footerGenerated": "ใบแจ้งหนี้นี้สร้างด้วย Invotick",
     "footerTagline": "สร้างใบแจ้งหนี้แบบมืออาชีพในไม่กี่วินาที",
@@ -424,6 +433,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "भुगतान का तरीका",
     "thankYou": "धन्यवाद!",
     "thankYouNote": "आपके साथ काम करके खुशी हुई।",
+    "paidInFull": "पूरा भुगतान हो गया",
     "authorizedSignature": "हस्ताक्षर",
     "footerGenerated": "Invotick से बनाया गया बिल",
     "footerTagline": "सेकंडों में प्रोफ़ेशनल बिल बनाएं",
@@ -471,7 +481,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "ለመክፈል ይቃኙ",
     "paymentMethod": "የክፍያ ዘዴ",
     "thankYou": "እናመሰግናለን!",
-    "thankYouNote": "ከእርስዎ ጋር መሥራት ደስ ብሎናል።"
+    "thankYouNote": "ከእርስዎ ጋር መሥራት ደስ ብሎናል።",
+    "paidInFull": "ሙሉ በሙሉ ተከፍሏል",
   },
   "my": {
     "invoice": "ငွေတောင်းခံလွှာ",
@@ -508,6 +519,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "ငွေပေးချေမှုနည်းလမ်း",
     "thankYou": "ကျေးဇူးတင်ပါသည်!",
     "thankYouNote": "သင်နှင့် အတူ လုပ်ကိုင်ရသည်မှာ ဝမ်းသာပါသည်။",
+    "paidInFull": "အပြည့်အဝ ပေးချေပြီး",
     "authorizedSignature": "လက်မှတ်",
     "footerGenerated": "Invotick ဖြင့် ပြုလုပ်ထားသော ငွေတောင်းခံလွှာ",
     "footerTagline": "ပရော်ဖက်ရှင်နယ် ငွေတောင်းခံလွှာများကို စက္ကန့်ပိုင်းအတွင်း ဖန်တီးပါ",
@@ -555,7 +567,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "Changanua ili ulipe",
     "paymentMethod": "Njia ya Malipo",
     "thankYou": "Asante!",
-    "thankYouNote": "Ilikuwa furaha kufanya kazi nawe."
+    "thankYouNote": "Ilikuwa furaha kufanya kazi nawe.",
+    "paidInFull": "Imelipwa kamili",
   },
   "de": {
     "invoice": "Rechnung",
@@ -593,6 +606,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Zahlungsart",
     "thankYou": "Vielen Dank!",
     "thankYouNote": "Es war uns eine Freude, mit Ihnen zu arbeiten.",
+    "paidInFull": "Vollständig bezahlt",
     "authorizedSignature": "Unterschrift",
     "footerGenerated": "Rechnung erstellt mit Invotick",
     "footerTagline": "Professionelle Rechnungen in Sekunden",
@@ -640,7 +654,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "読み取ってお支払い",
     "paymentMethod": "お支払い方法",
     "thankYou": "ありがとうございました！",
-    "thankYouNote": "お取引できて光栄です。"
+    "thankYouNote": "お取引できて光栄です。",
+    "paidInFull": "支払い済み",
   },
   "lo": {
     "invoice": "ໃບເກັບເງິນ",
@@ -682,7 +697,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "ສະແກນເພື່ອຊຳລະເງິນ",
     "paymentMethod": "ວິທີການຊຳລະເງິນ",
     "thankYou": "ຂອບໃຈ!",
-    "thankYouNote": "ຍິນດີທີ່ໄດ້ຮ່ວມງານກັບທ່ານ."
+    "thankYouNote": "ຍິນດີທີ່ໄດ້ຮ່ວມງານກັບທ່ານ.",
+    "paidInFull": "ຊຳລະຄົບແລ້ວ",
   },
   "ru": {
     "invoice": "Счет",
@@ -724,7 +740,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "Сканируйте для оплаты",
     "paymentMethod": "Способ оплаты",
     "thankYou": "Спасибо!",
-    "thankYouNote": "Было приятно работать с вами."
+    "thankYouNote": "Было приятно работать с вами.",
+    "paidInFull": "Оплачено полностью",
   },
   "sv": {
     "invoice": "Faktura",
@@ -762,6 +779,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Betalningssätt",
     "thankYou": "Tack!",
     "thankYouNote": "Det var ett nöje att arbeta med dig.",
+    "paidInFull": "Betald i sin helhet",
     "authorizedSignature": "Underskrift",
     "footerGenerated": "Faktura skapad med Invotick",
     "footerTagline": "Skapa professionella fakturor på några sekunder",
@@ -809,7 +827,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "Maksmiseks skannige",
     "paymentMethod": "Makseviis",
     "thankYou": "Aitäh!",
-    "thankYouNote": "Teiega oli meeldiv koostööd teha."
+    "thankYouNote": "Teiega oli meeldiv koostööd teha.",
+    "paidInFull": "Täielikult tasutud",
   },
   "bn": {
     "invoice": "চালান",
@@ -851,7 +870,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "পেমেন্ট করতে স্ক্যান করুন",
     "paymentMethod": "পেমেন্ট পদ্ধতি",
     "thankYou": "ধন্যবাদ!",
-    "thankYouNote": "আপনার সাথে কাজ করে আনন্দ পেয়েছি।"
+    "thankYouNote": "আপনার সাথে কাজ করে আনন্দ পেয়েছি।",
+    "paidInFull": "সম্পূর্ণ পরিশোধিত",
   },
   "nl": {
     "invoice": "Factuur",
@@ -889,6 +909,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Betaalwijze",
     "thankYou": "Bedankt!",
     "thankYouNote": "Het was een genoegen om met u te werken.",
+    "paidInFull": "Volledig betaald",
     "authorizedSignature": "Handtekening",
     "footerGenerated": "Factuur gemaakt met Invotick",
     "footerTagline": "Maak professionele facturen in enkele seconden",
@@ -936,7 +957,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "ચુકવણી કરવા સ્કેન કરો",
     "paymentMethod": "ચુકવણી પદ્ધતિ",
     "thankYou": "આભાર!",
-    "thankYouNote": "તમારી સાથે કામ કરીને આનંદ થયો."
+    "thankYouNote": "તમારી સાથે કામ કરીને આનંદ થયો.",
+    "paidInFull": "સંપૂર્ણ ચૂકવેલ",
   },
   "ms": {
     "invoice": "Invois",
@@ -978,7 +1000,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "Imbas untuk bayar",
     "paymentMethod": "Kaedah Pembayaran",
     "thankYou": "Terima kasih!",
-    "thankYouNote": "Seronok bekerja dengan anda."
+    "thankYouNote": "Seronok bekerja dengan anda.",
+    "paidInFull": "Telah dibayar penuh",
   },
   "ne": {
     "invoice": "बीजक",
@@ -1020,7 +1043,8 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "scanToPay": "भुक्तानी गर्न स्क्यान गर्नुहोस्",
     "paymentMethod": "भुक्तानी विधि",
     "thankYou": "धन्यवाद!",
-    "thankYouNote": "तपाईंसँग काम गर्न पाउँदा खुसी लाग्यो।"
+    "thankYouNote": "तपाईंसँग काम गर्न पाउँदा खुसी लाग्यो।",
+    "paidInFull": "पूर्ण भुक्तानी भयो",
   },
   "pl": {
     "invoice": "Faktura",
@@ -1057,6 +1081,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Metoda płatności",
     "thankYou": "Dziękujemy!",
     "thankYouNote": "Współpraca z Państwem to była przyjemność.",
+    "paidInFull": "Zapłacono w całości",
     "authorizedSignature": "Podpis",
     "footerGenerated": "Faktura wystawiona w Invotick",
     "footerTagline": "Twórz profesjonalne faktury w kilka sekund",
@@ -1099,6 +1124,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "Ödeme Yöntemi",
     "thankYou": "Teşekkürler!",
     "thankYouNote": "Sizinle çalışmak bir zevkti.",
+    "paidInFull": "Tamamı ödendi",
     "authorizedSignature": "İmza",
     "footerGenerated": "Fatura Invotick ile oluşturuldu",
     "footerTagline": "Profesyonel faturaları saniyeler içinde oluşturun",
@@ -1141,6 +1167,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "付款方式",
     "thankYou": "谢谢！",
     "thankYouNote": "很高兴与您合作。",
+    "paidInFull": "已全额付款",
     "authorizedSignature": "授权签名",
     "footerGenerated": "本发票由 Invotick 生成",
     "footerTagline": "几秒钟即可创建专业发票",
@@ -1183,6 +1210,7 @@ export const LABEL_TRANSLATIONS: Record<string, Partial<InvoiceLabels>> = {
     "paymentMethod": "ادائیگی کا طریقہ",
     "thankYou": "شکریہ!",
     "thankYouNote": "آپ کے ساتھ کام کر کے خوشی ہوئی۔",
+    "paidInFull": "مکمل ادا شدہ",
     "authorizedSignature": "دستخط",
     "footerGenerated": "یہ انوائس Invotick سے بنائی گئی",
     "footerTagline": "سیکنڈوں میں عمدہ انوائس بنائیں",

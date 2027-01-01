@@ -65,6 +65,7 @@ export const UR_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "ادائیگی کا طریقہ",
   thankYou: "شکریہ!",
   thankYouNote: "آپ کے ساتھ کام کر کے خوشی ہوئی۔",
+  paidInFull: "مکمل ادا شدہ",
   authorizedSignature: "دستخط",
   footerGenerated: "یہ انوائس Invotick سے بنائی گئی",
   footerTagline: "سیکنڈوں میں عمدہ انوائس بنائیں",

@@ -29,7 +29,9 @@ export type HeaderKind =
   | "band" | "cut" | "card" | "spine" | "crest" | "editorial" | "halves" | "arch" | "ribbon" | "strip"
   | "darkhero" | "orb" | "folder" | "ticker" | "modular" | "layered" | "index" | "echo" | "seal" | "split-rule"
   /** The whole "Regalia" set (regal.ts): header, table head, payment card, sign-off, signature line and marks. */
-  | "regal";
+  | "regal"
+  /** Premium designs that draw their whole page (src/components/invoice/premium). */
+  | "emerald" | "poster" | "navyrail" | "terracotta" | "blueprint" | "tearoff" | "frontpage" | "auroraglow";
 
 /** How the parties, the dates and the table are arranged under the header. */
 export type BodyKind =
@@ -66,7 +68,8 @@ export interface ComposeSpec {
 
 export type Density = "compact" | "normal" | "large";
 
-export type FontKey = "sans" | "geist" | "serif" | "mono";
+/** `book` is the bundled Noto Serif subset, `poster` the bundled narrow heavy face; `serif` stays the phone's own serif. */
+export type FontKey = "sans" | "geist" | "serif" | "mono" | "book" | "poster";
 
 export interface TemplateTokens {
   /** Brand colour: rules, header fills, the totals' emphasis. */

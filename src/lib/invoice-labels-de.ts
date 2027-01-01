@@ -55,6 +55,7 @@ export const DE_LABELS: Required<InvoiceLabels> = {
   paymentMethod: "Zahlungsart",
   thankYou: "Vielen Dank!",
   thankYouNote: "Es war uns eine Freude, mit Ihnen zu arbeiten.",
+  paidInFull: "Vollständig bezahlt",
   authorizedSignature: "Unterschrift",
   footerGenerated: "Rechnung erstellt mit Invotick",
   footerTagline: "Professionelle Rechnungen in Sekunden",

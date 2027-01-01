@@ -38,6 +38,10 @@ export const HEADER_HAS: Record<HeaderKind, { contact: boolean; meta: boolean }>
   layered: { contact: false, meta: true }, index: { contact: true, meta: true }, echo: { contact: true, meta: false },
   seal: { contact: true, meta: false }, "split-rule": { contact: true, meta: false },
   regal: { contact: false, meta: false },
+  // The Premium designs of premium/ draw their whole page themselves; nothing here reads these.
+  emerald: { contact: false, meta: true }, poster: { contact: true, meta: true }, navyrail: { contact: true, meta: true },
+  terracotta: { contact: false, meta: true }, blueprint: { contact: true, meta: true }, tearoff: { contact: false, meta: true },
+  frontpage: { contact: true, meta: true }, auroraglow: { contact: true, meta: true },
 };
 
 export function composeTotalsWidth(kind: string): number {

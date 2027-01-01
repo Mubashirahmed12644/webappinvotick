@@ -69,6 +69,7 @@ export const FR_LABELS: FrenchLabels = {
   paymentMethod: "Mode de paiement",
   thankYou: "Merci !",
   thankYouNote: "Ce fut un plaisir de travailler avec vous.",
+  paidInFull: "Payée en totalité",
   authorizedSignature: "Signature",
   footerGenerated: "Facture créée avec Invotick",
   footerTagline: "Créez des factures professionnelles en quelques secondes",

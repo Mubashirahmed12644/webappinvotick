@@ -51,6 +51,7 @@ export const MY_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "ငွေပေးချေမှုနည်းလမ်း",
   thankYou: "ကျေးဇူးတင်ပါသည်!",
   thankYouNote: "သင်နှင့် အတူ လုပ်ကိုင်ရသည်မှာ ဝမ်းသာပါသည်။",
+  paidInFull: "အပြည့်အဝ ပေးချေပြီး",
   authorizedSignature: "လက်မှတ်",
   footerGenerated: "Invotick ဖြင့် ပြုလုပ်ထားသော ငွေတောင်းခံလွှာ",
   footerTagline: "ပရော်ဖက်ရှင်နယ် ငွေတောင်းခံလွှာများကို စက္ကန့်ပိုင်းအတွင်း ဖန်တီးပါ",

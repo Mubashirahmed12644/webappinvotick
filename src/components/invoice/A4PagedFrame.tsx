@@ -16,6 +16,7 @@ import { clampFrac, dragFrac, screenPerSheet } from "@/lib/overlay-drag";
 import { PRINT_SCALE } from "@/lib/print-inset";
 import type { InvoiceRenderData } from "@/lib/data";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
+import { PREMIUM } from "./premium";
 import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 
 /**
@@ -463,6 +464,10 @@ export function A4PagedFrame({
   const allItems = tpl ? data.items : undefined;
   // The person's own page wash on a catalogue design runs under the footer band too, so the band is not a white stripe across it.
   const userWash = !!(tpl && userLayersOf(data, tpl.tokens, imageProxyUrl)?.page);
+  // A Premium design with its own paper (cream, a drafting grid, a column down the side) paints the whole sheet, the
+  // footer band's margins included; a person's own page wash takes its place.
+  const paint = tpl && !userWash ? PREMIUM[tpl.entry.compose?.header ?? ""]?.sheet?.(tpl.tokens, { footer: branded, rtl: dir === "rtl" }) ?? null : null;
+  const sheetFill = paint ?? "#fff";
   const footerMeasureRef = useRef<HTMLDivElement>(null);
   const flowMeasureRef = useRef<HTMLDivElement>(null);
   const summarySheetRef = useRef<HTMLDivElement>(null);
@@ -718,8 +723,8 @@ export function A4PagedFrame({
     for (const el of sheet.querySelectorAll("[data-block], [data-totals]")) ro.observe(el);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [pages, scale, data, tpl]);
-  // Regalia places a signature round its picture, so it needs the picture's shape (width over height).
-  const marksAtFoot = tpl?.entry.compose?.header === "regal";
+  // Regalia and the premium/ designs place a signature round its picture, so they need the picture's shape (width over height).
+  const marksAtFoot = tpl?.entry.compose?.header === "regal" || !!PREMIUM[tpl?.entry.compose?.header ?? ""];
   const [sigRatio, setSigRatio] = useState(0);
   useEffect(() => {
     if (!marksAtFoot || !signatureUrl) return;
@@ -999,7 +1004,7 @@ export function A4PagedFrame({
       {/* Footer band pinned FOOTER_BOTTOM_MARGIN above the sheet's bottom edge (equal to
           its 32px side inset). No pageLabel here — it sits in the margin below. */}
       {branded && (
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: userWash ? "transparent" : "#fff", paddingLeft: 32, paddingRight: 32 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: FOOTER_BOTTOM_MARGIN, background: userWash || paint ? "transparent" : "#fff", paddingLeft: 32, paddingRight: 32 }}>
           <InvoiceFooter
             qrDataUrl={qrDataUrl}
             labels={docLabels}
@@ -1149,7 +1154,7 @@ export function A4PagedFrame({
                     style={{
                       width: SHEET_W,
                       height: SHEET_H,
-                      background: "#fff",
+                      background: sheetFill,
                       overflow: "hidden",
                       position: "relative",
                       transform: `scale(${s})`,
@@ -1237,7 +1242,7 @@ export function A4PagedFrame({
                 <div
                   className="a4-sheet"
                   onPointerDown={draggableStamp ? () => setSelectedOverlay(null) : undefined}
-                  style={{ width: SHEET_W, height: SHEET_H, background: "#fff", overflow: "hidden", position: "relative", transform: `scale(${s})`, transformOrigin: "top left" }}
+                  style={{ width: SHEET_W, height: SHEET_H, background: sheetFill, overflow: "hidden", position: "relative", transform: `scale(${s})`, transformOrigin: "top left" }}
                 >
                   <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
                     <DocBody data={data} qrDataUrl={qrDataUrl} hideFooter hideSummary hideStamp hideSignature labels={labels} dir={dir} continuation={pieces} allItems={allItems} />

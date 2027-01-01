@@ -51,6 +51,7 @@ export const HI_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "भुगतान का तरीका",
   thankYou: "धन्यवाद!",
   thankYouNote: "आपके साथ काम करके खुशी हुई।",
+  paidInFull: "पूरा भुगतान हो गया",
   authorizedSignature: "हस्ताक्षर",
   footerGenerated: "Invotick से बनाया गया बिल",
   footerTagline: "सेकंडों में प्रोफ़ेशनल बिल बनाएं",

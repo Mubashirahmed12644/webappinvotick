@@ -40,7 +40,15 @@ export type MovedText = { payment: boolean; terms: boolean };
  * no-op on the server (renders at natural size, then fits on hydration).
  */
 /** The payment box as a framed card of its own (the Regalia design): its heading, width, frame and the code's size. */
-export type PayCard = { heading: string; width: number; border: string; background: string; qrSize: number };
+export type PayCard = {
+  heading: string; width: number; border: string; background: string; qrSize: number;
+  /** A design's own frame (radius, border width, shadow, padding) laid over the default box. */
+  boxStyle?: CSSProperties;
+  /** A design's own heading (a label bar, a colour block). */
+  headingStyle?: CSSProperties;
+  /** The frame's padding and border above and below, in px, when they are not the default 24. */
+  chrome?: number;
+};
 
 export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr, spare, card }: { card?: PayCard; data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean; spare?: number }) {
   // The catalogue templates (TemplateDocument) colour the headings and text with their own tokens. Today's
@@ -84,7 +92,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
       const qrH = qrRef.current?.offsetHeight ?? 0;
       const fixed = stackQr ? qrH : 0;
       // A card has no top padding of the block's, but its own padding and border round the code.
-      const qrMin = qrH ? qrH + (card ? 24 : PAD_TOP) : 0;
+      const qrMin = qrH ? qrH + (card ? card.chrome ?? 24 : PAD_TOP) : 0;
       // `room` (catalogue templates only): the block may be taller than the totals, up to this, when its text
       // needs it — so a few clauses of terms stay on the page beside the totals instead of moving or shrinking.
       // `spare` (beside a code only): the page has this much empty paper under the totals. The code takes width from
@@ -172,7 +180,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
 
   const paymentText = showPayment && (
     <div ref={paymentRef}>
-      <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle }}>
+      <p className="font-extrabold text-[#1c1b1f]" style={{ fontSize: "calc(16px * var(--fit))", lineHeight: 1.2, ...headStyle, ...card?.headingStyle }}>
         {card ? card.heading : labels.paymentInstructions}
       </p>
       <p className="whitespace-pre-line break-words" style={{ fontSize: "calc(14px * var(--fit))", lineHeight: 1.4, marginTop: "calc(4px * var(--fit))", ...bodyStyle }}>
@@ -224,7 +232,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
         {card ? (
           <>
             {(showPayment || qr) && (
-              <div data-paycard style={{ flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, border: `1.5px solid ${card.border}`, background: card.background, borderRadius: 18, padding: "10px 12px" }}>
+              <div data-paycard style={{ flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, border: `1.5px solid ${card.border}`, background: card.background, borderRadius: 18, padding: "10px 12px", ...card.boxStyle }}>
                 {showPayment && <div style={{ flex: "1 1 0", minWidth: 0 }}>{paymentText}</div>}
                 {code}
               </div>

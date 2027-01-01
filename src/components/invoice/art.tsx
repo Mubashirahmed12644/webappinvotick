@@ -1,5 +1,5 @@
 /**
- * Header and page art for the composed templates: fifty-one motifs, each drawn as SVG from the template's own
+ * Header and page art for the composed templates: fifty-nine motifs, each drawn as SVG from the template's own
  * colours (`a` strong, `b` second, `c` faint), never from a picture. No stock image, no download, no file in the
  * bundle beyond this code, and every motif takes whatever accent colour the user picks.
  *
@@ -16,7 +16,8 @@ export type ArtId =
   | "islamic" | "seigaiha" | "decofan" | "skyline" | "mountains" | "vines" | "hatch" | "plaid" | "bauhaus" | "graph"
   | "circuit" | "brush" | "pinstripe" | "zigzag" | "rainbow" | "sparkle" | "spiro" | "mosaic" | "barcode" | "flow"
   | "petals" | "mashrabiya" | "crosshatch" | "confetti" | "capsules" | "scales" | "swirl" | "blueprint" | "bars" | "weave"
-  | "truchet" | "starburst" | "risingsun" | "checker" | "bubbles" | "papercut" | "ribbons" | "stipple" | "sphere" | "helix" | "royal";
+  | "truchet" | "starburst" | "risingsun" | "checker" | "bubbles" | "papercut" | "ribbons" | "stipple" | "sphere" | "helix" | "royal"
+  | "none" | "lace" | "railarcs" | "sunarch" | "draftsheet" | "tearstripes" | "halftonecorner" | "aurorawaves";
 
 export const ART_IDS: ArtId[] = [
   "waves", "topo", "halftone", "hexgrid", "chevrons", "rings", "sunburst", "cubes", "lowpoly", "guilloche",
@@ -24,10 +25,11 @@ export const ART_IDS: ArtId[] = [
   "circuit", "brush", "pinstripe", "zigzag", "rainbow", "sparkle", "spiro", "mosaic", "barcode", "flow",
   "petals", "mashrabiya", "crosshatch", "confetti", "capsules", "scales", "swirl", "blueprint", "bars", "weave",
   "truchet", "starburst", "risingsun", "checker", "bubbles", "papercut", "ribbons", "stipple", "sphere", "helix", "royal",
+  "none", "lace", "railarcs", "sunarch", "draftsheet", "tearstripes", "halftonecorner", "aurorawaves",
 ];
 
 type K = { a: string; b: string; c: string };
-type Draw = (w: number, h: number, k: K, r: () => number) => string;
+type Draw = (w: number, h: number, k: K, r: () => number, uid: string) => string;
 
 const n = (v: number) => (Math.round(v * 10) / 10).toString();
 const seeded = (seed: number) => {
@@ -45,6 +47,71 @@ const path = (d: string, fill: string, st = "none", sw = 1, o = 1) =>
 const poly = (pts: number[][], fill: string, o = 1) => `<polygon points="${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}" fill-opacity="${o}"/>`;
 
 const D: Record<ArtId, Draw> = {
+  // The motifs of the Premium designs that draw their own page (premium/). Drawn with gain={1}: these opacities are final.
+  none: () => "",
+  // Two rows of large rings crossing each other behind a masthead. `a` is the gold.
+  lace: (w, h, k) => {
+    let o = "";
+    for (let x = -27; x <= w + 27; x += 53) o += ring(x, -8, 75, k.a, 0.8, 0.22) + ring(x + 27, h + 25, 75, k.a, 0.8, 0.22);
+    return o;
+  },
+  // Quarter rings spreading from the far top corner of a column.
+  railarcs: (w, _h, k) => {
+    let o = "";
+    for (let q = 40; q <= 400; q += 20) o += ring(w, 0, q, k.a, 0.9, 0.22);
+    return o;
+  },
+  // A filled arch with a hairline inside it and a rising sun. `a` arch, `b` hairline, `c` sun.
+  sunarch: (w, h, k) => {
+    const arch = (x: number, y: number, aw: number, ah: number) => `M${n(x)} ${n(y + ah)}V${n(y + aw / 2)}a${n(aw / 2)} ${n(aw / 2)} 0 0 1 ${n(aw)} 0V${n(y + ah)}z`;
+    const cx = w / 2, cy = w * 0.511;
+    let o = path(arch(0, 0, w, h), k.a) + path(arch(w * 0.061, w * 0.061, w * 0.878, h - w * 0.061), "none", k.b, 1.4, 0.9);
+    o += path(`M${n(cx - w * 0.2)} ${n(cy)}a${n(w * 0.2)} ${n(w * 0.2)} 0 0 1 ${n(w * 0.4)} 0z`, k.c);
+    for (let i = 0; i <= 12; i++) {
+      const t = Math.PI + (i / 12) * Math.PI;
+      o += path(`M${n(cx + w * 0.244 * Math.cos(t))} ${n(cy + w * 0.244 * Math.sin(t))}L${n(cx + w * 0.311 * Math.cos(t))} ${n(cy + w * 0.311 * Math.sin(t))}`, "none", k.c, 3.2);
+    }
+    return o;
+  },
+  // A drawing sheet: a fine and a heavy grid, and at the far end an elevation of a house with its dimension lines.
+  draftsheet: (w, h, k) => {
+    let o = "";
+    for (let x = 0; x <= w; x += 16) o += line(x, 0, x, h, k.a, x % 80 ? 0.6 : 1, x % 80 ? 0.12 : 0.22);
+    for (let y = 0; y <= h; y += 16) o += line(0, y, w, y, k.a, y % 80 ? 0.6 : 1, y % 80 ? 0.12 : 0.22);
+    // Drawn on a 595-wide sheet and set against the far edge.
+    const dim = (x1: number, x2: number, y: number) => `M${x1} ${y}H${x2}M${x1} ${y - 5}v10M${x2} ${y - 5}v10M${x1 + 8} ${y - 3}L${x1} ${y}l8 3M${x2 - 8} ${y - 3}L${x2} ${y}l-8 3`;
+    const d = "M399 118V62l46-30 46 30v56zM399 62h92M433 118V86h18v32M455 76h24v18h-24zM411 76h18v18h-18zM503 118V80h56v38zM503 92h56M521 92v26M541 92v26M385 118h174M445 39v22M434 50h22" + dim(399, 491, 136) + dim(503, 559, 136);
+    o += `<g transform="translate(${n(w - 595 * 1.3345)} 0) scale(1.3345)">${path(d, "none", k.a, 0.8, 0.55)}${ring(445, 50, 7, k.a, 0.8, 0.55)}</g>`;
+    return o;
+  },
+  // Wide slanted stripes, barely there.
+  tearstripes: (w, h, k) => {
+    let o = "";
+    for (let x = -h; x < w + h; x += 38) o += poly([[x, 0], [x + 19, 0], [x + 19 - h, h], [x - h, h]], k.a, 0.06);
+    return o;
+  },
+  // A printer's halftone: dots that grow towards the far bottom corner.
+  halftonecorner: (w, h, k) => {
+    let o = "";
+    const step = 13;
+    for (let j = 0; j * step < h; j++) {
+      for (let i = 0; i * step < w; i++) {
+        const t = Math.min(1, ((i * step) / w + (j * step) / h) / 1.85);
+        o += circ(i * step + 6 + (j % 2 ? 6 : 0), j * step + 6, 0.7 + t * 5.3, k.a, 0.92);
+      }
+    }
+    return o;
+  },
+  // Soft lights and a sheaf of long waves over a dark sky. `a`, `b`, `c` are the three lights.
+  aurorawaves: (w, h, k, _r, uid) => {
+    const glow = (id: string, col: string, o: number) => `<radialGradient id="${uid}-${id}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${col}" stop-opacity="${o}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+    const ell = (cx: number, cy: number, rx: number, ry: number, id: string) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${uid}-${id})"/>`;
+    let waves = "";
+    for (let i = 0; i < 9; i++) waves += path(`M-10 ${150 + i * 9}C120 ${70 + i * 9} 250 ${230 + i * 5} 390 ${120 + i * 9}S560 ${40 + i * 11} 610 ${66 + i * 11}`, "none", "#ffffff", 0.8, 0.17);
+    // Drawn on a 595 x 206 sheet.
+    return `<g transform="scale(${n(w / 595)} ${n(h / 206)})"><defs>${glow("a", k.a, 0.9)}${glow("b", k.b, 0.95)}${glow("c", k.c, 0.7)}${glow("d", k.a, 0.45)}</defs>` +
+      ell(330, 205, 270, 140, "a") + ell(540, 20, 240, 190, "b") + ell(600, 196, 150, 100, "c") + ell(190, -10, 200, 95, "d") + waves + "</g>";
+  },
   // A night sky: small stars, a few of them four-pointed. `a` is the gold, `b` the white.
   royal: (w, h, k, r) => {
     let o = "";
@@ -442,7 +509,8 @@ let maskSeq = 0;
 export function Art({ id, w, h, a, b, c, fade = "none", rtl = false, style, seed = 7, gain = 1.9 }: ArtProps) {
   const r = seeded(seed + id.length * 31);
   // Motifs are drawn at a polite opacity; the gain lifts every stroke and fill together so a zone's art reads.
-  const body = D[id](w, h, { a, b, c: c ?? b }, r).replace(/(fill|stroke)-opacity="([\d.]+)"/g, (_m, k: string, v: string) => `${k}-opacity="${Math.min(1, Number(v) * gain).toFixed(2)}"`);
+  const uid = `art-u${(maskSeq = (maskSeq + 1) % 100000)}`;
+  const body = D[id](w, h, { a, b, c: c ?? b }, r, uid).replace(/(fill|stroke)-opacity="([\d.]+)"/g, (_m, k: string, v: string) => `${k}-opacity="${Math.min(1, Number(v) * gain).toFixed(2)}"`);
   const mid = `art-m${(maskSeq = (maskSeq + 1) % 100000)}`;
   // The whole drawing is mirrored for a right-to-left page, so the fade is written for left-to-right.
   const startIsLeft = true;

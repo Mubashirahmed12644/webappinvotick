@@ -52,6 +52,7 @@ export const ID_LABELS: Required<Omit<InvoiceLabels, "totalWithTax">> = {
   paymentMethod: "Metode Pembayaran",
   thankYou: "Terima kasih!",
   thankYouNote: "Senang bekerja sama dengan Anda.",
+  paidInFull: "Lunas",
   authorizedSignature: "Tanda tangan",
   footerGenerated: "Faktur dibuat dengan Invotick",
   footerTagline: "Buat faktur profesional dalam hitungan detik",

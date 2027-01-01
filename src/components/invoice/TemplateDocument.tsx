@@ -18,6 +18,7 @@ import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
 import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { regalColors } from "@/lib/invoice-templates/regal";
+import { PREMIUM } from "./premium";
 
 /**
  * The catalogue's layout engines (src/lib/invoice-templates). One component, eleven arrangements of the same
@@ -48,6 +49,8 @@ const FONTS: Record<FontKey, string> = {
   geist: '"Geist", var(--font-nunito), "Nunito", ui-sans-serif, system-ui, "Noto Sans", "Noto Sans Arabic", "Noto Naskh Arabic", "Noto Sans Devanagari", "Noto Sans Myanmar", "Noto Sans Thai", "Noto Sans SC", sans-serif',
   serif: '"Noto Serif", Georgia, "Times New Roman", "Noto Naskh Arabic", "Noto Serif Devanagari", "Noto Serif Myanmar", "Noto Serif Thai", "Noto Serif SC", serif',
   mono: '"Geist Mono", ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Noto Sans Mono", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans Myanmar", "Noto Sans Thai", "Noto Sans SC", monospace',
+  book: '"Invotick Serif", Georgia, "Times New Roman", "Noto Naskh Arabic", "Noto Serif Devanagari", "Noto Serif Myanmar", "Noto Serif Thai", "Noto Serif SC", serif',
+  poster: '"Invotick Poster", "Roboto Condensed", "Arial Narrow", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans Myanmar", "Noto Sans Thai", "Noto Sans SC", sans-serif',
 };
 /** Average advance of a bold figure, in em: wide enough that an estimate never comes out narrower than the text. */
 const CHAR_EM = 0.62;
@@ -150,8 +153,10 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const font = FONTS[tk.font];
   const headingFont = FONTS[tk.headingFont ?? tk.font];
   const numberFont = FONTS[tk.numberFont ?? tk.font];
+  // A Premium design of its own (premium/): its margin, its column, its table and its whole page.
+  const premium = layout === "compose" ? PREMIUM[tpl.entry.compose?.header ?? ""] ?? null : null;
   // Regalia keeps one margin for everything, and it is the footer's.
-  const padX = tpl.entry.compose?.header === "regal" ? 32 : tpl.density === "compact" ? 34 : 40;
+  const padX = premium?.padX ?? (tpl.entry.compose?.header === "regal" ? 32 : tpl.density === "compact" ? 34 : 40);
 
   // ── Logo ──
   const logoUrl = t.logo ? imageProxyUrl(data.business?.logo) : null;
@@ -275,7 +280,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   // ── The items table ──
   const compose = layout === "compose" ? tpl.entry.compose ?? null : null;
   const regal = compose?.header === "regal" ? regalColors(accent, paper) : null;
-  const composeInset = compose?.header === "spine" ? SPINE_W : 0;
+  const composeInset = premium?.inset ?? (compose?.header === "spine" ? SPINE_W : 0);
   const contentW = SHEET_W - padX * 2 - composeInset;
   const sidebarW = 226;
   const railed = compose && (compose.body === "railstart" || compose.body === "railend") && !continued;
@@ -295,6 +300,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     ...(showTax ? [{ key: "tax", head: labels.colTax, num: true, get: (it: RenderItem) => formatPercent(it.taxRate, lang) }] : []),
     { key: "amount", head: labels.colAmount, num: true, get: (it: RenderItem) => money(it.amount) },
   ];
+  const skin = premium?.table({ accent: tk.accent, paper, ink, muted, line, s, f, rtl, tk }) ?? null;
   let cellPx = s(8);
   const headPx = f(10);
   let numPx = f(layout === "receipt" ? 12 : 12.5);
@@ -308,7 +314,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const widthsAt = (px: number) =>
     cols.map((col) => {
       if (col.key === "desc") return 0;
-      const content = Math.max(0, ...all.map((it) => est(col.get(it), px)), col.key === "sn" ? est("00", px) : 0);
+      const content = Math.max(0, ...all.map((it) => est(col.get(it), px)), col.key === "sn" ? Math.max(est("00", px), skin?.snWidth ?? 0) : 0);
       // A header may wrap onto two lines, so it asks for at most half its one-line width beyond the content.
       const head = headEst(col.head);
       return Math.ceil(Math.max(content, headWordEst(col.head, headPx), Math.min(head, Math.max(content, head / 2 + 8))) + cellPx * 2 + 2);
@@ -351,14 +357,14 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     return { backgroundImage: `linear-gradient(${rtl ? 270 : 90}deg,${at(before)},${at(before + widths[ci])})` };
   };
   const table = t.items && !continuation && (
-    <div data-items style={{ marginTop: s(continued ? 10 : 22), border: tk.table === "boxed" || tk.table === "grid" ? `1px solid ${tk.table === "grid" ? gridLine : accent}` : undefined, borderRadius: regal ? s(tk.radius) : tk.table === "boxed" ? tk.radius : 0, overflow: regal || (tk.table === "boxed" && tk.radius) ? "hidden" : undefined }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontFamily: font }}>
+    <div data-items style={{ marginTop: s(continued ? 10 : 22), border: tk.table === "boxed" || tk.table === "grid" ? `1px solid ${tk.table === "grid" ? gridLine : accent}` : undefined, borderRadius: regal ? s(tk.radius) : tk.table === "boxed" ? tk.radius : 0, overflow: regal || (tk.table === "boxed" && tk.radius) ? "hidden" : undefined, ...skin?.wrap }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontFamily: font, ...skin?.table }}>
         <colgroup>{widths.map((w, i) => <col key={cols[i].key} style={{ width: w }} />)}</colgroup>
         <thead>
-          <tr style={{ background: headBg, color: headColor, borderBottom: tk.tableHead === "underline" ? `2px solid ${accent}` : tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, borderTop: tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined }}>
+          <tr style={{ background: headBg, color: headColor, borderBottom: tk.tableHead === "underline" ? `2px solid ${accent}` : tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, borderTop: tk.tableHead === "ink" ? `1px dashed ${ink}` : undefined, ...skin?.headRow }}>
             {cols.map((col, ci) => (
               <th key={col.key} style={{ ...cellBase, ...(tk.table === "pills" ? (ci === 0 ? { borderStartStartRadius: 999, borderEndStartRadius: 999 } : ci === cols.length - 1 ? { borderStartEndRadius: 999, borderEndEndRadius: 999 } : {}) : {}), paddingBlock: s(layout === "receipt" ? 5 : 8), fontSize: headFont(ci), fontWeight: 800, letterSpacing: `${tracking(0.06)}em`, textTransform: upper(tk.labelCase === "upper"),
-                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "normal", wordBreak: "normal", hyphens: "none", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined, ...gradientCell(ci) }}>
+                textAlign: col.key === "desc" ? align(descHead) : col.key === "sn" ? "center" : "end", lineHeight: 1.25, overflowWrap: "normal", wordBreak: "normal", hyphens: "none", border: tk.table === "grid" ? `1px solid ${gridLine}` : undefined, ...gradientCell(ci), ...skin?.head?.(ci, cols.length) }}>
                 {col.head}
               </th>
             ))}
@@ -372,17 +378,17 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
             const extra = (idx: number): CSSProperties => (tk.table === "ticks" && idx === 0 ? { boxShadow: `inset ${rtl ? -3 : 3}px 0 0 ${accent}` } : tk.table === "cols" && idx > 0 ? { borderInlineStart: `1px solid ${line}` } : {});
             if (!it) {
               return (
-                <tr key={`blank-${i}`} style={{ height: BLANK_ROW_H, background: zebra, borderBottom: border }}>
-                  {cols.map((col) => <td key={col.key} style={{ ...cellBase, paddingBlock: 0 }} />)}
+                <tr key={`blank-${i}`} style={{ height: BLANK_ROW_H, background: zebra, borderBottom: border, ...skin?.row?.(i) }}>
+                  {cols.map((col, ci) => <td key={col.key} style={{ ...cellBase, paddingBlock: 0, ...skin?.cell?.(ci, cols.length, i) }} />)}
                 </tr>
               );
             }
             return (
-              <tr key={i} data-sn={it.sn} style={{ background: zebra, borderBottom: border, breakInside: "avoid" }}>
+              <tr key={i} data-sn={it.sn} style={{ background: zebra, borderBottom: border, breakInside: "avoid", ...skin?.row?.(i) }}>
                 {cols.map((col) => {
                   if (col.key === "desc") {
                     return (
-                      <td key="desc" style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === "desc")), textAlign: align(descBody), color: ink, ...wrap }}>
+                      <td key="desc" style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === "desc")), textAlign: align(descBody), color: ink, ...wrap, ...skin?.cell?.(cols.findIndex((x) => x.key === "desc"), cols.length, i) }}>
                         <span style={{ display: "block", fontSize: f(12.5), fontWeight: 600, lineHeight: 1.35 }}>{it.name}</span>
                         {it.description && <span style={{ display: "block", fontSize: f(10.5), color: muted, lineHeight: 1.4, marginTop: 1, whiteSpace: "pre-line" }}>{it.description}</span>}
                       </td>
@@ -390,8 +396,8 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
                   }
                   const v = col.get(it);
                   return (
-                    <td key={col.key} data-money={col.num && col.key !== "qty" && col.key !== "tax" ? "" : undefined} style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === col.key)), textAlign: col.key === "sn" ? "center" : "end", fontSize: col.key === "sn" ? f(11) : numPx, fontWeight: col.key === "amount" ? 700 : 400, color: col.key === "sn" ? muted : ink, fontFamily: col.num ? numberFont : font, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", lineHeight: 1.35 }}>
-                      {iso(v)}
+                    <td key={col.key} data-money={col.num && col.key !== "qty" && col.key !== "tax" ? "" : undefined} style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === col.key)), textAlign: col.key === "sn" ? "center" : "end", fontSize: col.key === "sn" ? f(11) : numPx, fontWeight: col.key === "amount" ? 700 : 400, color: col.key === "sn" ? muted : ink, fontFamily: col.num ? numberFont : font, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", lineHeight: 1.35, ...skin?.cell?.(cols.findIndex((x) => x.key === col.key), cols.length, i) }}>
+                      {col.key === "sn" && skin?.sn ? skin.sn(it.sn) : iso(v)}
                     </td>
                   );
                 })}
@@ -533,7 +539,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
       {continuation.map((pc, i) => (
         <div key={pc.key} data-block style={{ marginTop: i ? T_FLOW.sectionGap : 0 }}>
           <p style={{ fontWeight: 800, color: accentText, fontFamily: headingFont, fontSize: 15, lineHeight: `${T_FLOW.lineHeight}px`, marginBottom: T_FLOW.headingHeight - T_FLOW.lineHeight }}>
-            {pc.key === "payment" ? (regal ? labels.paymentMethod || LABELS.paymentMethod : labels.paymentInstructions) : labels.terms}
+            {pc.key === "payment" ? (regal || premium ? labels.paymentMethod || LABELS.paymentMethod : labels.paymentInstructions) : labels.terms}
           </p>
           <p data-flow-text={pc.key} style={{ whiteSpace: "pre-line", overflowWrap: "break-word", fontSize: 13.5, lineHeight: `${T_FLOW.lineHeight}px`, color: ink }}>{pc.text}</p>
         </div>
@@ -855,13 +861,14 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
 
   // The advanced set: one composing engine (ComposeLayout.tsx) draws the page from the template's structure.
   if (compose) {
-    return renderCompose({
+    const ctx = {
       cs: compose, tk, data, tpl, f, s, ink, paper, muted, line, labels, rtl, dir, padX, contentW, hasLogo, logo, isEstimate,
       titleText, accent, accentText, money, dueText: dueAmountText, dueLabelText, totalLabel, headingFont, numberFont,
       font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
       hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, signLine: !!(signatureUrl && hideSignature && data.signatureOffsetX == null), remarksBlock,
       remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation, paperless: !!p.paperless,
-    });
+    };
+    return premium ? premium.render(ctx) : renderCompose(ctx);
   }
 
   // Continued pages (2+) and the moved-text pages: the compact header, then the table or the text.
