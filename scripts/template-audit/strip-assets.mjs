@@ -34,7 +34,9 @@ const list = ranked.filter((e) => !only || only.test(e.id));
 if (list.length) {
   const bundle = arg("--bundle") ?? (await buildBundle());
   const b = await openRenderer(bundle);
-  const extra = { taxBreakdown: null, terms: "Payment is due within 30 days of the invoice date.\nLate payments carry a charge of 1.5% per month." };
+  // A Premium design is previewed with its own footer, never the Invotick one (owner, 2027-01-02).
+  const ownFooter = { showLogo: true, initials: "GE", message: "GIFTAT Engineering", businessLine: "Lahore, Pakistan", contactLine: "accounts@giftat-engineering.com", qrText: "https://giftat-engineering.com" };
+  const extra = { taxBreakdown: null, terms: "Payment is due within 30 days of the invoice date.\nLate payments carry a charge of 1.5% per month.", hideInvotickFooter: true, ownFooter };
   for (const e of list) {
     const p = await shoot(b, makeDoc({ templateKey: e.id, density: "normal", count: 3, profile: "full", extra }), { scale: 1, quality: 90, pages: [0] });
     const jpg = join(tmp, e.id + ".jpg");

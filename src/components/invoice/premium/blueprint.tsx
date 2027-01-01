@@ -124,7 +124,7 @@ export const blueprint: PremiumDesign = {
         <>
           {body(c, { parties, summary: summary(c, card, totals) })}
           {foot(c, {
-            thanks: (
+            thanks: c.footerThanks ? null : (
               <>
                 <p style={{ fontFamily: mono, fontSize: fitPx(thank, 300, c.f(34), 0.64), fontWeight: 800, color: col.blue, letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.2, whiteSpace: "nowrap" }}>{thank}</p>
                 <p style={{ marginTop: c.s(5), fontSize: c.f(12), color: col.sub, ...c.wrap }}>{c.labels.thankYouNote || LABELS.thankYouNote}</p>

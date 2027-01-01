@@ -7,17 +7,19 @@ import { documentDir, documentLabelsFor, documentLanguage, labelSeparator, type 
 import { imageProxyUrl } from "@/lib/image";
 import { LABELS, type InvoiceLabels } from "@/lib/invoice-labels";
 import { footerMode } from "@/lib/invotick-footer";
+import type { FooterSkin } from "./InvoiceDocument";
 import type { FlowPiece } from "@/lib/paginate-text";
 import { DENSITY } from "@/lib/invoice-templates/resolve";
 import type { FontKey, ResolvedTemplate, TemplateTokens } from "@/lib/invoice-templates/types";
 import { contrast, deepenAccent, inkOn, isLight, mix, readableOn, tint } from "@/lib/invoice-templates/colors";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
+import { PREMIUM_MIN_FIT, PREMIUM_SPACE, TYPE } from "@/lib/invoice-templates/type-scale";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { UploadedLogo } from "./UploadedLogo";
-import { RAIL_W, SPINE_W, renderCompose } from "./ComposeLayout";
+import { RAIL_W, SPINE_W, renderCompose, secondColor } from "./ComposeLayout";
 import { userLayersOf } from "@/lib/invoice-templates/userLayers";
 import { paymentQrOf } from "@/lib/payment-qr";
-import { regalColors } from "@/lib/invoice-templates/regal";
+import { GOLD, regalColors } from "@/lib/invoice-templates/regal";
 import { PREMIUM } from "./premium";
 
 /**
@@ -57,6 +59,68 @@ const CHAR_EM = 0.62;
 /** Languages whose letters join or carry marks: letter-spacing breaks them, so they get none. */
 const NO_TRACKING: ReadonlySet<DocumentLanguage> = new Set(["ar", "fa", "ur", "hi", "my", "th", "zh"]);
 
+/** A catalogue design's side margin. Regalia keeps one margin for everything, and it is the footer's. */
+const marginOf = (tpl: ResolvedTemplate): number =>
+  PREMIUM[tpl.entry.compose?.header ?? ""]?.padX ?? (tpl.entry.compose?.header === "regal" ? 32 : tpl.density === "compact" ? 34 : 40);
+
+/** The footer band stands this far in from the sheet's edges before a design says otherwise. */
+const FOOTER_SIDE = 32;
+
+/** A closing line of thanks, in the languages the app and its documents speak. */
+const THANKS = /thank|merci|obrigad|gracias|شكر|شکریہ|धन्यवाद|ধন্যবাদ|terima kasih|asante|谢谢|ขอบคุณ|ကျေးဇူး/i;
+
+/** True where the business's own footer already says thank you, so the design's sign-off does not say it again. */
+export function footerSaysThanks(data: Props["data"]): boolean {
+  return footerMode(data) === "own" && THANKS.test(data.ownFooter?.message ?? "");
+}
+
+/**
+ * The business's own footer as this design draws it: the design's colours and faces, standing on the design's margins.
+ * The designs with a page of their own name their colours (premium/); the rest follow the zone their header is in.
+ */
+export function designFooterSkin(tpl: ResolvedTemplate, data: Props["data"]): FooterSkin | null {
+  const cs = tpl.entry.layoutId === "compose" ? tpl.entry.compose : null;
+  if (!cs) return null;
+  const tk = tpl.tokens;
+  const premium = PREMIUM[cs.header];
+  const padX = marginOf(tpl);
+  const start = Math.max(0, padX + (cs.header === "spine" ? SPINE_W : 0) - FOOTER_SIDE);
+  const end = Math.max(0, padX - FOOTER_SIDE);
+  const rtl = documentDir(data.language) === "rtl";
+  // Mono is a Latin face: a right-to-left footer is headed in the page's own.
+  const place = { font: FONTS[tk.font], headFont: FONTS[rtl && tk.headingFont === "mono" ? tk.font : tk.headingFont ?? tk.font], left: rtl ? end : start, right: rtl ? start : end };
+  const dark = "linear-gradient(to right, transparent, rgba(255,255,255,0.3) 20%, rgba(255,255,255,0.3) 80%, transparent)";
+  const accent = deepenAccent(tk.accent, tk.ink);
+  const light = (line: string) => `linear-gradient(to right, transparent, ${tint(line, 0.35, tk.paper)} 20%, ${tint(line, 0.35, tk.paper)} 80%, transparent)`;
+
+  if (premium) {
+    const skin = premium.footerSkin(tk);
+    return { ...place, sep: skin.kind === "rule" ? light(skin.line) : dark, ...skin };
+  }
+  if (cs.header === "regal") {
+    return { ...place, sep: dark, band: regalColors(accent).footer, line: GOLD.mid, title: GOLD.light, text: "#D8D4EE", link: "#FFFFFF" };
+  }
+
+  const second = secondColor(cs.palette, accent);
+  const radius = Math.min(tk.radius, 14);
+  const muted = readableOn(tk.muted, tk.paper, 4.6);
+  if (cs.zone === "accent") {
+    const on = inkOn(accent, tk.ink);
+    const line = contrast(second, accent) >= 1.5 ? second : mix(accent, "#ffffff", 0.55);
+    return { ...place, radius, sep: dark, band: accent, line, title: on, text: on, link: on };
+  }
+  if (cs.zone === "deep") {
+    const band = mix(accent, "#06080f", 0.8);
+    const hi = readableOn(cs.palette === "gold" ? "#D9B65C" : mix(accent, "#ffffff", 0.45), band, 4.6);
+    return { ...place, radius, sep: dark, band, line: contrast(second, band) >= 2 ? second : hi, title: "#ffffff", text: readableOn("#cfd5e0", band, 4.6), link: hi };
+  }
+  if (cs.zone === "soft") {
+    const band = tint(accent, 0.1, tk.paper);
+    return { ...place, radius, sep: light(accent), band, line: accent, title: readableOn(accent, band, 4.6), text: readableOn(muted, band, 4.6), link: readableOn(tk.ink, band, 4.6) };
+  }
+  return { ...place, kind: "rule", sep: light(accent), band: "transparent", line: accent, title: readableOn(accent, tk.paper, 4.6), text: muted, link: readableOn(tk.ink, tk.paper, 4.6) };
+}
+
 type Props = {
   data: InvoiceRenderData;
   tpl: ResolvedTemplate;
@@ -78,7 +142,7 @@ type Props = {
 
 /** The size at which `text` fits `width` px, never above `base`. Money and ids shrink; they never wrap or cut. */
 /** Nothing on the page is drawn smaller than this (sheet px): the audit's floor for print legibility. */
-const MIN_PX = 9;
+const MIN_PX = TYPE.floor;
 function fit(text: string, width: number, base: number): number {
   const need = Math.max(1, text.length) * base * CHAR_EM;
   return need <= width ? base : Math.max(Math.min(base, MIN_PX), base * 0.55, Math.floor((width / (text.length * CHAR_EM)) * 10) / 10);
@@ -114,8 +178,9 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const tk: TemplateTokens = tpl.tokens;
   const layout = tpl.entry.layoutId;
   const D = DENSITY[tpl.density];
-  const f = (n: number) => Math.round(n * D.font * 10) / 10;
-  const s = (n: number) => Math.round(n * D.space * 10) / 10;
+  const f = (n: number) => Math.max(TYPE.floor, Math.round(n * D.font * 10) / 10);
+  // The gaps give back the height the type floor takes, so a normal invoice stays on its one page.
+  const s = (n: number) => Math.round(n * D.space * PREMIUM_SPACE * 10) / 10;
 
   const isEstimate = data.documentType === "ESTIMATE";
   const lang = documentLanguage(data.language);
@@ -158,8 +223,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const numberFont = FONTS[tk.numberFont ?? tk.font];
   // A Premium design of its own (premium/): its margin, its column, its table and its whole page.
   const premium = layout === "compose" ? PREMIUM[tpl.entry.compose?.header ?? ""] ?? null : null;
-  // Regalia keeps one margin for everything, and it is the footer's.
-  const padX = premium?.padX ?? (tpl.entry.compose?.header === "regal" ? 32 : tpl.density === "compact" ? 34 : 40);
+  const padX = marginOf(tpl);
 
   // ── Logo ──
   const logoUrl = t.logo ? imageProxyUrl(data.business?.logo) : null;
@@ -186,7 +250,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const wrap: CSSProperties = { overflowWrap: "anywhere", minWidth: 0 };
   const titleText = labels.invoice;
   const title = (color: string, avail: number, align: "start" | "end" | "center" = "start", size = tk.titleSize) => {
-    const base = f(size);
+    const base = Math.min(f(size), TYPE.titleMax);
     const px = fit(titleText, avail, base);
     return (
       <p data-title style={{ fontFamily: headingFont, fontSize: px, fontWeight: tk.titleWeight, lineHeight: 1.05, color, textAlign: align,
@@ -204,7 +268,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const bottomNotes = (isEstimate || data.notesAtBottom === true) && t.notes ? data.notes : null;
   const remarksInBillTo = data.remarksPosition === "below_bill_to" && t.receiver;
 
-  const contactLines = (who: "b" | "c", color: string, size = 11.5, inline = false) => {
+  const contactLines = (who: "b" | "c", color: string, size: number = TYPE.party, inline = false) => {
     const phone = who === "b" ? b?.phone : c?.phone;
     const email = who === "b" ? b?.emailAddress : c?.emailAddress;
     const addr = who === "b" ? bAddr : cAddr;
@@ -240,7 +304,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     return (
       <div data-party={who} style={{ minWidth: 0 }}>
         <p style={labelStyle(opts.labelColor ?? accentText)}>{opts.label ?? (who === "b" ? labels.from : labels.billTo)}</p>
-        <p style={{ fontSize: f(opts.nameSize ?? 14), fontWeight: 800, color, marginTop: s(4), lineHeight: 1.3, fontFamily: headingFont, ...wrap }}>{name}</p>
+        <p style={{ fontSize: Math.min(f(opts.nameSize ?? 14), TYPE.nameMax), fontWeight: 800, color, marginTop: s(4), lineHeight: 1.3, fontFamily: headingFont, ...wrap }}>{name}</p>
         <div style={{ marginTop: s(2) }}>{contactLines(who, sub)}</div>
         {who === "c" && remarksInBillTo && remarksBlock(true)}
       </div>
@@ -331,6 +395,9 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
     widths = widthsAt(numPx);
   }
   if (sum(widths) > budget) { cellPx = Math.max(4, s(5)); widths = widthsAt(numPx); }
+  // Only where amounts this long would leave the description no room do the figures go under the floor: they shrink,
+  // they are never cut.
+  while (sum(widths) > tableW - 150 && numPx > 9) { numPx = Math.max(9, Math.round(numPx * 0.95 * 10) / 10); widths = widthsAt(numPx); }
   const descW = Math.max(60, tableW - sum(widths));
   widths = widths.map((w, i) => (cols[i].key === "desc" ? descW : w));
 
@@ -339,7 +406,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const headFont = (ci: number) => {
     const need = headWordEst(cols[ci].head, headPx);
     const avail = widths[ci] - cellPx * 2 - 2;
-    return need > avail && avail > 0 ? Math.max(6, Math.round((headPx * avail / need) * 10) / 10) : headPx;
+    return need > avail && avail > 0 ? Math.max(9, Math.round((headPx * avail / need) * 10) / 10) : headPx;
   };
   const headBg = tk.tableHead === "filled" ? (layout === "grid" ? headerBg : accent) : tk.tableHead === "tint" ? tint(accent, 0.12, paper) : "transparent";
   const headColor = tk.tableHead === "filled" ? inkOn(headBg, ink) : tk.tableHead === "tint" ? readableOn(accent, headBg, 4.6) : tk.tableHead === "ink" ? ink : muted;
@@ -393,7 +460,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
                     return (
                       <td key="desc" style={{ ...cellBase, ...extra(cols.findIndex((x) => x.key === "desc")), textAlign: align(descBody), color: ink, ...wrap, ...skin?.cell?.(cols.findIndex((x) => x.key === "desc"), cols.length, i) }}>
                         <span style={{ display: "block", fontSize: f(12.5), fontWeight: 600, lineHeight: 1.35 }}>{it.name}</span>
-                        {it.description && <span style={{ display: "block", fontSize: f(10.5), color: muted, lineHeight: 1.4, marginTop: 1, whiteSpace: "pre-line" }}>{it.description}</span>}
+                        {it.description && <span style={{ display: "block", fontSize: f(11), color: muted, lineHeight: 1.4, marginTop: 1, whiteSpace: "pre-line" }}>{it.description}</span>}
                       </td>
                     );
                   }
@@ -472,7 +539,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
         }
         const big = hero ? f(layout === "receipt" ? 15 : 17) : total ? f(14) : f(12.5);
         const labelW = Math.min(totalsW * 0.5, r.label.length * big * 0.62 + 4);
-        const valuePx = fit(r.value, totalsW - labelW - s(14) * 2 - 8, big);
+        const valuePx = Math.min(fit(r.value, totalsW - labelW - s(14) * 2 - 8, big), TYPE.totalMax);
         const leader = layout === "receipt" && !hero;
         return (
           <div key={r.key} data-total-row={r.key} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: s(10),
@@ -509,7 +576,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
 
   const summary = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !hideSummary && (
     <div data-block style={{ marginTop: s(layout === "receipt" ? 10 : 18), display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: s(24) }}>
-      <SummaryLeftFitted data={data} labels={labels} moved={p.movedText} onMoved={p.onMovedText} headingColor={accentText} textColor={ink} headingFont={headingFont} room={Math.round(230 * D.space)} minFit={0.68} stackQr={layout === "sidebar"} />
+      <SummaryLeftFitted data={data} labels={labels} moved={p.movedText} onMoved={p.onMovedText} headingColor={accentText} textColor={ink} headingFont={headingFont} room={Math.round(230 * D.space)} minFit={PREMIUM_MIN_FIT} stackQr={layout === "sidebar"} />
       {totalsBox}
     </div>
   );
@@ -869,7 +936,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
       titleText, accent, accentText, money, dueText: dueAmountText, dueLabelText, totalLabel, headingFont, numberFont,
       font, FONTS, wrap, contactLines, party, meta, metaRows, title, numberLine, fit, iso, sep, tracking, upper, labelStyle, D, rows,
       hideSummary, movedText: p.movedText, onMovedText: p.onMovedText, table, flowBlock, notesBlock, inlineMarks, signLine: !!(signatureUrl && hideSignature && data.signatureOffsetX == null), remarksBlock,
-      remarksInBillTo, rootStyle, rootAttrs, footer, continued, continuation: !!continuation, paperless: !!p.paperless,
+      remarksInBillTo, rootStyle, rootAttrs, footer, footerThanks: footerSaysThanks(data), continued, continuation: !!continuation, paperless: !!p.paperless,
     };
     return premium ? premium.render(ctx) : renderCompose(ctx);
   }

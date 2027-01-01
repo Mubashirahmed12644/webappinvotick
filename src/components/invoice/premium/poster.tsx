@@ -121,7 +121,7 @@ export const poster: PremiumDesign = {
         <>
           {body(c, { parties, summary: summary(c, card, totals) })}
           {foot(c, {
-            thanks: (
+            thanks: c.footerThanks ? null : (
               <div style={{ color: col.black }}>
                 <p style={{ fontFamily: c.FONTS.poster, fontSize: fitPx(word, c.s(520), c.f(56), POSTER_EM), fontWeight: 900, lineHeight: 0.98, maxWidth: c.s(230), overflowWrap: "normal" }}>{word}</p>
                 <p style={{ marginTop: c.s(9), fontSize: c.f(12), fontWeight: 600, ...c.wrap }}>{c.labels.thankYouNote || LABELS.thankYouNote}</p>

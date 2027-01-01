@@ -6,7 +6,6 @@ import { formatBalanceDue, formatMoney, formatDate, formatFixed2, formatPercent,
 import { documentDir, documentLabelsFor, documentLanguage, labelSeparator, type DocumentLanguage } from "@/lib/document-language";
 import { imageProxyUrl } from "@/lib/image";
 import { BRAND_LOGO } from "@/lib/givens";
-import { GOLD, regalColors } from "@/lib/invoice-templates/regal";
 import { LABELS, type InvoiceLabels } from "@/lib/invoice-labels";
 import { SummaryLeftFitted, type MovedText } from "./SummaryLeftFitted";
 import type { FlowPiece } from "@/lib/paginate-text";
@@ -14,10 +13,10 @@ import { QrSvg } from "./QrSvg";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { GeneratedLogo } from "./GeneratedLogo";
 import { deepenAccent } from "@/lib/invoice-templates/colors";
+import { TYPE } from "@/lib/invoice-templates/type-scale";
 import { UploadedLogo } from "./UploadedLogo";
-import { TemplateDocument } from "./TemplateDocument";
+import { designFooterSkin, TemplateDocument } from "./TemplateDocument";
 import { resolveTemplate } from "@/lib/invoice-templates/resolve";
-import { PREMIUM } from "./premium";
 import { LIGHT_SURROUND_TONE, toneOf } from "@/lib/generated-logo";
 
 /**
@@ -411,8 +410,15 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
   );
 }
 
-/** A design's own colours for the business's footer. Sizes and slots are the shared ones; only colour changes. */
-export type FooterSkin = { band: string; line: string; title: string; text: string; link: string; radius?: number };
+/**
+ * A design's own footer for the business: its colours, its faces and its margins. The slots are the shared ones.
+ * `kind: "rule"` is a footer with no fill, under a double rule, for a design that is type on paper. `left` / `right`
+ * are what the design's content stands in from the footer's usual 32 px, so the band lines up with it.
+ */
+export type FooterSkin = {
+  band: string; line: string; title: string; text: string; link: string; radius?: number;
+  kind?: "rule"; sep?: string; font?: string; headFont?: string; left?: number; right?: number;
+};
 
 // Invotick branding footer — rendered at the bottom of every A4 page (see A4PagedFrame).
 // `pageLabel` ("Page 1 of 3") is the multi-page pagination line, shown centred under the band.
@@ -443,14 +449,21 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
   const initials = own && own.showLogo !== false && !logoUrl ? own.initials?.trim() || null : null;
   // Two lines at most for what the business typed: the band's height is fixed (it is the layout).
   const clamp2 = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" } as const;
+  const rule = skin?.kind === "rule";
+  const sep = skin?.sep ?? "linear-gradient(to right, transparent, #DDDDDD 20%, #DDDDDD 80%, transparent)";
+  // A design's footer is set in the document's own type scale; the shared sizes stand where there is no design.
+  const size = skin ? { message: 14, line: TYPE.floor + 0.3, label: TYPE.floor + 0.3, contact: 13.3 } : { message: 12.7, line: 8.7, label: 11.4, contact: 13.3 };
+  const head = skin?.headFont ? { fontFamily: skin.headFont } : null;
+  // A long address or number is set smaller on a design's footer, and given a third line, so none of it is cut off.
+  const longContact = !!skin && (own?.contactLine?.length ?? 0) > 44;
   return (
-    <div style={control ? { position: "relative" } : undefined}>
+    <div style={skin ? { position: control ? "relative" : undefined, marginLeft: skin.left || undefined, marginRight: skin.right || undefined, fontFamily: skin.font } : control ? { position: "relative" } : undefined}>
       {/* #E0E0E0 divider, an 11px gap, then the flat #F5F5F5 band (square corners, no shadow). */}
       <div style={{ borderTop: "1px solid #E0E0E0", visibility: skin ? "hidden" : undefined }} />
       <div
         className="mb-1 flex items-center justify-between"
         style={skin
-          ? { background: skin.band, borderTop: `3px solid ${skin.line}`, borderRadius: skin.radius ?? 14, height: 95, boxSizing: "border-box", marginTop: 11, paddingLeft: 19, paddingRight: 19 }
+          ? { background: skin.band, borderTop: rule ? `4px double ${skin.line}` : `3px solid ${skin.line}`, borderRadius: rule ? 0 : skin.radius ?? 14, height: 95, boxSizing: "border-box", marginTop: 11, paddingLeft: rule ? 0 : 19, paddingRight: rule ? 0 : 19 }
           : { backgroundColor: "#F5F5F5", height: 95, marginTop: 11, paddingLeft: 19, paddingRight: 19 }}
       >
         {/* LEFT — app icon on a white rounded tile (native draws a white round-rect then the icon), + text. */}
@@ -461,11 +474,12 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
             </div>
           ) : generatedLogo ? (
             // The band is light, so the outline is the one the header uses over a light ground.
-            <GeneratedLogo name={generatedLogo} accent={accent} headerLight={!skin} size={tile} round />
+            <GeneratedLogo name={generatedLogo} accent={accent} headerLight={!skin || rule} size={tile} round />
           ) : logoUrl ? (
-            <UploadedLogo url={logoUrl} size={tile} square={logoSquare} />
+            // On a design's filled band the picture stands on white, so a dark wordmark is not lost in a dark colour.
+            <UploadedLogo url={logoUrl} size={tile} square={logoSquare} plate={!!skin && !rule && !logoSquare} paper="#fff" />
           ) : initials ? (
-            <div style={{ ...tileStyle, display: "flex", alignItems: "center", justifyContent: "center", color: accent, fontSize: 22, fontWeight: 800, letterSpacing: 0.5 }}>
+            <div style={{ ...tileStyle, display: "flex", alignItems: "center", justifyContent: "center", color: accent, fontSize: 22, fontWeight: 800, letterSpacing: 0.5, ...head, ...(rule ? { border: `1.5px solid ${accent}`, boxSizing: "border-box" } : null) }}>
               {initials}
             </div>
           ) : (
@@ -479,8 +493,8 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
               </>
             ) : (
               <>
-                {own.message && <p style={{ fontSize: 12.7, fontWeight: 700, color: skin?.title ?? "#212121", lineHeight: 1.2, ...clamp2 }}>{own.message}</p>}
-                {own.businessLine && <p style={{ fontSize: 8.7, color: skin?.text ?? "#666666", lineHeight: 1.2, marginTop: 2, ...clamp2 }}>{own.businessLine}</p>}
+                {own.message && <p style={{ fontSize: size.message, fontWeight: 700, color: skin?.title ?? "#212121", lineHeight: 1.2, ...head, ...clamp2 }}>{own.message}</p>}
+                {own.businessLine && <p style={{ fontSize: size.line, color: skin?.text ?? "#666666", lineHeight: skin ? 1.25 : 1.2, marginTop: skin ? 3 : 2, ...clamp2 }}>{own.businessLine}</p>}
               </>
             )}
           </div>
@@ -500,9 +514,9 @@ export function InvoiceFooter({ qrDataUrl, pageLabel, labels = LABELS, own, busi
             </div>
           ) : own.contactLine ? (
             <div style={{ textAlign: "end", minWidth: 0, maxWidth: 360 }}>
-              <p style={{ fontSize: 11.4, color: skin?.text ?? "#666666", lineHeight: 1.3 }}>{labels.footerContact ?? LABELS.footerContact}</p>
-              <div style={{ height: 1, margin: "3px 0", background: "linear-gradient(to right, transparent, #DDDDDD 20%, #DDDDDD 80%, transparent)" }} />
-              <p style={{ fontSize: 13.3, fontWeight: 700, color: skin?.link ?? "#0D4DC0", lineHeight: 1.3, ...clamp2 }}>{own.contactLine}</p>
+              <p style={{ fontSize: size.label, color: skin?.text ?? "#666666", lineHeight: 1.3 }}>{labels.footerContact ?? LABELS.footerContact}</p>
+              <div style={{ height: 1, margin: "3px 0", background: sep }} />
+              <p style={{ fontSize: longContact ? size.label : size.contact, fontWeight: 700, color: skin?.link ?? "#0D4DC0", lineHeight: longContact ? 1.25 : 1.3, ...clamp2, ...(longContact ? { WebkitLineClamp: 3 } : null) }}>{own.contactLine}</p>
             </div>
           ) : null}
           {!own ? (
@@ -654,9 +668,7 @@ export function ownFooterProps(data: InvoiceRenderData): { own?: OwnFooter | nul
     generatedLogoName: data.business?.logoGenerated ? data.business.name : null,
     logoSquare: !!data.business?.logoSquare,
     accent: tpl ? deepenAccent(tpl.tokens.accent, tpl.tokens.ink) : data.color || "#0D4DC0",
-    skin: tpl?.entry.compose?.header === "regal"
-      ? { band: regalColors(deepenAccent(tpl.tokens.accent, tpl.tokens.ink)).footer, line: GOLD.mid, title: GOLD.light, text: "#D8D4EE", link: "#FFFFFF" }
-      : PREMIUM[tpl?.entry.compose?.header ?? ""]?.footerSkin(tpl!.tokens) ?? null,
+    skin: tpl ? designFooterSkin(tpl, data) : null,
   };
 }
 

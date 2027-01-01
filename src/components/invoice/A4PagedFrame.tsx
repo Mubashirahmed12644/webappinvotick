@@ -161,6 +161,11 @@ function laidOutLines(el: HTMLElement, k: number): FlowLine[] {
 
 const GRAB_SLOP = 4; // screen px: below this a touch is a tap — it selects, and does not write a position
 
+/** The sizes a stamp or signature has when nobody has chosen one: none sent, the app's default, the web's. */
+const isDefaultSize = (v: number | null | undefined) => v == null || Math.abs(v - 0.168) < 0.0005 || Math.abs(v - 0.189) < 0.0005;
+/** How far a default-sized mark may be drawn smaller to stay off the text: 0.6 of the default is still over 2 cm on paper. */
+const MARK_STEPS = [1, 0.85, 0.72, 0.6] as const;
+
 function DraggableOverlay({
   url, alt, size, frac, selected, sheetW, sheetH, onSelect, onCommit, onRemove,
 }: {
@@ -556,8 +561,14 @@ export function A4PagedFrame({
   // What is DRAWN is held inside the sheet (decision 0204); what is STORED is left alone. A position saved
   // outside the page — an older build's clamp let a box out through the right and bottom edges — is shown
   // inside it, and is rewritten only if the user moves it. A position inside comes back as the same numbers.
-  const stampShown = clampFrac(stampFrac, stampSizePx, SHEET_W, SHEET_H);
-  const sigShown = clampFrac(sigFrac, sigSizePx, SHEET_W, SHEET_H);
+  // A Premium design draws a default-sized mark smaller where the page has no room for the full one; a place the
+  // user gave is drawn at the full size, as it always was.
+  const [stampFit, setStampFit] = useState(1);
+  const [sigFit, setSigFit] = useState(1);
+  const stampDrawPx = data.stampOffsetX != null && data.stampOffsetY != null ? stampSizePx : stampSizePx * stampFit;
+  const sigDrawPx = data.signatureOffsetX != null && data.signatureOffsetY != null ? sigSizePx : sigSizePx * sigFit;
+  const stampShown = clampFrac(stampFrac, stampDrawPx, SHEET_W, SHEET_H);
+  const sigShown = clampFrac(sigFrac, sigDrawPx, SHEET_W, SHEET_H);
   const [selectedOverlay, setSelectedOverlay] = useState<"stamp" | "signature" | null>(null);
   // Local removal — hides the overlay immediately; the app persists it via onStamp/SignatureRemove.
   // Remembered against the picture removed, and let go when the app sends another (or none): a flag that stayed set hid every
@@ -827,6 +838,84 @@ export function A4PagedFrame({
       };
       // Regalia signs at the foot of the page: the signature stands on its line, which ends on the page's margin (the
       // footer's), and the stamp sits a little higher, over the signature's middle, touching it only lightly.
+      // A premium/ design's page is often full down to its footer. There a default mark takes the nearest place
+      // that covers no letter, drawn smaller if it must be. A size or a place the user chose is never changed.
+      if (PREMIUM[tpl.entry.compose?.header ?? ""]) {
+        const rtlPage = dir === "rtl";
+        const line = (sheet.firstElementChild ?? sheet).querySelector("[data-sign-line]")?.getBoundingClientRect();
+        const lineY = line && line.width > 0 ? toSheetY(line.top) : footerTop - 44;
+        const edge = line && line.width > 0 ? (rtlPage ? toSheetX(line.left) : toSheetX(line.right)) : rtlPage ? 32 : SHEET_W - 32;
+        // The nearest place to (hx, hy) where a w × h picture covers nothing, or null where the page has none.
+        const clearSpot = (w: number, h: number, hx: number, hy: number, extra: Box[]) => {
+          let pick: { x: number; y: number; d: number } | null = null;
+          const all = [...textOnly, ...extra];
+          const free = (x: number, y: number) => all.every((o) => o.r <= x || o.l >= x + w || o.b <= y || o.t >= y + h);
+          const yMax = footerTop - 2 - h;
+          if (hy >= 0 && hy <= yMax && free(hx, hy)) return { x: hx, y: hy };
+          for (let y = Math.max(0, T.t - 260); y <= yMax; y += 4) {
+            for (let x = 24; x <= SHEET_W - 24 - w; x += 6) {
+              const d = Math.hypot(x - hx, y - hy);
+              if ((!pick || d < pick.d) && free(x, y)) pick = { x, y, d };
+            }
+          }
+          return pick;
+        };
+        const put = (set: typeof setSigFrac, x: number, y: number) => {
+          const f = { x: x / SHEET_W, y: y / SHEET_H };
+          set((o) => (Math.abs(o.x - f.x) < 0.0005 && Math.abs(o.y - f.y) < 0.0005 ? o : f));
+        };
+        let signed: Box[] = [];
+        let signedAt: { x: number; w: number } | null = null;
+        if (signatureUrl && (data.signatureOffsetX == null || data.signatureOffsetY == null) && !sigIsUsers.current) {
+          const ratio = sigRatio || 3;
+          for (const step of isDefaultSize(data.signatureSize) ? MARK_STEPS : MARK_STEPS.slice(0, 1)) {
+            const z = sigSizePx * step;
+            const w = ratio >= 1 ? z : z * ratio;
+            const h = ratio >= 1 ? z / ratio : z;
+            const at = clearSpot(w, h, rtlPage ? edge : edge - w, lineY - h, []);
+            if (!at) continue;
+            // The box is square and the picture sits in its middle.
+            put(setSigFrac, at.x - (z - w) / 2, at.y - (z - h) / 2);
+            setSigFit(step);
+            // The stamp may touch the ends of the signature, as a real one does, not cross its middle.
+            signed = [{ l: at.x + w * 0.25, r: at.x + w * 0.75, t: at.y, b: at.y + h }];
+            signedAt = { x: at.x, w };
+            tplSigDone = true;
+            break;
+          }
+        }
+        if (stampUrl && (data.stampOffsetX == null || data.stampOffsetY == null) && !stampIsUsers.current) {
+          const steps = isDefaultSize(data.stampSize) ? MARK_STEPS : MARK_STEPS.slice(0, 1);
+          // Clear of the signature first; then over it, which covers no letter either.
+          for (const keep of signed.length ? [signed, []] : [signed]) {
+            for (const step of steps) {
+              const z = stampSizePx * step;
+              const near = signedAt ? signedAt.x + signedAt.w / 2 - z / 2 : rtlPage ? edge : edge - z;
+              const at = clearSpot(z, z, Math.min(Math.max(near, 24), SHEET_W - 24 - z), lineY - z, keep);
+              if (!at) continue;
+              put(setStampFrac, at.x, at.y);
+              setStampFit(step);
+              tplStampDone = true;
+              break;
+            }
+            if (tplStampDone) break;
+          }
+          // A page with no clear place at all: the smallest mark, where it covers the least.
+          if (!tplStampDone && isDefaultSize(data.stampSize)) {
+            const step = MARK_STEPS[MARK_STEPS.length - 1];
+            const z = stampSizePx * step;
+            const at = best(z, [Math.min(Math.max(signedAt ? signedAt.x + signedAt.w / 2 - z / 2 : rtlPage ? edge : edge - z, 24), SHEET_W - 24 - z), lineY - z], signed);
+            if (at) {
+              put(setStampFrac, at.x, at.y);
+              setStampFit(step);
+              tplStampDone = true;
+            }
+          }
+        }
+        if (!tplSigDone) setSigFit(1);
+        if (!tplStampDone) setStampFit(1);
+      }
+      // Where nothing was clear even so, and for Regalia: the design's own places at the foot.
       if (marksAtFoot) {
         const rtlPage = dir === "rtl";
         const line = (sheet.firstElementChild ?? sheet).querySelector("[data-sign-line]")?.getBoundingClientRect();
@@ -845,7 +934,7 @@ export function A4PagedFrame({
           set((o) => (Math.abs(o.x - f.x) < 0.0005 && Math.abs(o.y - f.y) < 0.0005 ? o : f));
         };
         let sigBox: Box[] = [];
-        if (signatureUrl && (data.signatureOffsetX == null || data.signatureOffsetY == null) && !sigIsUsers.current) {
+        if (!tplSigDone && signatureUrl && (data.signatureOffsetX == null || data.signatureOffsetY == null) && !sigIsUsers.current) {
           const z = sigSizePx;
           // The box is square and the picture sits in its middle, so the box is placed round the picture.
           const home = { x: place(edge - (z + inkW) / 2, z), y: Math.max(0, lineY - (z + inkH) / 2) };
@@ -856,7 +945,7 @@ export function A4PagedFrame({
             put(setSigFrac, at);
           }
         }
-        if (stampUrl && (data.stampOffsetX == null || data.stampOffsetY == null) && !stampIsUsers.current) {
+        if (!tplStampDone && stampUrl && (data.stampOffsetX == null || data.stampOffsetY == null) && !stampIsUsers.current) {
           const z = stampSizePx;
           const x = signatureUrl ? Math.min(edge - inkW / 2 - z / 2, edge - z) : edge - z;
           const bottom = signatureUrl ? lineY - inkH * 0.6 : footerTop - 2;
@@ -1185,17 +1274,22 @@ export function A4PagedFrame({
                         <DraggableOverlay
                           url={signatureUrl}
                           alt="Signature"
-                          size={sigSizePx}
+                          size={sigDrawPx}
                           frac={sigShown}
                           selected={selectedOverlay === "signature"}
                           sheetW={SHEET_W}
                           sheetH={SHEET_H}
                           onSelect={() => setSelectedOverlay("signature")}
-                          onCommit={(x, y) => { sigIsUsers.current = true; setSigFrac({ x, y }); onSignatureMove?.(x, y); }}
+                          onCommit={(x, y) => {
+                            // The user's now, at their size: a mark drawn smaller grows back about where it was dropped.
+                            const grow = (sigSizePx - sigDrawPx) / 2;
+                            const at = { x: x - grow / SHEET_W, y: y - grow / SHEET_H };
+                            sigIsUsers.current = true; setSigFit(1); setSigFrac(at); onSignatureMove?.(at.x, at.y);
+                          }}
                           onRemove={() => { setSignatureLatch(latchOnRemove(signatureLatch)); setSelectedOverlay(null); onSignatureRemove?.(); }}
                         />
                       ) : (
-                        <StaticOverlay url={signatureUrl} alt="Signature" size={sigSizePx} frac={sigShown} sheetW={SHEET_W} sheetH={SHEET_H} />
+                        <StaticOverlay url={signatureUrl} alt="Signature" size={sigDrawPx} frac={sigShown} sheetW={SHEET_W} sheetH={SHEET_H} />
                       )
                     )}
                     {/* Company stamp — draggable in the app WebView, static (same saved position) elsewhere. */}
@@ -1204,17 +1298,22 @@ export function A4PagedFrame({
                         <DraggableOverlay
                           url={stampUrl}
                           alt="Stamp"
-                          size={stampSizePx}
+                          size={stampDrawPx}
                           frac={stampShown}
                           selected={selectedOverlay === "stamp"}
                           sheetW={SHEET_W}
                           sheetH={SHEET_H}
                           onSelect={() => setSelectedOverlay("stamp")}
-                          onCommit={(x, y) => { stampIsUsers.current = true; setStampFrac({ x, y }); onStampMove?.(x, y); }}
+                          onCommit={(x, y) => {
+                            // The user's now, at their size: a mark drawn smaller grows back about where it was dropped.
+                            const grow = (stampSizePx - stampDrawPx) / 2;
+                            const at = { x: x - grow / SHEET_W, y: y - grow / SHEET_H };
+                            stampIsUsers.current = true; setStampFit(1); setStampFrac(at); onStampMove?.(at.x, at.y);
+                          }}
                           onRemove={() => { setStampLatch(latchOnRemove(stampLatch)); setSelectedOverlay(null); onStampRemove?.(); }}
                         />
                       ) : (
-                        <StaticOverlay url={stampUrl} alt="Stamp" size={stampSizePx} frac={stampShown} sheetW={SHEET_W} sheetH={SHEET_H} />
+                        <StaticOverlay url={stampUrl} alt="Stamp" size={stampDrawPx} frac={stampShown} sheetW={SHEET_W} sheetH={SHEET_H} />
                       )
                     )}
                     {/* Auto PAID / PARTIALLY-PAID stamp — SEPARATE from the company stamp, pinned to the

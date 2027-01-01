@@ -2,6 +2,7 @@
 import { frontColors } from "@/lib/invoice-templates/premium-palettes";
 import { Art } from "../art";
 import { body, compact, dates, due, fitPx, foot, namePx, page, paidWord, party, payCard, summary, thanks, totalLine, totalsBox, type PremiumDesign } from "./kit";
+import { TYPE } from "@/lib/invoice-templates/type-scale";
 
 const W = 794;
 const SERIF_EM = 0.6;
@@ -11,7 +12,8 @@ export const frontpage: PremiumDesign = {
   padX: 48,
   footerSkin: (tk) => {
     const col = frontColors(tk.accent, tk.paper);
-    return { band: col.ink, line: col.red, title: "#FFFFFF", text: "#DCD6CE", link: col.redOnInk, radius: 0 };
+    // A newspaper closes on a double rule, not a block: ink on the paper, the red for what to call.
+    return { kind: "rule", band: "transparent", line: col.ink, title: col.ink, text: col.sub, link: col.redInk };
   },
   sheet: (tk) => tk.paper,
   table: ({ accent, paper, s, f }) => {
@@ -70,7 +72,7 @@ export const frontpage: PremiumDesign = {
       <div data-block style={{ display: "flex", justifyContent: "space-between", alignItems: "stretch", gap: c.s(20), marginTop: c.s(14) }}>
         <div style={{ minWidth: 0, flex: "1 1 0", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <p style={{ ...small, color: col.redInk, letterSpacing: `${c.tracking(0.36)}em` }}>{owed.label}</p>
-          <p data-money style={{ fontFamily: c.headingFont, fontSize: fitPx(owed.value, inner - ART_W - c.s(20) - 8, c.f(74), SERIF_EM), fontWeight: 700, letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.18, whiteSpace: "nowrap" }}>{c.iso(owed.value)}</p>
+          <p data-money style={{ fontFamily: c.headingFont, fontSize: fitPx(owed.value, inner - ART_W - c.s(20) - 8, Math.min(c.f(74), TYPE.headlineMax), SERIF_EM), fontWeight: 700, letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.18, whiteSpace: "nowrap" }}>{c.iso(owed.value)}</p>
           {deck && <p style={{ fontStyle: "italic", fontSize: c.f(18), color: col.sub, lineHeight: 1.35 }}>{deck}</p>}
         </div>
         <div aria-hidden data-layer style={{ width: ART_W, flex: "none", minHeight: c.s(108), position: "relative", overflow: "hidden", background: col.red }}>

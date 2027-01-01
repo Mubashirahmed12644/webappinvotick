@@ -2,6 +2,7 @@
 import { auroraColors } from "@/lib/invoice-templates/premium-palettes";
 import { Art } from "../art";
 import { body, compact, dates, fitPx, foot, initials, namePx, page, party, payCard, summary, thanks, titleCase, totalLine, totalsBox, type PremiumDesign } from "./kit";
+import { TYPE } from "@/lib/invoice-templates/type-scale";
 
 const W = 794;
 const HEAD_H = 270;
@@ -56,7 +57,7 @@ export const auroraglow: PremiumDesign = {
               <p data-docno style={{ fontFamily: c.numberFont, fontSize: fitPx(number, 230, c.f(15), 0.62), fontWeight: 700, whiteSpace: "nowrap" }}>{c.iso(number)}</p>
             </div>
           </div>
-          {t.title && <p data-title style={{ position: "relative", marginTop: c.s(20), fontSize: fitPx(title, inner, c.f(94), 0.58), fontWeight: 900, letterSpacing: `${c.tracking(-0.045)}em`, lineHeight: 1.1, whiteSpace: "nowrap" }}>{title}</p>}
+          {t.title && <p data-title style={{ position: "relative", marginTop: c.s(20), fontSize: fitPx(title, inner, Math.min(c.f(94), TYPE.titleMax), 0.58), fontWeight: 900, letterSpacing: `${c.tracking(-0.045)}em`, lineHeight: 1.1, whiteSpace: "nowrap" }}>{title}</p>}
         </div>
         {cells.length > 0 && (
           <div data-avoid style={{ position: "relative", marginTop: -c.s(48), marginInline: c.padX, display: "flex", borderRadius: 21, overflow: "hidden", background: "#FFFFFF", border: `1px solid ${col.rule}`, boxShadow: `0 14px 26px -18px ${col.base}` }}>

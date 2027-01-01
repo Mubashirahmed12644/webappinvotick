@@ -10,6 +10,7 @@ import { LABELS } from "@/lib/invoice-labels";
 import type { FooterSkin } from "../InvoiceDocument";
 import type { TemplateTokens } from "@/lib/invoice-templates/types";
 import { SummaryLeftFitted, type PayCard } from "../SummaryLeftFitted";
+import { PREMIUM_MIN_FIT, TYPE } from "@/lib/invoice-templates/type-scale";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { FootBlock } from "../FootBlock";
 
@@ -54,7 +55,7 @@ const LATIN = /^[\u0000-\u024f\u2000-\u20cf\u2116\u2122]*$/;
 export function fitPx(text: string, width: number, base: number, em = 0.62): number {
   const n = Math.max(1, [...text].length);
   const wide = LATIN.test(text) ? em : Math.max(em, 0.78);
-  return n * base * wide <= width ? base : Math.max(Math.min(base, 9), Math.floor((width / (n * wide)) * 10) / 10);
+  return n * base * wide <= width ? base : Math.max(Math.min(base, TYPE.floor), Math.floor((width / (n * wide)) * 10) / 10);
 }
 
 /** A name set large: as big as `base` while it takes at most `lines`, then smaller, down to `floor`; it still wraps. */
@@ -101,8 +102,8 @@ export function party(c: Ctx, who: "b" | "c", o: PartyLook): ReactNode {
   return (
     <div data-party={who} style={{ minWidth: 0, ...o.style }}>
       <p style={{ ...c.labelStyle(o.labelColor ?? c.accentText), ...o.labelStyle }}>{o.label ?? (who === "b" ? c.labels.from : c.labels.billTo)}</p>
-      <p style={{ fontSize: namePx(name, o.width, c.f(o.base ?? 15), o.em), fontWeight: 800, color: o.color ?? c.ink, lineHeight: 1.25, marginTop: c.s(3), fontFamily: c.headingFont, ...c.wrap, ...o.nameStyle }}>{name}</p>
-      <div style={{ marginTop: c.s(2) }}>{c.contactLines(who, o.sub ?? c.muted, o.size ?? 11.5, o.inline)}</div>
+      <p style={{ fontSize: namePx(name, o.width, Math.min(c.f(o.base ?? 15), TYPE.nameMax), o.em), fontWeight: 800, color: o.color ?? c.ink, lineHeight: 1.25, marginTop: c.s(3), fontFamily: c.headingFont, ...c.wrap, ...o.nameStyle }}>{name}</p>
+      <div style={{ marginTop: c.s(2) }}>{c.contactLines(who, o.sub ?? c.muted, o.size ?? TYPE.party, o.inline)}</div>
       {who === "c" && c.remarksInBillTo && c.remarksBlock(true)}
     </div>
   );
@@ -135,7 +136,7 @@ export function totalLine(c: Ctx, r: any, o: { width: number; pad?: number; styl
         {r.note ? <span data-receipt-ref style={{ display: "block", fontSize: c.f(9.5), letterSpacing: 0, textTransform: "none" }}>{r.note}</span> : null}
         {o.under}
       </span>
-      <span data-money style={{ fontSize: fitPx(r.value, o.width - pad * 2 - labelW - c.s(10), o.size, o.em ?? 0.62), fontWeight: 700, whiteSpace: "nowrap", lineHeight: 1.2, fontFamily: c.numberFont, fontVariantNumeric: "tabular-nums", ...o.valueStyle }}>{c.iso(r.value)}</span>
+      <span data-money style={{ fontSize: fitPx(r.value, o.width - pad * 2 - labelW - c.s(10), Math.min(o.size, TYPE.totalMax), o.em ?? 0.62), fontWeight: 700, whiteSpace: "nowrap", lineHeight: 1.2, fontFamily: c.numberFont, fontVariantNumeric: "tabular-nums", ...o.valueStyle }}>{c.iso(r.value)}</span>
     </div>
   );
 }
@@ -154,14 +155,14 @@ export function payCard(c: Ctx, card: Omit<PayCard, "heading"> & { heading?: str
   const { labels } = c;
   return (
     <SummaryLeftFitted data={o.data ?? c.data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={o.headingColor ?? c.accentText} textColor={o.textColor ?? c.ink}
-      headingFont={c.headingFont} room={Math.round(250 * c.D.space)} minFit={0.68}
+      headingFont={c.headingFont} room={Math.round(250 * c.D.space)} minFit={PREMIUM_MIN_FIT}
       card={{
         ...card,
         refit: true,
         heading: card.heading ?? (labels.paymentMethod || LABELS.paymentMethod),
         // The heading shrinks with the text, but never under the smallest size that reads.
         // 1.5: a heavy face's letters stand taller than a 1.2 line, and the box around them clips.
-        headingStyle: { lineHeight: 1.5, ...card.headingStyle, fontSize: `max(9px, ${card.headingStyle?.fontSize ?? "calc(16px * var(--fit))"})` },
+        headingStyle: { lineHeight: 1.5, ...card.headingStyle, fontSize: `max(${TYPE.floor}px, ${card.headingStyle?.fontSize ?? "calc(16px * var(--fit))"})` },
       }} />
   );
 }
@@ -227,6 +228,8 @@ export function signLine(c: Ctx, o: { line: string; color: string; lineStyle?: C
 
 /** "Thank you!" and the line under it, in the design's type. */
 export function thanks(c: Ctx, o: { color: string; sub?: string; size: number; style?: CSSProperties; note?: boolean }): ReactNode {
+  // The business's own footer says it on this page already.
+  if (c.footerThanks) return null;
   const word = c.labels.thankYou || LABELS.thankYou;
   return (
     <>

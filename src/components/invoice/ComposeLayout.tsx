@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/format";
 import { contrast, inkOn, isLight, mix, readableOn, rotate, tint } from "@/lib/invoice-templates/colors";
 import type { ComposeSpec, HeaderKind } from "@/lib/invoice-templates/types";
 import { SummaryLeftFitted } from "./SummaryLeftFitted";
+import { PREMIUM_MIN_FIT } from "@/lib/invoice-templates/type-scale";
 import { paymentQrOf } from "@/lib/payment-qr";
 import { Art } from "./art";
 import { FootBlock } from "./FootBlock";
@@ -27,6 +28,12 @@ const W = 794;
 
 export const RAIL_W = 200;
 export const SPINE_W = 72;
+
+/** The design's second colour, derived from its one accent by the design's palette rule. */
+export function secondColor(palette: ComposeSpec["palette"], accent: string): string {
+  return palette === "analog" ? rotate(accent, 38) : palette === "complement" ? rotate(accent, 180, 0.8) :
+    palette === "gold" ? "#C8A24A" : palette === "ink" ? "#1c1b1f" : mix(accent, "#ffffff", 0.32);
+}
 
 /** What each header already prints, so the body does not say it twice. */
 export const HEADER_HAS: Record<HeaderKind, { contact: boolean; meta: boolean }> = {
@@ -72,9 +79,7 @@ export function renderCompose(c: any): ReactNode {
   };
   const accent: string = solidSafe(c.accent);
   const raw: string = accent;
-  const acc2: string =
-    cs.palette === "analog" ? rotate(accent, 38) : cs.palette === "complement" ? rotate(accent, 180, 0.8) :
-    cs.palette === "gold" ? "#C8A24A" : cs.palette === "ink" ? "#1c1b1f" : mix(accent, "#ffffff", 0.32);
+  const acc2: string = secondColor(cs.palette, accent);
   const deepZone = mix(raw, "#06080f", 0.8);
   const zone = cs.zone === "accent" ? accent : cs.zone === "deep" ? deepZone : cs.zone === "soft" ? tint(accent, 0.1, paper) : paper;
   const zoneInk = inkOn(zone, ink);
@@ -853,7 +858,7 @@ export function renderCompose(c: any): ReactNode {
   const payCard = regal ? { heading: labels.paymentMethod || LABELS.paymentMethod, width: contentW - tw - s(36), border: GOLD.cardLine, background: GOLD.cardFill, qrSize: 124 } : undefined;
   const summaryRow = (t.total || (t.payment && data.paymentInstructions) || (t.terms && data.terms) || paymentQrOf(data)) && !c.hideSummary && (
     <div data-block style={{ marginTop: s(regal ? 24 : 14), display: "flex", flexDirection: cs.flip ? "row-reverse" : "row", alignItems: "flex-start", justifyContent: "space-between", gap: s(regal ? 36 : 24) }}>
-      <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={regal ? regal.onGold : onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round((regal ? 270 : 230) * c.D.space)} minFit={0.68} card={payCard} />
+      <SummaryLeftFitted data={data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={regal ? regal.onGold : onPaper} textColor={ink} headingFont={c.headingFont} room={Math.round((regal ? 270 : 230) * c.D.space)} minFit={PREMIUM_MIN_FIT} card={payCard} />
       {totalsNode}
     </div>
   );
@@ -863,12 +868,12 @@ export function renderCompose(c: any): ReactNode {
   // not been worked for yet, so its sign-off says nothing about having worked together.
   const foot = regal && !c.hideSummary && !c.continuation ? (
     <>
-      <FootBlock side="start" inset={padX} bottom={22}>
+      {!c.footerThanks && <FootBlock side="start" inset={padX} bottom={22}>
         <div data-thankyou>
           <p style={{ fontFamily: c.headingFont, fontSize: f(30), fontWeight: 900, fontStyle: "italic", lineHeight: 1.2, color: onPaper }}>{labels.thankYou || LABELS.thankYou}</p>
           {!isEstimate && <p style={{ marginTop: 2, fontSize: f(12), fontWeight: 600, lineHeight: 1.3, color: muted }}>{labels.thankYouNote || LABELS.thankYouNote}</p>}
         </div>
-      </FootBlock>
+      </FootBlock>}
       {c.signLine && (
         <FootBlock side="end" inset={padX} bottom={22} width={260}>
           <div data-sign-line style={{ borderTop: `1.5px solid ${GOLD.deep}` }} />

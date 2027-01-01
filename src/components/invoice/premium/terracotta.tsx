@@ -3,6 +3,7 @@ import { terracottaColors } from "@/lib/invoice-templates/premium-palettes";
 import { mix } from "@/lib/invoice-templates/colors";
 import { Art } from "../art";
 import { body, compact, dates, due, fitPx, foot, initials, namePx, page, paidWord, party, payCard, summary, thanks, titleCase, totalLine, totalsBox, type PremiumDesign } from "./kit";
+import { TYPE } from "@/lib/invoice-templates/type-scale";
 
 const W = 794;
 const ARCH_W = 240;
@@ -63,7 +64,7 @@ export const terracotta: PremiumDesign = {
             ) : null}
             {name && <p style={{ fontFamily: c.headingFont, fontStyle: "italic", fontWeight: 700, fontSize: namePx(name, leftW - 70, c.f(26), 0.56), lineHeight: 1.2, color: col.brown, ...c.wrap }}>{name}</p>}
           </div>
-          {t.title && <p data-title style={{ fontFamily: c.headingFont, fontStyle: "italic", fontSize: fitPx(title, leftW, c.f(108), 0.5), letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.06, color: col.arch, whiteSpace: "nowrap" }}>{title}</p>}
+          {t.title && <p data-title style={{ fontFamily: c.headingFont, fontStyle: "italic", fontSize: fitPx(title, leftW, Math.min(c.f(108), TYPE.titleMax), 0.5), letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.06, color: col.arch, whiteSpace: "nowrap" }}>{title}</p>}
           <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: c.s(11), fontSize: fitPx("x".repeat(factsLen), leftW, c.f(12.5), 0.56), fontWeight: 700, color: col.brown, lineHeight: 1.5 }}>
             {facts.map((x, i) => (
               <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: c.s(11), whiteSpace: "nowrap" }}>
