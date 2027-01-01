@@ -44,6 +44,9 @@ export const navyrail: PremiumDesign = {
     const first = !c.continued && !c.continuation;
     const owed = due(c);
     const textW = RAIL - 52;
+    // A business with a name only leaves no "From" heading over nothing.
+    const b = c.data.business;
+    const senderLines = [b?.addressLine1, b?.addressLine2, b?.city, b?.country, b?.phone, b?.emailAddress, b?.taxId].some(Boolean);
     const railLabel = { color: col.secondOnRail, letterSpacing: `${c.tracking(0.18)}em` };
     const longest = Math.max(1, ...pay.split(/\s+/).map((w) => [...w].length));
 
@@ -59,7 +62,7 @@ export const navyrail: PremiumDesign = {
             ) : null}
             {name && <p style={{ marginTop: c.s(16), fontFamily: c.headingFont, fontSize: namePx(name, textW, c.f(30), 0.6, 3), fontWeight: 800, color: "#FFFFFF", lineHeight: 1.1, ...c.wrap }}>{name}</p>}
           </div>
-          {first && t.sender && (
+          {first && t.sender && senderLines && (
             <div data-party="b" style={{ minWidth: 0 }}>
               <p style={{ ...c.labelStyle(col.secondOnRail), ...railLabel, marginBottom: c.s(4) }}>{c.labels.from}</p>
               {c.contactLines("b", col.onRail, 11.5)}

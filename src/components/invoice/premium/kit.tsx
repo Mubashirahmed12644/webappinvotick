@@ -154,13 +154,14 @@ export function payCard(c: Ctx, card: Omit<PayCard, "heading"> & { heading?: str
   const { labels } = c;
   return (
     <SummaryLeftFitted data={o.data ?? c.data} labels={labels} moved={c.movedText} onMoved={c.onMovedText} headingColor={o.headingColor ?? c.accentText} textColor={o.textColor ?? c.ink}
-      headingFont={c.headingFont} room={Math.round(230 * c.D.space)} minFit={0.68}
+      headingFont={c.headingFont} room={Math.round(250 * c.D.space)} minFit={0.68}
       card={{
         ...card,
         refit: true,
         heading: card.heading ?? (labels.paymentMethod || LABELS.paymentMethod),
         // The heading shrinks with the text, but never under the smallest size that reads.
-        headingStyle: { ...card.headingStyle, fontSize: `max(9px, ${card.headingStyle?.fontSize ?? "calc(16px * var(--fit))"})` },
+        // 1.5: a heavy face's letters stand taller than a 1.2 line, and the box around them clips.
+        headingStyle: { lineHeight: 1.5, ...card.headingStyle, fontSize: `max(9px, ${card.headingStyle?.fontSize ?? "calc(16px * var(--fit))"})` },
       }} />
   );
 }
