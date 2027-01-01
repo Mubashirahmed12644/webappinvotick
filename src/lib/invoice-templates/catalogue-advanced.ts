@@ -159,4 +159,8 @@ export const ADVANCED: TemplateEntry[] = [
   // violet follow the accent (regal.ts).
   adv("regalia", "Regalia", "statement", "Studios, consultants and anyone whose invoice should look special.", "A night-sky header with a gold wave and round badge, a gradient table head, a gold balance pill and a framed payment box.",
     "regal", "three", "goldpill", "royal", { accent: "#6B27A8", palette: "gold", zone: "deep", table: "zebra", tableHead: "filled", radius: 14, showSn: false, titleSize: 52, titleTracking: 0.14, titleWeight: 900 }),
+  // The eight Premium designs that draw their own page (owner, 2027-01-01, from approved mock-ups). Each takes one
+  // colour and derives the rest from it (premium-palettes.ts); its default accent is the mock-up's colour.
+  adv("emerald", "Emerald Heritage", "heritage", "Interior designers, boutiques and consultants.", "A deep band with a gold crest and centred name, a gold plaque, three ruled columns and a framed payment box.",
+    "emerald", "centred", "double", "lace", { accent: "#0E3B31", paper: "#FBF7EC", ink: "#1D2B27", muted: "#55645E", font: "sans", headingFont: "book", palette: "gold", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 0 }),
 ];

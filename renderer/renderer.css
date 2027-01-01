@@ -17,6 +17,7 @@
 @source "../src/components/invoice/FootBlock.tsx";
 @source "../src/components/invoice/premium/index.ts";
 @source "../src/components/invoice/premium/kit.tsx";
+@source "../src/components/invoice/premium/emerald.tsx";
 
 /* Match the Android WebView's own background (#F7F7F7) on html/body/#root so there is NO white flash
    between page-load and the invoice being injected — the pre-render state is a seamless grey instead
