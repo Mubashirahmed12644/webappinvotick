@@ -56,6 +56,7 @@ export const SETTLE_AND_CHECK = String.raw`async (json) => {
       if (!node.textContent.trim()) continue;
       const el = node.parentElement;
       if (el.closest("[data-layer], [aria-hidden='true'], button, svg")) continue; // svg text is part of a picture
+      if (getComputedStyle(el).visibility === "hidden") continue; // not drawn (a sign-off that gave way to the summary)
       range.selectNodeContents(node);
       const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5).map(R);
       if (!rects.length) continue;

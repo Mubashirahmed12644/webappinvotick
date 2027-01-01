@@ -163,4 +163,6 @@ export const ADVANCED: TemplateEntry[] = [
   // colour and derives the rest from it (premium-palettes.ts); its default accent is the mock-up's colour.
   adv("emerald", "Emerald Heritage", "heritage", "Interior designers, boutiques and consultants.", "A deep band with a gold crest and centred name, a gold plaque, three ruled columns and a framed payment box.",
     "emerald", "centred", "double", "lace", { accent: "#0E3B31", paper: "#FBF7EC", ink: "#1D2B27", muted: "#55645E", font: "sans", headingFont: "book", palette: "gold", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 0 }),
+  adv("poster", "Bold Poster", "statement", "Print shops, agencies and gyms.", "A flat colour masthead with a page-wide headline, a black strip of facts, numbered black rules and a heavy balance block.",
+    "poster", "billhero", "ink", "none", { accent: "#FFD60A", ink: "#0B0B0B", muted: "#4A4A4A", font: "geist", headingFont: "geist", palette: "mono", zone: "accent", table: "lines", tableHead: "filled", showSn: true, radius: 0 }),
 ];

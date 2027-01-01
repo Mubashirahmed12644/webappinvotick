@@ -1,5 +1,6 @@
 /** The Premium designs that draw their own page, by the header kind their catalogue entry names. */
 import type { PremiumDesign } from "./kit";
 import { emerald } from "./emerald";
+import { poster } from "./poster";
 
-export const PREMIUM: Record<string, PremiumDesign | undefined> = { emerald };
+export const PREMIUM: Record<string, PremiumDesign | undefined> = { emerald, poster };
