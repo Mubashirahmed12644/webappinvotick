@@ -775,13 +775,13 @@ export function A4PagedFrame({
       const T = { l: toSheetX(tr0.left), t: toSheetY(tr0.top), r: toSheetX(tr0.right), b: toSheetY(tr0.bottom) };
       // The table, the totals and the summary blocks count whole, gaps included: a signature between a total's
       // label and its figure covers no letter, but it is still sitting inside the totals.
-      for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block], [data-payment-qr]")) {
+      for (const el of (sheet.firstElementChild ?? sheet).querySelectorAll("[data-items], [data-totals], [data-block], [data-payment-qr], [data-avoid]")) {
         const r = el.getBoundingClientRect();
         if (r.width <= 0) continue;
         const bx = { l: toSheetX(r.left), t: toSheetY(r.top), r: toSheetX(r.right), b: toSheetY(r.bottom) };
         obstacles.push(bx);
         // A "Scan to pay" code is never free space, not even in the loose pass: a stamp on it stops it reading.
-        if (el.matches("[data-items], [data-totals], [data-payment-qr]")) textOnly.push(bx);
+        if (el.matches("[data-items], [data-totals], [data-payment-qr], [data-avoid]")) textOnly.push(bx);
       }
       // Candidates are written for a left-to-right page and mirrored for a right-to-left one.
       const M = dir === "rtl" ? { l: SHEET_W - T.r, r: SHEET_W - T.l, t: T.t, b: T.b } : T;

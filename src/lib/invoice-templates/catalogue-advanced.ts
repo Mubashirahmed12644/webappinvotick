@@ -165,4 +165,6 @@ export const ADVANCED: TemplateEntry[] = [
     "emerald", "centred", "double", "lace", { accent: "#0E3B31", paper: "#FBF7EC", ink: "#1D2B27", muted: "#55645E", font: "sans", headingFont: "book", palette: "gold", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 0 }),
   adv("poster", "Bold Poster", "statement", "Print shops, agencies and gyms.", "A flat colour masthead with a page-wide headline, a black strip of facts, numbered black rules and a heavy balance block.",
     "poster", "billhero", "ink", "none", { accent: "#FFD60A", ink: "#0B0B0B", muted: "#4A4A4A", font: "geist", headingFont: "geist", palette: "mono", zone: "accent", table: "lines", tableHead: "filled", showSn: true, radius: 0 }),
+  adv("navyrail", "Navy Side Rail", "corporate", "IT services, consultants and accountants.", "A deep side column holding the sender and how to pay, a large headline, and a bright balance bar.",
+    "navyrail", "railstart", "pill", "railarcs", { accent: "#111C3D", ink: "#111A33", muted: "#5D6580", font: "geist", headingFont: "geist", palette: "complement", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 12 }),
 ];

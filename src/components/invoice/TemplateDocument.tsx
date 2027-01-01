@@ -283,7 +283,7 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const composeInset = premium?.inset ?? (compose?.header === "spine" ? SPINE_W : 0);
   const contentW = SHEET_W - padX * 2 - composeInset;
   const sidebarW = 226;
-  const railed = compose && (compose.body === "railstart" || compose.body === "railend") && !continued;
+  const railed = compose && !premium && (compose.body === "railstart" || compose.body === "railend") && !continued;
   const tableW = layout === "sidebar" && !continued ? SHEET_W - sidebarW - 30 * 2 : railed ? contentW - RAIL_W - 22 : contentW;
   const all = p.allItems ?? data.items;
   const showDisc = all.some((it) => it.discountValue > 0);
