@@ -70,7 +70,7 @@ export const blueprint: PremiumDesign = {
             {t.total && (
               <div style={{ display: "flex", alignItems: "center", gap: c.s(10), marginTop: c.s(8), width: 420 }}>
                 {tick}
-                <span data-money style={{ fontFamily: mono, fontSize: fitPx(measure, 340, c.f(14.5), MONO_EM), fontWeight: 600, letterSpacing: `${c.tracking(0.04)}em`, textTransform: c.upper(true), whiteSpace: "pre" }}>{owed.paid ? measure : <>{owed.label}  {c.iso(owed.value)}</>}</span>
+                <span data-money style={{ fontFamily: mono, fontSize: fitPx(measure, 340, c.f(14.5), MONO_EM), fontWeight: 600, letterSpacing: `${c.tracking(0.04)}em`, textTransform: c.upper(true), whiteSpace: "pre" }}>{owed.paid ? measure : <>{owed.label}  <span style={{ textTransform: "none" }}>{c.iso(owed.value)}</span></>}</span>
                 {tick}
               </div>
             )}
