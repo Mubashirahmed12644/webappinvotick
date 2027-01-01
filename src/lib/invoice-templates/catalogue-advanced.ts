@@ -173,4 +173,6 @@ export const ADVANCED: TemplateEntry[] = [
     "blueprint", "form", "ladder", "draftsheet", { accent: "#0A47A6", ink: "#0A2552", muted: "#36507D", font: "geist", headingFont: "mono", numberFont: "mono", palette: "complement", zone: "accent", table: "grid", tableHead: "filled", showSn: true, radius: 0 }),
   adv("tearoff", "Tear-off Slip", "playful", "Freelancers who want to be paid quickly.", "A ticket for a header and a slip to tear off at the foot with how to pay, the code and the balance.",
     "tearoff", "timeline", "stub", "tearstripes", { accent: "#C01455", ink: "#2A0E1B", muted: "#6B505B", font: "sans", headingFont: "sans", palette: "analog", zone: "accent", table: "lines", tableHead: "filled", showSn: false, radius: 12 }),
+  adv("frontpage", "Front Page", "editorial", "Writers, photographers and media.", "A newspaper masthead with your name, the amount set as the headline, a red halftone block and ruled columns.",
+    "frontpage", "rule2", "giant", "halftonecorner", { accent: "#C7290F", paper: "#FFFCF6", ink: "#141210", muted: "#55504A", font: "book", headingFont: "book", palette: "mono", zone: "accent", table: "lines", tableHead: "underline", showSn: false, radius: 0 }),
 ];

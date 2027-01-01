@@ -115,7 +115,7 @@ export const terracotta: PremiumDesign = {
         <>
           {body(c, { parties, summary: summary(c, card, totals) })}
           {foot(c, {
-            thanks: thanks(c, { color: col.arch, sub: col.sub, size: 44, style: { fontStyle: "italic" } }),
+            thanks: thanks(c, { color: col.arch, sub: col.sub, size: 44, style: { fontStyle: c.rtl ? undefined : "italic" } }),
             line: col.arch,
             color: col.sub,
           })}
