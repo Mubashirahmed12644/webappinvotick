@@ -12,6 +12,7 @@ import { localDate, summarizeInvoices } from "./invoice-status";
 import { sortByOrder } from "./givens";
 import { savedItemsOf, type SavedInvoiceItem } from "./invoice-preview";
 import { computeLineItem, discountTypeOf } from "./invoice-calc";
+import { withheldStamp } from "./stamp-premium";
 import { clientCurrencyOf, currencyCode, documentCurrency } from "./currency";
 import { cashPurchaseSupplierId, supplierCurrency } from "./party-currency";
 import type { Client, InvoiceStatus, InvoiceSummary } from "./types";
@@ -136,6 +137,8 @@ interface RawAsset {
   id: string;
   name?: string | null;
   image?: string | null;
+  /** A stamp drawn from one of the app's designs says which, as `design:<key>` (stamp-premium.ts). */
+  description?: string | null;
   isDeleted?: boolean;
 }
 
@@ -225,6 +228,8 @@ export interface InvoiceAsset {
   id: string;
   name: string;
   image?: string | null;
+  /** A Premium stamp on a free account: it stays on the invoice, and is not drawn here. */
+  withheld?: boolean;
 }
 
 export interface Template {
@@ -638,6 +643,13 @@ export interface InvoiceRenderData {
   taxBreakdown?: { rate: number; taxable: number; tax: number; name?: string | null }[] | null;
 }
 
+// Asked once per render. Null when the server cannot say, and then nothing is withheld.
+const accountPremium = cache(async (): Promise<boolean | null> => {
+  if (config.mockMode) return null;
+  const res = await backendFetch<{ premium: boolean }>("/v1/billing/entitlement").catch(() => null);
+  return res?.data?.premium ?? null;
+});
+
 export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderData | null> {
   const data = await getRawSync();
   const inv = (data.invoices ?? []).find((i) => i.id === id && !i.isDeleted);
@@ -690,7 +702,8 @@ export async function getInvoiceRenderData(id: string): Promise<InvoiceRenderDat
     business: business ? { name: business.name, logo: business.logo, logoGenerated: isGeneratedLogo(business.logo), logoSquare: isSquareLogo(business.logo) } : null,
     client: (client as ClientDetail) ?? null,
     signatureImage: look.toggles.signature ? sig?.image ?? null : null,
-    stampImage: look.toggles.stamp ? stamp?.image ?? null : null,
+    stampImage:
+      look.toggles.stamp && stamp && !withheldStamp(stamp.description, await accountPremium()) ? stamp.image ?? null : null,
     items,
   };
 }
@@ -771,7 +784,10 @@ export const getWorkspace = cache(async (): Promise<WorkspaceData> => {
     .map((b) => ({ id: b.id, name: b.name, currencyCode: b.currencyCode, logo: b.logo }));
   const asset = (a: RawAsset): InvoiceAsset => ({ id: a.id, name: a.name ?? "", image: a.image });
   const signatures = (data.signatures ?? []).filter((s) => !s.isDeleted && s.image).map(asset);
-  const stamps = (data.stamps ?? []).filter((s) => !s.isDeleted && s.image).map(asset);
+  const premium = await accountPremium();
+  const stamps = (data.stamps ?? [])
+    .filter((s) => !s.isDeleted && s.image)
+    .map((s) => (withheldStamp(s.description, premium) ? { ...asset(s), withheld: true } : asset(s)));
   const headers = (data.headers ?? []).filter((h) => !h.isDeleted && h.image).map(asset);
   const backgrounds = (data.backgrounds ?? []).filter((b) => !b.isDeleted && b.image).map(asset);
   const templates: Template[] = (data.templates ?? [])

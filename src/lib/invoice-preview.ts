@@ -535,7 +535,7 @@ export function invoicePreviewData(p: InvoicePreviewInput): InvoiceRenderData {
         }
       : null,
     signatureImage: look.toggles.signature ? signature?.image ?? null : null,
-    stampImage: look.toggles.stamp ? stamp?.image ?? null : null,
+    stampImage: look.toggles.stamp && !stamp?.withheld ? stamp?.image ?? null : null,
     items,
   };
 }
