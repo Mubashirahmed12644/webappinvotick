@@ -200,10 +200,26 @@
     "score": 6
   },
   {
+    "id": "emerald",
+    "name": "Emerald Heritage",
+    "premium": true,
+    "order": 26,
+    "group": "heritage",
+    "score": 6
+  },
+  {
+    "id": "terracotta",
+    "name": "Terracotta Arch",
+    "premium": true,
+    "order": 27,
+    "group": "artisan",
+    "score": 6
+  },
+  {
     "id": "meridian",
     "name": "Meridian",
     "premium": true,
-    "order": 26,
+    "order": 28,
     "group": "corporate",
     "score": 5
   },
@@ -211,7 +227,7 @@
     "id": "tideline",
     "name": "Tideline",
     "premium": true,
-    "order": 27,
+    "order": 29,
     "group": "corporate",
     "score": 5
   },
@@ -219,7 +235,7 @@
     "id": "portico",
     "name": "Portico",
     "premium": true,
-    "order": 28,
+    "order": 30,
     "group": "statement",
     "score": 5
   },
@@ -227,7 +243,7 @@
     "id": "folio",
     "name": "Folio",
     "premium": true,
-    "order": 29,
+    "order": 31,
     "group": "editorial",
     "score": 5
   },
@@ -235,7 +251,7 @@
     "id": "facet",
     "name": "Facet",
     "premium": true,
-    "order": 30,
+    "order": 32,
     "group": "geometric",
     "score": 5
   },
@@ -243,7 +259,7 @@
     "id": "rainbow",
     "name": "Rainbow Arch",
     "premium": true,
-    "order": 31,
+    "order": 33,
     "group": "playful",
     "score": 5
   },
@@ -251,7 +267,7 @@
     "id": "pinline",
     "name": "Pinline",
     "premium": true,
-    "order": 32,
+    "order": 34,
     "group": "tech",
     "score": 5
   },
@@ -259,7 +275,7 @@
     "id": "quilt",
     "name": "Quilt",
     "premium": true,
-    "order": 33,
+    "order": 35,
     "group": "artisan",
     "score": 5
   },
@@ -267,7 +283,7 @@
     "id": "kilim",
     "name": "Kilim",
     "premium": true,
-    "order": 34,
+    "order": 36,
     "group": "regional",
     "score": 5
   },
@@ -275,7 +291,7 @@
     "id": "nocturne",
     "name": "Nocturne",
     "premium": true,
-    "order": 35,
+    "order": 37,
     "group": "statement",
     "score": 5
   },
@@ -283,7 +299,7 @@
     "id": "dossier",
     "name": "Dossier",
     "premium": true,
-    "order": 36,
+    "order": 38,
     "group": "trades2",
     "score": 5
   },
@@ -291,7 +307,7 @@
     "id": "terminal",
     "name": "Terminal",
     "premium": true,
-    "order": 37,
+    "order": 39,
     "group": "tech",
     "score": 5
   },
@@ -299,7 +315,7 @@
     "id": "stratum",
     "name": "Stratum",
     "premium": true,
-    "order": 38,
+    "order": 40,
     "group": "artisan",
     "score": 5
   },
@@ -307,7 +323,7 @@
     "id": "catalogue",
     "name": "Catalogue",
     "premium": true,
-    "order": 39,
+    "order": 41,
     "group": "regional",
     "score": 5
   },
@@ -315,7 +331,7 @@
     "id": "typeset",
     "name": "Typeset",
     "premium": true,
-    "order": 40,
+    "order": 42,
     "group": "editorial",
     "score": 5
   },
@@ -323,15 +339,47 @@
     "id": "notary",
     "name": "Notary",
     "premium": true,
-    "order": 41,
+    "order": 43,
     "group": "heritage",
+    "score": 5
+  },
+  {
+    "id": "navyrail",
+    "name": "Navy Side Rail",
+    "premium": true,
+    "order": 44,
+    "group": "corporate",
+    "score": 5
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint",
+    "premium": true,
+    "order": 45,
+    "group": "tech",
+    "score": 5
+  },
+  {
+    "id": "tearoff",
+    "name": "Tear-off Slip",
+    "premium": true,
+    "order": 46,
+    "group": "playful",
+    "score": 5
+  },
+  {
+    "id": "auroraglow",
+    "name": "Aurora Glow",
+    "premium": true,
+    "order": 47,
+    "group": "tech",
     "score": 5
   },
   {
     "id": "plateau",
     "name": "Plateau",
     "premium": true,
-    "order": 42,
+    "order": 48,
     "group": "corporate",
     "score": 4
   },
@@ -339,7 +387,7 @@
     "id": "bauhaus",
     "name": "Bauhaus",
     "premium": true,
-    "order": 43,
+    "order": 49,
     "group": "geometric",
     "score": 4
   },
@@ -347,7 +395,7 @@
     "id": "cell",
     "name": "Cell",
     "premium": true,
-    "order": 44,
+    "order": 50,
     "group": "geometric",
     "score": 4
   },
@@ -355,7 +403,7 @@
     "id": "docket",
     "name": "Docket",
     "premium": true,
-    "order": 45,
+    "order": 51,
     "group": "trades2",
     "score": 4
   },
@@ -363,7 +411,7 @@
     "id": "stationer",
     "name": "Stationer",
     "premium": true,
-    "order": 46,
+    "order": 52,
     "group": "editorial",
     "score": 4
   },
@@ -371,15 +419,31 @@
     "id": "regalia",
     "name": "Regalia",
     "premium": true,
-    "order": 47,
+    "order": 53,
     "group": "statement",
+    "score": 4
+  },
+  {
+    "id": "poster",
+    "name": "Bold Poster",
+    "premium": true,
+    "order": 54,
+    "group": "statement",
+    "score": 4
+  },
+  {
+    "id": "frontpage",
+    "name": "Front Page",
+    "premium": true,
+    "order": 55,
+    "group": "editorial",
     "score": 4
   },
   {
     "id": "aurora",
     "name": "Aurora",
     "premium": true,
-    "order": 48,
+    "order": 56,
     "group": "corporate",
     "score": 3
   },
@@ -387,7 +451,7 @@
     "id": "indextab",
     "name": "Index Tab",
     "premium": true,
-    "order": 49,
+    "order": 57,
     "group": "corporate",
     "score": 3
   },
@@ -395,7 +459,7 @@
     "id": "echoname",
     "name": "Echo",
     "premium": true,
-    "order": 50,
+    "order": 58,
     "group": "statement",
     "score": 3
   },
@@ -403,7 +467,7 @@
     "id": "letterhead",
     "name": "Letterhead",
     "premium": true,
-    "order": 51,
+    "order": 59,
     "group": "corporate",
     "score": 3
   }

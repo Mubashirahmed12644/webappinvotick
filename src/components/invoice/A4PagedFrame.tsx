@@ -721,7 +721,14 @@ export function A4PagedFrame({
     let raf = 0;
     const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setPlaceTick((t) => t + 1)); });
     for (const el of sheet.querySelectorAll("[data-block], [data-totals]")) ro.observe(el);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    // A premium/ design's header and parties can also grow after the pass (a web font arriving), which moves the
+    // summary down without resizing it: watch what stands above it too, and look once more when the fonts are in.
+    let live = true;
+    if (PREMIUM[tpl.entry.compose?.header ?? ""]) {
+      for (const el of sheet.querySelectorAll("[data-layout] > *, [data-layout] > * > *")) ro.observe(el);
+      void document.fonts?.ready.then(() => { if (live) setPlaceTick((t) => t + 1); });
+    }
+    return () => { live = false; cancelAnimationFrame(raf); ro.disconnect(); };
   }, [pages, scale, data, tpl]);
   // Regalia and the premium/ designs place a signature round its picture, so they need the picture's shape (width over height).
   const marksAtFoot = tpl?.entry.compose?.header === "regal" || !!PREMIUM[tpl?.entry.compose?.header ?? ""];

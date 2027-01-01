@@ -1,8 +1,8 @@
-// The strip assets for the app: strip-manifest.json (the 51 advanced designs, best first by scoreOf) and one small
+// The strip assets for the app: strip-manifest.json (the 59 advanced designs, best first by scoreOf) and one small
 // WebP thumbnail per design (page 1 of a 3-line invoice, A4 portrait, 240x340).
 //   node scripts/template-audit/strip-assets.mjs [--only RE] [--bundle FILE]
 // Writes docs/template-audit/strip-manifest.json and docs/template-audit/thumbs/<id>.webp, then the marker
-// docs/template-audit/STRIP-MANIFEST-READY when the manifest and all 51 thumbs exist. `hold` ids (docs listed in HOLD
+// docs/template-audit/STRIP-MANIFEST-READY when the manifest and all 59 thumbs exist. `hold` ids (docs listed in HOLD
 // below) are marked "hold": true so the app leaves them out of the strip.
 import { mkdirSync, writeFileSync, readdirSync, existsSync, statSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -26,7 +26,7 @@ mkdirSync(tmp, { recursive: true });
 
 const { CATALOGUE } = await import(pathToFileURL(join(root, "src/lib/invoice-templates/catalogue.ts")).href);
 const all = CATALOGUE.filter((e) => e.layoutId === "compose");
-if (all.length !== 51) throw new Error("expected 51 advanced templates, found " + all.length);
+if (all.length !== 59) throw new Error("expected 59 advanced templates, found " + all.length);
 // Best first: score descending, catalogue order breaks ties (the sort is stable).
 const ranked = all.map((e, i) => ({ e, i })).sort((a, b) => b.e.score - a.e.score || a.i - b.i).map((x) => x.e);
 

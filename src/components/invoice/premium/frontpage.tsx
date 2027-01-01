@@ -36,14 +36,20 @@ export const frontpage: PremiumDesign = {
     const dated = dates(c).slice(0, 2);
     const small = { fontSize: c.f(10.5), fontWeight: 700, letterSpacing: `${c.tracking(0.22)}em`, textTransform: c.upper(true), lineHeight: 1.5 } as const;
 
+    // A long address is set small and plain, so it stays one word on its line.
+    const ear = (text: string) => ({
+      ...small, flex: "1 1 0", minWidth: 0, ...c.wrap,
+      ...([...text].length > 26 ? { textTransform: "none" as const, letterSpacing: 0, fontSize: fitPx(text, 310, c.f(10.5), 0.62) } : null),
+    });
+
     const mastSize = namePx(masthead, inner - 10, c.f(62), 0.56, 1, 0.5);
     const head = (
       <div data-header style={{ paddingInline: c.padX, paddingTop: c.s(24), textAlign: "center" }}>
         {(ears[0] || ears[1] || c.hasLogo) && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: c.s(12), borderBottom: `1px solid ${col.ink}`, paddingBottom: c.s(6) }}>
-            <p style={{ ...small, flex: "1 1 0", minWidth: 0, textAlign: "start", ...c.wrap }}>{ears[0]}</p>
+            <p style={{ ...ear(ears[0]), textAlign: "start" }}>{ears[0]}</p>
             {c.hasLogo && c.logo(38, c.paper)}
-            <p style={{ ...small, flex: "1 1 0", minWidth: 0, textAlign: "end", ...c.wrap }}>{ears[1]}</p>
+            <p style={{ ...ear(ears[1]), textAlign: "end" }}>{ears[1]}</p>
           </div>
         )}
         <p data-title={name ? undefined : ""} style={{ fontFamily: c.headingFont, fontSize: mastSize, fontWeight: 700, letterSpacing: `${c.tracking(-0.02)}em`, lineHeight: 1.24, paddingBlock: c.s(2), ...c.wrap }}>

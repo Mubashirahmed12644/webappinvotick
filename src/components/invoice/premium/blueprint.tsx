@@ -59,16 +59,16 @@ export const blueprint: PremiumDesign = {
 
     const head = (
       <div data-header>
-        <div style={{ background: col.blue, color: "#FFFFFF", position: "relative", overflow: "hidden", borderBottom: `8px solid ${col.orange}`, minHeight: 208, paddingInline: c.padX, paddingTop: c.s(24), paddingBottom: c.s(14) }}>
+        <div style={{ background: col.blue, color: "#FFFFFF", position: "relative", overflow: "hidden", borderBottom: `8px solid ${col.orange}`, minHeight: 188, paddingInline: c.padX, paddingTop: c.s(20), paddingBottom: c.s(12) }}>
           <Art id="draftsheet" w={W} h={228} a="#FFFFFF" b="#FFFFFF" rtl={c.rtl} gain={1} style={{ position: "absolute", left: 0, top: 0 }} />
           <div style={{ position: "relative", width: 470 }}>
             <div style={{ display: "flex", alignItems: "center", gap: c.s(14) }}>
               {glyph}
               <p style={{ fontFamily: mono, fontSize: namePx(name, 400, c.f(17), 0.66), fontWeight: 700, textTransform: c.upper(true), letterSpacing: `${c.tracking(0.06)}em`, lineHeight: 1.3, ...c.wrap }}>{name}</p>
             </div>
-            {t.title && <p data-title style={{ marginTop: c.s(18), fontFamily: mono, fontSize: fitPx(word, 440, c.f(70), 0.7), fontWeight: 800, letterSpacing: `${c.tracking(0.08)}em`, lineHeight: 1.08, whiteSpace: "nowrap" }}>{word}</p>}
+            {t.title && <p data-title style={{ marginTop: c.s(12), fontFamily: mono, fontSize: fitPx(word, 440, c.f(60), 0.7), fontWeight: 800, letterSpacing: `${c.tracking(0.08)}em`, lineHeight: 1.08, whiteSpace: "nowrap" }}>{word}</p>}
             {t.total && (
-              <div style={{ display: "flex", alignItems: "center", gap: c.s(10), marginTop: c.s(10), width: 420 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: c.s(10), marginTop: c.s(8), width: 420 }}>
                 {tick}
                 <span data-money style={{ fontFamily: mono, fontSize: fitPx(measure, 340, c.f(14.5), MONO_EM), fontWeight: 600, letterSpacing: `${c.tracking(0.04)}em`, textTransform: c.upper(true), whiteSpace: "pre" }}>{owed.paid ? measure : <>{owed.label}  {c.iso(owed.value)}</>}</span>
                 {tick}
@@ -81,14 +81,14 @@ export const blueprint: PremiumDesign = {
 
     const cellLabel = { fontFamily: mono, letterSpacing: `${c.tracking(0.12)}em`, textTransform: c.upper(true), fontWeight: 600 } as const;
     const rule = `1px solid ${col.dark}`;
-    const pad = { paddingInline: c.s(13), paddingBlock: c.s(10) };
+    const pad = { paddingInline: c.s(13), paddingBlock: c.s(8) };
     const meta: [string, string][] = [[c.labels.invoiceNo, number], ...dates(c).slice(0, 2)];
     const look = { labelColor: col.blue, labelStyle: cellLabel, color: col.dark, sub: col.sub } as const;
     const parties = (
       <div style={{ marginTop: c.s(18), border: `2px solid ${col.dark}`, background: "#FFFFFF" }}>
         <div style={{ display: "flex", alignItems: "stretch" }}>
-          {t.receiver && <div style={{ ...pad, flex: "2 1 0", minWidth: 0, background: col.wash }}>{party(c, "c", { ...look, width: 420, base: 21 })}</div>}
-          {t.sender && <div style={{ ...pad, flex: "1 1 0", minWidth: 0, borderInlineStart: t.receiver ? rule : undefined }}>{party(c, "b", { ...look, width: 200, base: 14, size: 11 })}</div>}
+          {t.receiver && <div style={{ ...pad, flex: "1.4 1 0", minWidth: 0, background: col.wash }}>{party(c, "c", { ...look, width: 360, base: 19 })}</div>}
+          {t.sender && <div style={{ ...pad, flex: "1 1 0", minWidth: 0, borderInlineStart: t.receiver ? rule : undefined }}>{party(c, "b", { ...look, width: 260, base: 14, size: 11 })}</div>}
         </div>
         <div data-meta style={{ display: "grid", gridTemplateColumns: `repeat(${meta.length}, minmax(0,1fr))`, borderTop: rule }}>
           {meta.map(([k, v], i) => (
@@ -101,7 +101,7 @@ export const blueprint: PremiumDesign = {
       </div>
     );
 
-    const totalsW = 295;
+    const totalsW = 268;
     const totals = totalsBox(c, totalsW, (r) =>
       r.kind === "hero"
         ? totalLine(c, r, { width: totalsW, pad: c.s(13), size: c.f(28), em: MONO_EM, color: col.onOrange, labelSize: c.f(11), labelStyle: { fontFamily: mono, fontWeight: 800, letterSpacing: `${c.tracking(0.1)}em`, textTransform: c.upper(true) }, valueStyle: { fontWeight: 800 }, style: { background: col.orange, minHeight: c.s(60), alignItems: "center" } })

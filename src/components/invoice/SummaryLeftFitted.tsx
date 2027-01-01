@@ -48,6 +48,8 @@ export type PayCard = {
   headingStyle?: CSSProperties;
   /** The frame's padding and border above and below, in px, when they are not the default 24. */
   chrome?: number;
+  /** Go on shrinking the text until it fits: a frame's own padding does not scale, so one ratio can stop short. */
+  refit?: boolean;
 };
 
 export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr, spare, card }: { card?: PayCard; data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean; spare?: number }) {
@@ -75,6 +77,17 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     void document.fonts?.ready.then(() => { if (live) setFontsReady(true); });
     return () => { live = false; };
   }, []);
+  // A premium/ design brings faces of its own, which can arrive after `ready` was first answered (a design
+  // switched in the same view): fit again then, or the text stays "too long" on the fallback face's measure.
+  const [fontLoads, setFontLoads] = useState(0);
+  const refit = !!card?.refit;
+  useEffect(() => {
+    if (!refit || !document.fonts?.addEventListener) return;
+    const again = () => setFontLoads((n) => n + 1);
+    document.fonts.addEventListener("loadingdone", again);
+    void document.fonts.ready.then(again);
+    return () => document.fonts.removeEventListener("loadingdone", again);
+  }, [refit]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -132,7 +145,8 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
       const measure = (room: number) => {
         content.style.setProperty("--fit", "1");
         const natural = content.scrollHeight;
-        const s = fitAccount(natural > room ? Math.max(lowest, (room - fixed) / Math.max(natural - fixed, 1)) : 1);
+        let s = fitAccount(natural > room ? Math.max(lowest, (room - fixed) / Math.max(natural - fixed, 1)) : 1);
+        while (card?.refit && s > lowest && content.scrollHeight > room + 1) s = fitAccount(Math.max(lowest, s - 0.03));
         return { s, fits: content.scrollHeight <= room + 1 };
       };
       if (!totals) {
@@ -174,7 +188,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     const ro = new ResizeObserver(() => fit());
     if (totals) ro.observe(totals);
     return () => ro.disconnect();
-  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr, spare, card?.width, card?.qrSize]);
+  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr, spare, card?.width, card?.qrSize, fontLoads]);
 
   if (!showPayment && !showTerms && !qr) return <div className={card ? undefined : "w-1/2"} style={card ? { width: card.width, flex: "none" } : undefined} aria-hidden />;
 
