@@ -23,15 +23,16 @@ export function businessInitials(name: string | null | undefined): string {
 }
 
 /**
- * Duplicate-safe, as the app's is: the highest sequence among this business's numbers in its own
- * format (initials + four digits + sequence), plus one, then past any number already taken.
+ * Duplicate-safe, as the app's is: the highest sequence among this business's numbers of this month
+ * (initials + year + month + sequence), plus one, then past any number already taken. The sequence
+ * starts again at 001 every month (owner, 2027-01-01); the month in the number keeps it unique.
  */
 export function nextBusinessInvoiceNumber(businessName: string, taken: Iterable<string>, now: Date = new Date()): string {
   const initials = businessInitials(businessName);
   const year = String(now.getFullYear()).slice(-2);
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const existing = new Set(taken);
-  const autoSeq = new RegExp(`^${escapeRegExp(initials)}\\d{4}(\\d+)$`);
+  const autoSeq = new RegExp(`^${escapeRegExp(initials)}${year}${month}(\\d+)$`);
 
   let maxSeq = 0;
   for (const n of existing) {
