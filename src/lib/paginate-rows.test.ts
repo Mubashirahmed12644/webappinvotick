@@ -22,16 +22,17 @@ function fits(pages: PageSlice[], heights: number[], noSum: number, withSum: num
   }
 }
 
-test("equal rows keep the pages the frame always made (17 → 16+1, 26 → 24+2, 41 → 24+16+1)", () => {
+test("equal rows: the summary page never gets fewer than four lines (17 → 13+4, 41 → 24+13+4)", () => {
   const noSum = 24 * ROW + 5;
   const withSum = 16 * ROW + 5;
   const counts = (n: number) => paginateRows({ rowHeights: rows(n), blankRowHeight: ROW, roomWithoutSummary: noSum, roomWithSummary: withSum }).map((p) => p.count);
   assert.deepEqual(counts(16), [16]);
-  assert.deepEqual(counts(17), [16, 1]);
-  assert.deepEqual(counts(18), [17, 1]);
-  assert.deepEqual(counts(25), [24, 1]);
-  assert.deepEqual(counts(26), [24, 2]);
-  assert.deepEqual(counts(41), [24, 16, 1]);
+  assert.deepEqual(counts(17), [13, 4]);
+  assert.deepEqual(counts(18), [14, 4]);
+  assert.deepEqual(counts(25), [21, 4]);
+  assert.deepEqual(counts(26), [22, 4]);
+  assert.deepEqual(counts(28), [24, 4]);
+  assert.deepEqual(counts(41), [24, 13, 4]);
 });
 
 test("a tall first line no longer stands for every line: 45 lines with the first wrapping lose none", () => {
@@ -90,4 +91,11 @@ test("padding reaches the native nine rows only with blank rows that fit", () =>
   assert.equal(tight.padRows, 5);
   const [empty] = paginateRows({ rowHeights: [], blankRowHeight: ROW, roomWithoutSummary: 900, roomWithSummary: 9 * ROW });
   assert.deepEqual(empty, { start: 0, count: 0, summary: true, padRows: 9 });
+});
+
+test("lines too tall to share the summary page stay where they are", () => {
+  const heights = [...rows(6), 200, 200];
+  const pages = paginateRows({ rowHeights: heights, blankRowHeight: ROW, roomWithoutSummary: 400, roomWithSummary: 220 });
+  linesOnce(pages, 8);
+  fits(pages, heights, 400, 220);
 });

@@ -478,6 +478,8 @@ export function A4PagedFrame({
   // Payment Instructions / Terms that do not fit beside the totals, as the probe copy reports them, and the
   // pages they were cut into. The probe is mounted on the client only, so a server render is unchanged.
   const [movedText, setMovedText] = useState<MovedText>(NOTHING_MOVED);
+  // Empty paper under the totals on the summary page, in sheet px: what the text beside a payment code may grow into.
+  const [spare, setSpare] = useState(0);
   const [textPages, setTextPages] = useState<FlowPiece<keyof MovedText>[][]>([]);
   const probing = useSyncExternalStore(noSubscription, () => true, () => false);
   const onMovedText = useCallback((m: MovedText) => {
@@ -612,13 +614,18 @@ export function A4PagedFrame({
               laterRoomWithoutSummary: usableH - (ln.getBoundingClientRect().height / k - bodyH(ln)),
             }
           : {};
-        setPages(paginateRows({
+        const cut = paginateRows({
           rowHeights,
           blankRowHeight,
           roomWithoutSummary: usableH - chromeNo,
           roomWithSummary: usableH - chromeWith,
           ...later,
-        }));
+        });
+        setPages(cut);
+        const last = cut[cut.length - 1];
+        const roomLast = (cut.length > 1 ? later.laterRoomWithSummary : undefined) ?? usableH - chromeWith;
+        const drawn = rowHeights.slice(last.start, last.start + last.count).reduce((a, b) => a + b, 0) + (last.padRows - last.count) * blankRowHeight;
+        setSpare(Math.max(0, Math.floor(roomLast - drawn)));
 
         // ── The pages for text that does not fit beside the totals ──
         const moved = flowMeasureRef.current;
@@ -1103,7 +1110,7 @@ export function A4PagedFrame({
                     <div style={{ position: "absolute", top: 0, left: 0, width: SHEET_W, height: SHEET_H - footerH - FOOTER_BOTTOM_MARGIN, display: "flex", flexDirection: "column" }}>
                       {/* Every page uses the native min-9 table (Math.max(9, items)): a page with ≥9
                           items shows exactly that many (no blanks); a page with fewer pads up to 9. */}
-                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} movedText={movedText} allItems={allItems} continued={tpl ? i > 0 : undefined} />
+                      <DocBody data={pageData} qrDataUrl={qrDataUrl} hideFooter hideSummary={!pg.summary} hideStamp hideSignature padRows={pg.padRows} labels={labels} dir={dir} movedText={movedText} allItems={allItems} continued={tpl ? i > 0 : undefined} spare={pg.summary ? spare : undefined} />
                     </div>
                     {pageFoot(i)}
                     {/* Draggable signature + stamp overlays — only on the summary (last) page. Each

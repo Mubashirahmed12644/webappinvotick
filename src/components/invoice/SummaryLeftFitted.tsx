@@ -39,7 +39,7 @@ export type MovedText = { payment: boolean; terms: boolean };
  * (invoices/[id], i/[token]); the measure-and-fit runs on the client (offline WebView + web) and is a
  * no-op on the server (renders at natural size, then fits on hydration).
  */
-export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean }) {
+export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, textColor, headingFont, room, minFit, stackQr, spare }: { data: InvoiceRenderData; labels: InvoiceLabels; moved?: MovedText; onMoved?: (m: MovedText) => void; headingColor?: string; textColor?: string; headingFont?: string; room?: number; minFit?: number; stackQr?: boolean; spare?: number }) {
   // The catalogue templates (TemplateDocument) colour the headings and text with their own tokens. Today's
   // renderer passes none of these, so its markup is exactly what it was.
   const headStyle = headingColor || headingFont ? { color: headingColor, fontFamily: headingFont } : null;
@@ -83,12 +83,15 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
       const qrMin = qrH ? qrH + PAD_TOP : 0;
       // `room` (catalogue templates only): the block may be taller than the totals, up to this, when its text
       // needs it — so a few clauses of terms stay on the page beside the totals instead of moving or shrinking.
+      // `spare` (beside a code only): the page has this much empty paper under the totals. The code takes width from
+      // the text, so the text would be drawn small to stay level with the totals while the paper under it stayed blank.
       let h = totalsH;
-      if (room != null && totals && totalsH > 0) {
+      const cap = room != null ? room + fixed : qrH && spare ? totalsH + spare : null;
+      if (cap != null && totals && totalsH > 0) {
         content.style.setProperty("--fit", "1");
         const prevH = root.style.height;
         root.style.height = "auto";
-        h = Math.max(totalsH, Math.min(room + fixed, content.scrollHeight));
+        h = Math.max(totalsH, Math.min(cap, content.scrollHeight));
         root.style.height = prevH;
       }
       // The block is never shorter than its code: the room for it is kept, the text is what gives way.
@@ -159,7 +162,7 @@ export function SummaryLeftFitted({ data, labels, moved, onMoved, headingColor, 
     const ro = new ResizeObserver(() => fit());
     if (totals) ro.observe(totals);
     return () => ro.disconnect();
-  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr]);
+  }, [data.paymentInstructions, data.terms, showPayment, showTerms, paged, onMoved, fontsReady, room, minFit, qr?.data, qr?.style, stackQr, spare]);
 
   if (!showPayment && !showTerms && !qr) return <div className="w-1/2" aria-hidden />;
 

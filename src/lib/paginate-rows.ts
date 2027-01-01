@@ -16,6 +16,8 @@
  *  - the summary is never alone on a page: at least one line goes with it — unless the last line and
  *    the summary do not fit on one page together (a line of hundreds of characters beside a long
  *    summary), when the summary takes a page of its own rather than either being cut;
+ *  - the summary page takes at least four lines where the table has them to give (owner, 2027-01-01): one line
+ *    alone beside the totals reads as a mistake, so lines move down from the page before while they fit;
  *  - a table shorter than nine rows is padded with blank rows to nine (the native look), but only
  *    with as many as still fit — padding never pushes the page past its bottom.
  *
@@ -56,6 +58,8 @@ export type PageRoom = {
 // Heights come from layout as fractions of a pixel; a sum that lands a hair over the room because of
 // how the fractions add up is still a row that fits.
 const EPS = 0.01;
+/** The fewest lines the summary page is given, and the fewest a page keeps when it gives some up. */
+const MIN_LAST = 4;
 
 export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary: firstNo, roomWithSummary: firstWith, minRows = 9, laterRoomWithoutSummary, laterRoomWithSummary }: PageRoom): PageSlice[] {
   // The room of the page about to be filled: the first page's, or a later page's when those differ.
@@ -86,10 +90,23 @@ export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary: f
   const lastFitsBesideSummary = rowHeights[n - 1] <= Math.min(firstWith, laterWith) + EPS;
   const pages: PageSlice[] = [];
   let i = 0;
+  // The room the last pushed page was filled into, for when it hands lines down.
+  let prevRoom = firstNo;
   while (i < n) {
     // Everything left fits beside the summary. Last page.
     if (rest[i] <= roomWithSummary + EPS) {
-      pages.push({ start: i, count: n - i, summary: true, padRows: pad(i, n - i, roomWithSummary) });
+      let start = i;
+      const prev = pages[pages.length - 1];
+      if (prev) {
+        let give = Math.max(0, Math.min(MIN_LAST - (n - i), prev.count - MIN_LAST));
+        while (give > 0 && rest[i - give] > roomWithSummary + EPS) give--;
+        if (give > 0) {
+          prev.count -= give;
+          prev.padRows = pad(prev.start, prev.count, prevRoom);
+          start = i - give;
+        }
+      }
+      pages.push({ start, count: n - start, summary: true, padRows: pad(start, n - start, roomWithSummary) });
       return pages;
     }
     // A page without the summary, filled with as many lines as fit — never the last line when it can
@@ -107,6 +124,7 @@ export function paginateRows({ rowHeights, blankRowHeight, roomWithoutSummary: f
     // which the browser check renders on one page in full.
     if (take === 0) take = 1;
     pages.push({ start: i, count: take, summary: false, padRows: pad(i, take, roomWithoutSummary) });
+    prevRoom = roomWithoutSummary;
     i += take;
     roomWithoutSummary = laterNo;
     roomWithSummary = laterWith;

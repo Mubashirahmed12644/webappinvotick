@@ -34,7 +34,7 @@ export const FLOW = { lineHeight: 20, headingHeight: 24, sectionGap: 16 } as con
 //
 // `labels` (default English) + `dir` let the shared invoice render in the receiver's language: the
 // structural labels are translated by the caller, and `dir="rtl"` mirrors the layout for Arabic/Farsi.
-export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp, movedText, onMovedText, continuation, continued, allItems }: { movedText?: MovedText; onMovedText?: (m: MovedText) => void; continuation?: FlowPiece<keyof MovedText>[]; data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl"; continued?: boolean; allItems?: RenderItem[] }) {
+export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hideStamp, hideSignature, padRows, labels: labelsProp, dir: dirProp, movedText, onMovedText, continuation, continued, allItems, spare }: { spare?: number; movedText?: MovedText; onMovedText?: (m: MovedText) => void; continuation?: FlowPiece<keyof MovedText>[]; data: InvoiceRenderData; qrDataUrl?: string | null; hideFooter?: boolean; hideSummary?: boolean; hideStamp?: boolean; hideSignature?: boolean; padRows?: number; labels?: InvoiceLabels; dir?: "ltr" | "rtl"; continued?: boolean; allItems?: RenderItem[] }) {
   // A catalogue template (src/lib/invoice-templates) is drawn by its layout engine. A document that names none —
   // every snapshot from before the catalogue, and the ten seeded templates — never enters it and is drawn below,
   // exactly as it always was.
@@ -280,7 +280,7 @@ export function InvoiceDocument({ data, qrDataUrl, hideFooter, hideSummary, hide
           <div className="-mt-px flex items-start justify-between gap-6" data-block>
             {/* LEFT — Payment Instructions + Terms, bound to the totals box's height and auto-fitted. Text too
                 long for that is never cut: the paging frame draws it on pages of its own (see SummaryLeftFitted). */}
-            <SummaryLeftFitted data={data} labels={labels} moved={movedText} onMoved={onMovedText} />
+            <SummaryLeftFitted data={data} labels={labels} moved={movedText} onMoved={onMovedText} spare={spare} />
             {/* RIGHT — totals box. Border = theme primary (FULL), like native. `data-totals` lets
                 A4PagedFrame align the payment stamp's top edge to this box's top line. */}
             {t.total ? (
