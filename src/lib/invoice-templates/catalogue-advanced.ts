@@ -167,4 +167,6 @@ export const ADVANCED: TemplateEntry[] = [
     "poster", "billhero", "ink", "none", { accent: "#FFD60A", ink: "#0B0B0B", muted: "#4A4A4A", font: "geist", headingFont: "geist", palette: "mono", zone: "accent", table: "lines", tableHead: "filled", showSn: true, radius: 0 }),
   adv("navyrail", "Navy Side Rail", "corporate", "IT services, consultants and accountants.", "A deep side column holding the sender and how to pay, a large headline, and a bright balance bar.",
     "navyrail", "railstart", "pill", "railarcs", { accent: "#111C3D", ink: "#111A33", muted: "#5D6580", font: "geist", headingFont: "geist", palette: "complement", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 12 }),
+  adv("terracotta", "Terracotta Arch", "artisan", "Salons, studios, cafes and florists.", "Warm paper, an italic serif headline, the amount inside an arch with a rising sun, and soft numbered rows.",
+    "terracotta", "cards", "pill", "sunarch", { accent: "#B1451F", paper: "#FCF1E8", ink: "#3B2018", muted: "#6A4A3F", font: "sans", headingFont: "book", palette: "analog", zone: "accent", table: "plain", tableHead: "underline", showSn: true, radius: 18 }),
 ];
