@@ -5,5 +5,6 @@ import { poster } from "./poster";
 import { navyrail } from "./navyrail";
 import { terracotta } from "./terracotta";
 import { blueprint } from "./blueprint";
+import { tearoff } from "./tearoff";
 
-export const PREMIUM: Record<string, PremiumDesign | undefined> = { emerald, poster, navyrail, terracotta, blueprint };
+export const PREMIUM: Record<string, PremiumDesign | undefined> = { emerald, poster, navyrail, terracotta, blueprint, tearoff };

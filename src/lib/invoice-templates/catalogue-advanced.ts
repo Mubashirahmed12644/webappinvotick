@@ -171,4 +171,6 @@ export const ADVANCED: TemplateEntry[] = [
     "terracotta", "cards", "pill", "sunarch", { accent: "#B1451F", paper: "#FCF1E8", ink: "#3B2018", muted: "#6A4A3F", font: "sans", headingFont: "book", palette: "analog", zone: "accent", table: "plain", tableHead: "underline", showSn: true, radius: 18 }),
   adv("blueprint", "Blueprint", "tech", "Builders, architects and repair trades.", "Grid paper, a ruled title block, mono figures, a dimension line under the headline and a bright balance box.",
     "blueprint", "form", "ladder", "draftsheet", { accent: "#0A47A6", ink: "#0A2552", muted: "#36507D", font: "geist", headingFont: "mono", numberFont: "mono", palette: "complement", zone: "accent", table: "grid", tableHead: "filled", showSn: true, radius: 0 }),
+  adv("tearoff", "Tear-off Slip", "playful", "Freelancers who want to be paid quickly.", "A ticket for a header and a slip to tear off at the foot with how to pay, the code and the balance.",
+    "tearoff", "timeline", "stub", "tearstripes", { accent: "#C01455", ink: "#2A0E1B", muted: "#6B505B", font: "sans", headingFont: "sans", palette: "analog", zone: "accent", table: "lines", tableHead: "filled", showSn: false, radius: 12 }),
 ];

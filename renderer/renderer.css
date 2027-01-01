@@ -22,6 +22,7 @@
 @source "../src/components/invoice/premium/navyrail.tsx";
 @source "../src/components/invoice/premium/terracotta.tsx";
 @source "../src/components/invoice/premium/blueprint.tsx";
+@source "../src/components/invoice/premium/tearoff.tsx";
 
 /* Match the Android WebView's own background (#F7F7F7) on html/body/#root so there is NO white flash
    between page-load and the invoice being injected — the pre-render state is a seamless grey instead
