@@ -62,7 +62,7 @@ test that dealt no phone for 72 h, a crooked split, early harm.
 ## Proof
 
 `AbDecisionTest` (known answers, tests that change nothing, a true 3 points), `AbTestsStoreOnARealDatabaseTest` and
-`AbTestsStoreVolumeTest` on a real MySQL, and `ops/harness/ab-tests/run.sh`: 7,945 invented phones through
+`AbTestsStoreVolumeTest` on a real MySQL, and `ops/harness/ab-tests/run.sh`: 8,245 invented phones through
 `POST /v2/analytics/track` to the endpoint, every number worked out by a second implementation, then the page in real Chrome
 (`tools/ab-tests-page-check.mjs`). `AB_SEED_ARGS=--drop-arm` must make it fail.
 
