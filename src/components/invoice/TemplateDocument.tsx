@@ -151,7 +151,10 @@ function TemplateDocumentBody(p: Props & { paperless?: boolean }) {
   const softer = tint(accent, 0.04, paper);
   const line = tint(ink, 0.14, paper);
   const font = FONTS[tk.font];
-  const headingFont = FONTS[tk.headingFont ?? tk.font];
+  // A Premium design headed in mono: mono is a Latin face, and its fallback spaces other scripts' words apart,
+  // so a right-to-left or non-Latin invoice takes the page's own face for its headings.
+  const latinMono = layout === "compose" && !!PREMIUM[tpl.entry.compose?.header ?? ""] && tk.headingFont === "mono" && (rtl || !/^[\u0000-\u024f]*$/.test(labels.invoiceNo ?? ""));
+  const headingFont = FONTS[latinMono ? tk.font : tk.headingFont ?? tk.font];
   const numberFont = FONTS[tk.numberFont ?? tk.font];
   // A Premium design of its own (premium/): its margin, its column, its table and its whole page.
   const premium = layout === "compose" ? PREMIUM[tpl.entry.compose?.header ?? ""] ?? null : null;

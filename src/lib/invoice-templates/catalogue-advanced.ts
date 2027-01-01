@@ -169,4 +169,6 @@ export const ADVANCED: TemplateEntry[] = [
     "navyrail", "railstart", "pill", "railarcs", { accent: "#111C3D", ink: "#111A33", muted: "#5D6580", font: "geist", headingFont: "geist", palette: "complement", zone: "deep", table: "lines", tableHead: "underline", showSn: false, radius: 12 }),
   adv("terracotta", "Terracotta Arch", "artisan", "Salons, studios, cafes and florists.", "Warm paper, an italic serif headline, the amount inside an arch with a rising sun, and soft numbered rows.",
     "terracotta", "cards", "pill", "sunarch", { accent: "#B1451F", paper: "#FCF1E8", ink: "#3B2018", muted: "#6A4A3F", font: "sans", headingFont: "book", palette: "analog", zone: "accent", table: "plain", tableHead: "underline", showSn: true, radius: 18 }),
+  adv("blueprint", "Blueprint", "tech", "Builders, architects and repair trades.", "Grid paper, a ruled title block, mono figures, a dimension line under the headline and a bright balance box.",
+    "blueprint", "form", "ladder", "draftsheet", { accent: "#0A47A6", ink: "#0A2552", muted: "#36507D", font: "geist", headingFont: "mono", numberFont: "mono", palette: "complement", zone: "accent", table: "grid", tableHead: "filled", showSn: true, radius: 0 }),
 ];
